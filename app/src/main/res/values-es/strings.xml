@@ -536,7 +536,7 @@ El complemento 1 viene con el oficial de OpenSubtitles, que funciona tal cual. L
     <string name="tracking_send_question">¿Enviar a %2$s los %1$d vídeos que marcaste como vistos?</string>
     <string name="tracking_send" formatted="false">Enviar</string>
     <string name="watched_auto" formatted="false">Marcar como visto al terminar</string>
-    <string name="watched_auto_desc" formatted="false">También indica a Simkl hasta dónde llegaste, si está conectado</string>
+    <string name="watched_auto_desc" formatted="false">También indica a Simkl y AniList hasta dónde llegaste, si están conectados</string>
     <string name="film_mark_watched" formatted="false">Marcar como visto</string>
     <string name="film_watched" formatted="false">Visto</string>
     <string name="film_watched_on">Visto en %1$s</string>

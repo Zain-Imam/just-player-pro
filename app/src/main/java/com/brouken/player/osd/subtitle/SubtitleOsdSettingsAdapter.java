@@ -48,6 +48,7 @@ public class SubtitleOsdSettingsAdapter extends OsdSettingsAdapter {
     }
 
     private OsdSettingsItem[] createSubtitleSettingsArray(int subtitlePosition, int subtitleDelay, int size, SubtitleEdgeType edgeType, SubtitleTypeface typeface, int colorIndex, boolean embeddedStyles) {
+        final com.brouken.player.SubtitleBox look = com.brouken.player.SubtitleBox.read(context);
         return new OsdSettingsItem[]{
                 createPositionItem(subtitlePosition),
                 createDelayItem(subtitleDelay),
@@ -55,6 +56,14 @@ public class SubtitleOsdSettingsAdapter extends OsdSettingsAdapter {
                 createEdgeTypeItem(edgeType),
                 createTypefaceItem(typeface),
                 createColorItem(colorIndex),
+                createBoxItem(look),
+                createBoxColorItem(look),
+                createPercentItem(R.string.subbox_see_through, com.brouken.player.SubtitleBox.PREF_SEE_THROUGH,
+                        look.seeThrough, 100),
+                createRadiusItem(look),
+                createOutlineItem(look),
+                createPercentItem(R.string.subbox_text_see_through, com.brouken.player.SubtitleBox.PREF_TEXT_SEE_THROUGH,
+                        look.textSeeThrough, com.brouken.player.SubtitleBox.TEXT_SEE_THROUGH_MAX),
                 createEmbeddedStylesItem(embeddedStyles),
                 createCaptioningPreferenceItem(),
                 createOnlineSearchItem(),
@@ -181,6 +190,84 @@ public class SubtitleOsdSettingsAdapter extends OsdSettingsAdapter {
         return new ChoiceOsdSettingsItem(title, elements, Math.max(0, Math.min(colorIndex, elements.length - 1)), itemListener, this);
     }
 
+    private android.content.SharedPreferences.Editor edit() {
+        return androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).edit();
+    }
+
+    private OsdSettingsItem createBoxItem(com.brouken.player.SubtitleBox look) {
+        BooleanOsdSettingsItem.Listener itemListener = (position, newValue) -> {
+            edit().putBoolean(com.brouken.player.SubtitleBox.PREF_BOX, newValue).apply();
+            listener.onSubtitleBoxChange();
+        };
+        return new BooleanOsdSettingsItem(context.getString(R.string.subbox_box),
+                context.getString(R.string.osd_item_boolean_true),
+                context.getString(R.string.osd_item_boolean_false), look.box, itemListener, this);
+    }
+
+    private OsdSettingsItem createBoxColorItem(com.brouken.player.SubtitleBox look) {
+        String[] names = context.getResources().getStringArray(R.array.subtitle_box_color_entries);
+        ChoiceOsdSettingsItem.Element[] elements = new ChoiceOsdSettingsItem.Element[names.length];
+        for (int i = 0; i < names.length; i++) {
+            elements[i] = new ChoiceOsdSettingsItem.Element(names[i],
+                    com.brouken.player.SubtitleBox.colorArgb(com.brouken.player.SubtitleBox.keyAt(i)));
+        }
+        ChoiceOsdSettingsItem.Listener itemListener = (position, newValueIndex) -> {
+            edit().putString(com.brouken.player.SubtitleBox.PREF_COLOR,
+                    com.brouken.player.SubtitleBox.keyAt(newValueIndex)).apply();
+            listener.onSubtitleBoxChange();
+        };
+        int index = com.brouken.player.SubtitleBox.indexOfColor(look.colorKey);
+        return new ChoiceOsdSettingsItem(context.getString(R.string.subbox_box_color), elements,
+                Math.max(0, Math.min(index, elements.length - 1)), itemListener, this);
+    }
+
+    private OsdSettingsItem createPercentItem(int titleId, String key, int value, int max) {
+        IntegerOsdSettingsItem.Listener itemListener = (position, newValue) -> {
+            edit().putInt(key, newValue).apply();
+            listener.onSubtitleBoxChange();
+        };
+        return new IntegerOsdSettingsItem(context.getString(titleId), null, false, value, itemListener, this, 5) {
+            @Override
+            protected String getSummaryText(int shown) {
+                return context.getString(R.string.subbox_percent, shown);
+            }
+        }.withRange(0, max);
+    }
+
+    private OsdSettingsItem createRadiusItem(com.brouken.player.SubtitleBox look) {
+        IntegerOsdSettingsItem.Listener itemListener = (position, newValue) -> {
+            edit().putInt(com.brouken.player.SubtitleBox.PREF_RADIUS, newValue).apply();
+            listener.onSubtitleBoxChange();
+        };
+        return new IntegerOsdSettingsItem(context.getString(R.string.subbox_radius), null, false,
+                look.radiusDp, itemListener, this) {
+            @Override
+            protected String getSummaryText(int shown) {
+                return context.getString(R.string.subbox_dp, shown) + "\n"
+                        + context.getString(R.string.subbox_radius_detail);
+            }
+        }.withRange(0, com.brouken.player.SubtitleBox.RADIUS_MAX);
+    }
+
+    private OsdSettingsItem createOutlineItem(com.brouken.player.SubtitleBox look) {
+        String[] names = com.brouken.player.SubtitleBox.outlineNames(context);
+        ChoiceOsdSettingsItem.Element[] elements = new ChoiceOsdSettingsItem.Element[names.length];
+        for (int i = 0; i < names.length; i++) {
+            elements[i] = new ChoiceOsdSettingsItem.Element(names[i]);
+        }
+        ChoiceOsdSettingsItem.Listener itemListener = (position, newValueIndex) -> {
+            edit().putString(com.brouken.player.SubtitleBox.PREF_OUTLINE,
+                    com.brouken.player.SubtitleBox.outlineAt(newValueIndex)).apply();
+            listener.onSubtitleBoxChange();
+        };
+        int index = com.brouken.player.SubtitleBox.indexOfOutline(
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                        .getString(com.brouken.player.SubtitleBox.PREF_OUTLINE,
+                                com.brouken.player.SubtitleBox.OUTLINE_DEFAULT));
+        return new ChoiceOsdSettingsItem(context.getString(R.string.subbox_outline), elements, index,
+                itemListener, this);
+    }
+
     private OsdSettingsItem createEmbeddedStylesItem(boolean embeddedStyles) {
         String title = context.getString(R.string.osd_subtitle_embedded_styles_title);
         String labelTrue = context.getString(R.string.osd_item_boolean_true);
@@ -227,6 +314,8 @@ public class SubtitleOsdSettingsAdapter extends OsdSettingsAdapter {
         void onSubtitleColorChange(int colorIndex);
 
         void onSubtitleEmbeddedStylesChange(boolean embeddedStyles);
+
+        void onSubtitleBoxChange();
 
         void onOpenCaptionPreferences();
 

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">کادر پشت متن</string>
+    <string name="subbox_box_color">رنگ کادر</string>
+    <string name="subbox_color_black">سیاه</string>
+    <string name="subbox_color_grey">خاکستری تیره</string>
+    <string name="subbox_color_navy">سرمه‌ای</string>
+    <string name="subbox_color_white">سفید</string>
+    <string name="subbox_color_yellow">زرد</string>
+    <string name="subbox_see_through">شفافیت کادر</string>
+    <string name="subbox_radius">گوشه‌های گرد</string>
+    <string name="subbox_radius_detail">فقط Media3. ‏mpv کادرها را چهارگوش می‌کشد.</string>
+    <string name="subbox_outline">ضخامت حاشیه</string>
+    <string name="subbox_outline_off">خاموش</string>
+    <string name="subbox_text_see_through">شفافیت متن</string>
+    <string name="subbox_percent">%1$d%%</string>
+</resources>

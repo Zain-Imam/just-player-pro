@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_start_place">When a film has a saved place</string>
+    <string name="start_place_resume">Resume</string>
+    <string name="start_place_ask">Ask each time</string>
+    <string name="home_chip_online">Online</string>
+    <string name="home_chip_here">On this device</string>
+    <string name="pref_home_shelves">Sections as rows</string>
+    <string name="pref_home_shelves_summary">In Gallery and Cards, each section scrolls sideways, as on a TV</string>
+    <string name="pref_home_switches">Section switches</string>
+    <string name="pref_home_switches_summary">Online, On this device, Favourites and Folders at the top of Home, each shown or hidden with a tap</string>
+    <string name="osd_film_details">Film details</string>
+    <string name="film_up_next">Up next: %s</string>
+    <string name="film_play_next">Play next</string>
+    <string name="video_resize_own">Your own, %s</string>
+    <string name="video_resize_set_own">Your own shape…</string>
+    <string name="video_resize_own_invalid">Type a shape such as 21:9 or 1.85</string>
+    <string name="video_resize_hold_remove">Hold to remove</string>
+    <string name="video_resize_remove_own">Remove</string>
+    <string name="video_resize_zoom">Zoom</string>
+    <string name="video_resize_zoom_detail">Pinch, or up and down on a remote; drag with two fingers, or left and right, to move the picture</string>
+    <string name="pref_rewind_after_pause">Step back after a long pause</string>
+    <string name="rewind_off">Off</string>
+    <string name="pref_still_watching">Ask before the next episode</string>
+    <string name="pref_still_watching_summary">After three in a row with nothing pressed</string>
+    <string name="still_watching_title">Still watching?</string>
+    <string name="still_watching_go_on">Play next</string>
+    <string name="still_watching_stop">Stop</string>
+    <string name="pref_even_volume">Even volume</string>
+    <string name="pref_even_volume_summary">Quiet voices up and loud scenes down, on the Media3 engine</string>
+    <string name="anilist_title" translatable="false">AniList</string>
+    <string name="anilist_open">Open AniList</string>
+    <string name="anilist_connect">Connect</string>
+    <string name="anilist_paste_hint">Paste the code here</string>
+    <string name="anilist_phone_steps">Open AniList, sign in and allow Just Player Pro. AniList then shows a long code: copy it, come back here and paste it.</string>
+    <string name="anilist_tv_steps">AniList has no code to type on a TV. On your phone or computer, open the page from Settings, Online info, Set up from your phone, and use its AniList part.</string>
+    <string name="anilist_setup_note">Open AniList, allow Just Player Pro, copy the long code it shows and paste it here.</string>
+    <string name="anilist_bad_token">That code was not accepted. Copy the whole code AniList shows and try again.</string>
+    <string name="anilist_connected_as">Connected as %1$s</string>
+    <string name="osd_look">Look and info card</string>
+    <string name="pref_title_logo">Title logo</string>
+    <string name="pref_title_logo_summary">The film’s or show’s own lettering in the top bar, when it is known</string>
+</resources>

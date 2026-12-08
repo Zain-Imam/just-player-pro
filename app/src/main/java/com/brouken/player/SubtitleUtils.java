@@ -99,7 +99,8 @@ public class SubtitleUtils {
     }
 
     public static DocumentFile findDocInScope(DocumentFile scope, DocumentFile doc) {
-        if (doc == null || scope == null)
+        // a nameless document can match nothing, and the walk below reads every granted folder
+        if (doc == null || scope == null || doc.getName() == null)
             return null;
         for (DocumentFile file : scope.listFiles()) {
             if (file.isDirectory()) {
@@ -362,6 +363,8 @@ public class SubtitleUtils {
         return false;
     }
 
+    private static final java.util.concurrent.ExecutorService PRUNER = Background.pool("subtitle-prune", 1);
+
     // deletes only unreferenced subtitle copies; the cache also holds mpv's CA bundle
     public static void clearCache(Context context) {
         clearCache(context, java.util.Collections.emptyList());
@@ -400,7 +403,9 @@ public class SubtitleUtils {
                     }
                 }
             }
-            SubtitleFiles.prune(context, inUse);
+            // a folder walk, slow on a busy device; it keeps anything recent, so it can wait
+            final Context app = context.getApplicationContext();
+            PRUNER.execute(Background.safely(() -> SubtitleFiles.prune(app, inUse)));
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -440,7 +445,7 @@ public class SubtitleUtils {
     public static @CaptionStyleCompat.EdgeType int getSubtitleEdgeType(SubtitleEdgeType subtitleEdgeType, CaptioningManager.CaptionStyle captionStyle) {
         switch (subtitleEdgeType) {
             case Default:
-                return captionStyle.hasEdgeType() ? captionStyle.edgeType : CaptionStyleCompat.EDGE_TYPE_OUTLINE;
+                return captionStyle != null && captionStyle.hasEdgeType() ? captionStyle.edgeType : CaptionStyleCompat.EDGE_TYPE_OUTLINE;
             case None:
                 return CaptionStyleCompat.EDGE_TYPE_NONE;
             case Outline:

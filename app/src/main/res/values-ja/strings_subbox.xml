@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">文字の背景ボックス</string>
+    <string name="subbox_box_color">ボックスの色</string>
+    <string name="subbox_color_black">黒</string>
+    <string name="subbox_color_grey">ダークグレー</string>
+    <string name="subbox_color_navy">ネイビー</string>
+    <string name="subbox_color_white">白</string>
+    <string name="subbox_color_yellow">黄</string>
+    <string name="subbox_see_through">ボックスの透過度</string>
+    <string name="subbox_radius">角の丸み</string>
+    <string name="subbox_radius_detail">Media3 のみ。mpv では角は四角になります。</string>
+    <string name="subbox_outline">縁取りの太さ</string>
+    <string name="subbox_outline_off">オフ</string>
+    <string name="subbox_text_see_through">文字の透過度</string>
+    <string name="subbox_percent">%1$d%%</string>
+</resources>

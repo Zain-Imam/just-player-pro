@@ -197,6 +197,19 @@ public final class Tmdb {
         return results;
     }
 
+    // a film's IMDb id; AniList's id map is by IMDb for films
+    @Nullable
+    public static String movieImdb(final Context context, final int tmdbId) {
+        final String key = ApiKeys.get(context, ApiKeys.PREF_TMDB);
+        if (key == null) {
+            return null;
+        }
+        final Map<String, String> params = Http.params();
+        params.put("api_key", key);
+        final JSONObject ids = Http.get(BASE + "/movie/" + tmdbId + "/external_ids" + Http.query(params), null).json();
+        return ids == null ? null : nullIfEmpty(ids.optString("imdb_id", ""));
+    }
+
     @Nullable
     public static Identity identify(final Context context, final Candidate candidate,
                                     @Nullable final Integer season, @Nullable final Integer episode) {

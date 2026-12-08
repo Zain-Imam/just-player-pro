@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">下部の操作バー</string>
+    <string name="controls_bar_open">常に開く</string>
+    <string name="controls_bar_remember">開閉状態を記憶する</string>
+    <string name="controls_bar_closed">閉じた状態で開始</string>
+    <string name="controls_bar_show">下部のボタンを表示</string>
+    <string name="controls_bar_hide">下部のボタンを非表示</string>
+    <string name="controls_name_shuffle">シャッフル</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">Fond derrière le texte</string>
+    <string name="subbox_box_color">Couleur du fond</string>
+    <string name="subbox_color_black">Noir</string>
+    <string name="subbox_color_grey">Gris foncé</string>
+    <string name="subbox_color_navy">Bleu marine</string>
+    <string name="subbox_color_white">Blanc</string>
+    <string name="subbox_color_yellow">Jaune</string>
+    <string name="subbox_see_through">Transparence du fond</string>
+    <string name="subbox_radius">Coins arrondis</string>
+    <string name="subbox_radius_detail">Media3 uniquement. mpv dessine des fonds carrés.</string>
+    <string name="subbox_outline">Épaisseur du contour</string>
+    <string name="subbox_outline_off">Désactivé</string>
+    <string name="subbox_text_see_through">Transparence du texte</string>
+    <string name="subbox_percent">%1$d %%</string>
+</resources>

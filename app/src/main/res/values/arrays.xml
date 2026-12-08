@@ -127,6 +127,34 @@
         <item>slate</item>
     </string-array>
 
+    <string-array name="rewind_after_pause_entries">
+        <item>@string/rewind_off</item>
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+
+    <string-array name="rewind_after_pause_values" translatable="false">
+        <item>0</item>
+        <item>5</item>
+        <item>10</item>
+        <item>15</item>
+        <item>30</item>
+    </string-array>
+
+    <string-array name="start_place_entries">
+        <item>@string/start_place_resume</item>
+        <item>@string/film_play_start</item>
+        <item>@string/start_place_ask</item>
+    </string-array>
+
+    <string-array name="start_place_values" translatable="false">
+        <item>resume</item>
+        <item>start</item>
+        <item>ask</item>
+    </string-array>
+
     <string-array name="seek_preview_entries">
         <item>@string/seek_preview_off</item>
         <item>@string/seek_preview_local</item>

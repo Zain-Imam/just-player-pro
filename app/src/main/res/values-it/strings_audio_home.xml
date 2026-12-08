@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_chip_audio">Audio</string>
+    <string name="home_audio_permission">I file audio richiedono l’accesso a musica e audio per comparire nella Home</string>
+    <string name="home_audio_one">1 file audio</string>
+    <string name="home_audio_many">%1$d file audio</string>
+    <string name="home_files_many">%1$d file</string>
+</resources>

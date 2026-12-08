@@ -61,12 +61,26 @@ final class SeekBubble {
         }
         awaiting = true;
         host.postDelayed(showLoading, LOADING_AFTER_MS);
+        host.postDelayed(giveUpLook, GIVE_UP_AFTER_MS);
+    }
+
+    // a slow link (an online film) would hold an empty box up; a frame arriving later still shows
+    private static final long GIVE_UP_AFTER_MS = 3_000;
+    private final Runnable giveUpLook = this::giveUpLook;
+
+    private void giveUpLook() {
+        if (awaiting && image.getDrawable() == null) {
+            loading.setVisibility(View.GONE);
+            frame.setVisibility(View.GONE);
+            place(shownAt);
+        }
     }
 
     void noFrame() {
         stopAwaiting();
         if (image.getDrawable() == null) {
             frame.setVisibility(View.GONE);
+            place(shownAt);
         }
     }
 
@@ -84,10 +98,15 @@ final class SeekBubble {
         place(positionMs);
     }
 
+    // placed again: it was sat above the picture's height, which left a gap over the bar
     void timeOnly() {
         stopAwaiting();
+        final boolean hadFrame = frame.getVisibility() != View.GONE;
         frame.setVisibility(View.GONE);
         image.setImageDrawable(null);
+        if (hadFrame && root.getVisibility() == View.VISIBLE) {
+            place(shownAt);
+        }
     }
 
     void hide() {
@@ -106,6 +125,7 @@ final class SeekBubble {
     private void stopAwaiting() {
         awaiting = false;
         host.removeCallbacks(showLoading);
+        host.removeCallbacks(giveUpLook);
         loading.setVisibility(View.GONE);
     }
 

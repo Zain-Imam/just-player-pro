@@ -32,7 +32,8 @@ public class OsdSettingsAdapter extends RecyclerView.Adapter<OsdSettingsAdapter.
     @Override
     public OsdSettingsViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view;
-        final com.brouken.player.PlayerStyle style = com.brouken.player.PlayerStyle.of(context);
+        final com.brouken.player.PlayerStyle style = rowStyle();
+        final LayoutInflater layoutInflater = rowInflater();
         switch (viewType) {
             case LeftOrRightOsdSettingsItem.VIEW_TYPE:
                 view = layoutInflater.inflate(R.layout.osd_settings_item_left_or_right, parent, false);
@@ -49,6 +50,16 @@ public class OsdSettingsAdapter extends RecyclerView.Adapter<OsdSettingsAdapter.
             default:
                 throw new IllegalArgumentException("Unknown viewType: " + viewType);
         }
+    }
+
+    // the player's own style; the look panel draws a preview instead
+    @androidx.annotation.Nullable
+    protected com.brouken.player.PlayerStyle rowStyle() {
+        return com.brouken.player.PlayerStyle.of(context);
+    }
+
+    protected LayoutInflater rowInflater() {
+        return layoutInflater;
     }
 
     @Override

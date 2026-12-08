@@ -542,7 +542,7 @@ URL, открытые по сети, запоминаются, чтобы к н�
     <string name="tracking_send_question">Отправить в %2$s %1$d видео, отмеченных как просмотренные?</string>
     <string name="tracking_send" formatted="false">Отправить</string>
     <string name="watched_auto" formatted="false">Отмечать просмотренным в конце</string>
-    <string name="watched_auto_desc" formatted="false">Также сообщает Simkl, сколько просмотрено, если он подключён</string>
+    <string name="watched_auto_desc" formatted="false">Также сообщает Simkl и AniList, где вы остановились, если они подключены</string>
     <string name="film_mark_watched" formatted="false">Отметить просмотренным</string>
     <string name="film_watched" formatted="false">Просмотрено</string>
     <string name="film_watched_on">Просмотрено в %1$s</string>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">底部控制栏</string>
+    <string name="controls_bar_open">始终展开</string>
+    <string name="controls_bar_remember">记住展开或收起状态</string>
+    <string name="controls_bar_closed">启动时收起</string>
+    <string name="controls_bar_show">显示底部按钮</string>
+    <string name="controls_bar_hide">隐藏底部按钮</string>
+    <string name="controls_name_shuffle">随机播放</string>
+</resources>

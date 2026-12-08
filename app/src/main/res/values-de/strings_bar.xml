@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">Untere Steuerleiste</string>
+    <string name="controls_bar_open">Immer geöffnet</string>
+    <string name="controls_bar_remember">Zustand merken</string>
+    <string name="controls_bar_closed">Eingeklappt starten</string>
+    <string name="controls_bar_show">Untere Tasten einblenden</string>
+    <string name="controls_bar_hide">Untere Tasten ausblenden</string>
+    <string name="controls_name_shuffle">Zufallswiedergabe</string>
+</resources>

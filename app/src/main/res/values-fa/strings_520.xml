@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_start_place">وقتی فیلم جای ذخیره‌شده دارد</string>
+    <string name="start_place_resume">ادامه</string>
+    <string name="start_place_ask">هر بار بپرس</string>
+    <string name="home_chip_online">آنلاین</string>
+    <string name="home_chip_here">روی این دستگاه</string>
+    <string name="pref_home_shelves">بخش‌ها به‌صورت ردیف</string>
+    <string name="pref_home_shelves_summary">در گالری و کارت‌ها هر بخش مثل تلویزیون به پهلو پیمایش می‌شود</string>
+    <string name="pref_home_switches">کلیدهای بخش‌ها</string>
+    <string name="pref_home_switches_summary">آنلاین، روی این دستگاه، علاقه‌مندی‌ها و پوشه‌ها بالای صفحه اصلی، هر کدام با یک لمس نمایش یا پنهان می‌شود</string>
+    <string name="osd_film_details">جزئیات فیلم</string>
+    <string name="film_up_next">بعدی: %s</string>
+    <string name="film_play_next">پخش بعدی</string>
+    <string name="video_resize_own">نسبت خودتان، %s</string>
+    <string name="video_resize_set_own">نسبت دلخواه…</string>
+    <string name="video_resize_own_invalid">نسبتی مثل 21:9 یا 1.85 بنویسید</string>
+    <string name="video_resize_hold_remove">برای حذف نگه دارید</string>
+    <string name="video_resize_remove_own">حذف</string>
+    <string name="video_resize_zoom">بزرگ‌نمایی</string>
+    <string name="video_resize_zoom_detail">دو انگشت را باز و بسته کنید، یا بالا و پایین روی کنترل؛ برای جابه‌جایی تصویر با دو انگشت بکشید یا چپ و راست بزنید</string>
+    <string name="pref_rewind_after_pause">بعد از توقف طولانی کمی عقب برو</string>
+    <string name="rewind_off">خاموش</string>
+    <string name="pref_still_watching">پیش از قسمت بعدی بپرس</string>
+    <string name="pref_still_watching_summary">بعد از سه قسمت پشت‌سرهم بدون فشردن دکمه</string>
+    <string name="still_watching_title">هنوز تماشا می‌کنید؟</string>
+    <string name="still_watching_go_on">پخش بعدی</string>
+    <string name="still_watching_stop">توقف</string>
+    <string name="pref_even_volume">صدای یکنواخت</string>
+    <string name="pref_even_volume_summary">صداهای آرام بلندتر و صحنه‌های پرسروصدا آرام‌تر، در موتور Media3</string>
+    <string name="anilist_open">باز کردن AniList</string>
+    <string name="anilist_connect">اتصال</string>
+    <string name="anilist_paste_hint">کد را اینجا بچسبانید</string>
+    <string name="anilist_phone_steps">AniList را باز کنید، وارد شوید و به Just Player Pro اجازه دهید. AniList یک کد طولانی نشان می‌دهد: آن را کپی کنید، به اینجا برگردید و بچسبانید.</string>
+    <string name="anilist_tv_steps">AniList کدی برای وارد کردن روی تلویزیون ندارد. روی گوشی یا رایانه، صفحه را از تنظیمات، اطلاعات آنلاین، راه‌اندازی از گوشی باز کنید و بخش AniList آن را به کار ببرید.</string>
+    <string name="anilist_setup_note">AniList را باز کنید، به Just Player Pro اجازه دهید، کد طولانی را کپی و اینجا بچسبانید.</string>
+    <string name="anilist_bad_token">این کد پذیرفته نشد. کل کدی را که AniList نشان می‌دهد کپی کنید و دوباره امتحان کنید.</string>
+    <string name="anilist_connected_as">متصل به‌عنوان %1$s</string>
+    <string name="osd_look">ظاهر و کارت اطلاعات</string>
+    <string name="pref_title_logo">لوگوی عنوان</string>
+    <string name="pref_title_logo_summary">نوشته‌ی خاص فیلم یا سریال در نوار بالا، وقتی شناخته شده باشد</string>
+</resources>

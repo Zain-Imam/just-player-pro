@@ -47,7 +47,7 @@ public final class BufferProfile {
         }
     }
 
-    static long totalMemoryMb(final Context context) {
+    public static long totalMemoryMb(final Context context) {
         try {
             final ActivityManager manager =
                     (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);

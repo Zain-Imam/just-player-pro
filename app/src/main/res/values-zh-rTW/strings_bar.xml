@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">底部控制列</string>
+    <string name="controls_bar_open">一律展開</string>
+    <string name="controls_bar_remember">記住展開或收合狀態</string>
+    <string name="controls_bar_closed">啟動時收合</string>
+    <string name="controls_bar_show">顯示底部按鈕</string>
+    <string name="controls_bar_hide">隱藏底部按鈕</string>
+    <string name="controls_name_shuffle">隨機播放</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">Barra de controles inferior</string>
+    <string name="controls_bar_open">Siempre abierta</string>
+    <string name="controls_bar_remember">Recordar si está abierta o cerrada</string>
+    <string name="controls_bar_closed">Empezar cerrada</string>
+    <string name="controls_bar_show">Mostrar botones inferiores</string>
+    <string name="controls_bar_hide">Ocultar botones inferiores</string>
+    <string name="controls_name_shuffle">Reproducción aleatoria</string>
+</resources>

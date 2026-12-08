@@ -50,11 +50,12 @@ android {
         applicationId "app.justplayerpro.android"
         minSdkVersion 25
         targetSdkVersion 36
-        versionCode 8
-        versionName "5.1.0"
+        versionCode 9
+        versionName "5.2.0"
         buildConfigField "String", "TRAKT_CLIENT_ID", envField("TRAKT_CLIENT_ID")
         buildConfigField "String", "TRAKT_CLIENT_SECRET", envField("TRAKT_CLIENT_SECRET")
         buildConfigField "String", "SIMKL_CLIENT_ID", envField("SIMKL_CLIENT_ID")
+        buildConfigField "String", "ANILIST_CLIENT_ID", envField("ANILIST_CLIENT_ID")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         if (abiFilter) {
             def abiCodeMap = ["x86": 1, "x86_64": 2, "armeabi-v7a": 3, "arm64-v8a": 4]
@@ -187,21 +188,26 @@ tasks.configureEach { task ->
 
 dependencies {
     // must match the patched aars in libs/
-    def media3_version = '1.10.0'
-    def androidxCoreVersion = '1.8.0'
+    def media3_version = '1.11.1'
+    def androidxCoreVersion = '1.18.0'
     implementation "androidx.media3:media3-session:$media3_version"
     implementation "androidx.media3:media3-datasource:$media3_version"
     implementation "androidx.media3:media3-decoder:$media3_version"
     implementation "androidx.media3:media3-common:$media3_version"
     implementation "androidx.media3:media3-container:$media3_version"
     implementation "androidx.media3:media3-extractor:$media3_version"
+    // MediaExtractorCompat, for seek previews, moved here in 1.11
+    implementation("androidx.media3:media3-inspector:$media3_version") {
+        exclude group: "androidx.media3", module: "media3-exoplayer"
+    }
     // ExoPlayer itself is the patched aar in libs/. These modules must be the same
     // version or HLS/DASH fail at runtime with NoSuchMethodError.
     implementation("androidx.media3:media3-exoplayer-dash:$media3_version") {
         exclude group: "androidx.media3", module: "media3-exoplayer"
     }
-    // HLS is lib-exoplayer-hls-release.aar in libs/: 1.10.0 with 1.10.1's fix for a crash on any
-    // failed playlist or segment load when not every variant is selected (androidx/media#3161)
+    implementation("androidx.media3:media3-exoplayer-hls:$media3_version") {
+        exclude group: "androidx.media3", module: "media3-exoplayer"
+    }
     implementation("androidx.media3:media3-exoplayer-smoothstreaming:$media3_version") {
         exclude group: "androidx.media3", module: "media3-exoplayer"
     }
@@ -210,14 +216,16 @@ dependencies {
     }
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'com.getkeepsafe.taptargetview:taptargetview:1.13.3'
-    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.coordinatorlayout:coordinatorlayout:1.3.0'
     implementation "androidx.core:core:$androidxCoreVersion"
-    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.preference:preference:1.2.1'
+    // folder access; newer appcompat no longer brings it along
+    implementation 'androidx.documentfile:documentfile:1.1.0'
     // libmpv for the mpv engine; adds about 25 MB per ABI
     implementation 'dev.jdtech.mpv:libmpv:1.0.0'
-    implementation 'com.squareup.okhttp3:okhttp:5.3.2'
+    implementation 'com.squareup.okhttp3:okhttp:5.4.0'
     implementation 'com.sigpwned:chardet4j:78.1.0'
     // QR encoder, to get error reports off a TV
     implementation 'com.google.zxing:core:3.5.3'

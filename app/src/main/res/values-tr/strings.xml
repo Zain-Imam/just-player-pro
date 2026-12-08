@@ -536,7 +536,7 @@ Eklenti 1, olduğu gibi çalışan resmi OpenSubtitles eklentisine ayarlı gelir
     <string name="tracking_send_question">İzlendi olarak işaretlediğiniz %1$d video %2$s hesabına gönderilsin mi?</string>
     <string name="tracking_send" formatted="false">Gönder</string>
     <string name="watched_auto" formatted="false">Bitince izlendi olarak işaretle</string>
-    <string name="watched_auto_desc" formatted="false">Bağlıysa Simkl\'e de nereye kadar izlediğinizi bildirir</string>
+    <string name="watched_auto_desc" formatted="false">Bağlıyken Simkl ve AniList’e nereye kadar izlediğini de bildirir</string>
     <string name="film_mark_watched" formatted="false">İzlendi olarak işaretle</string>
     <string name="film_watched" formatted="false">İzlendi</string>
     <string name="film_watched_on">%1$s üzerinde izlendi</string>

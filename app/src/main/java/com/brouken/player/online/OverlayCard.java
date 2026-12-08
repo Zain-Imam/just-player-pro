@@ -40,6 +40,77 @@ public final class OverlayCard {
     @Nullable
     private Identity shownIdentity;
 
+    @androidx.annotation.Nullable
+    private Runnable onMore;
+
+    // a tap on the card opens everything about the film
+    public void setOnMore(@androidx.annotation.Nullable final Runnable onMore) {
+        this.onMore = onMore;
+    }
+
+    // the player under the card: a swipe or pinch that starts on the card still reaches it
+    @Nullable
+    private View gestureTarget;
+    private float downX;
+    private float downY;
+    private boolean passing;
+    @Nullable
+    private android.view.MotionEvent firstDown;
+
+    public void setGestureTarget(@Nullable final View target) {
+        gestureTarget = target;
+    }
+
+    // a tap opens the film; anything that moves is the player's, as it was before the card took taps
+    private boolean onCardTouch(final View card, final android.view.MotionEvent event) {
+        final int action = event.getActionMasked();
+        if (action == android.view.MotionEvent.ACTION_DOWN) {
+            downX = event.getRawX();
+            downY = event.getRawY();
+            passing = false;
+            if (firstDown != null) {
+                firstDown.recycle();
+            }
+            firstDown = android.view.MotionEvent.obtain(event);
+            return true;
+        }
+        if (!passing) {
+            final int slop = android.view.ViewConfiguration.get(card.getContext()).getScaledTouchSlop();
+            final boolean moved = Math.abs(event.getRawX() - downX) > slop
+                    || Math.abs(event.getRawY() - downY) > slop
+                    || action == android.view.MotionEvent.ACTION_POINTER_DOWN;
+            if (action == android.view.MotionEvent.ACTION_UP && !moved) {
+                if (onMore != null) {
+                    onMore.run();
+                }
+                return true;
+            }
+            if (action == android.view.MotionEvent.ACTION_CANCEL || !moved || gestureTarget == null) {
+                return true;
+            }
+            passing = true;
+            if (firstDown != null) {
+                pass(card, firstDown);
+            }
+        }
+        pass(card, event);
+        return true;
+    }
+
+    private void pass(final View card, final android.view.MotionEvent event) {
+        if (gestureTarget == null) {
+            return;
+        }
+        final int[] from = new int[2];
+        final int[] to = new int[2];
+        card.getLocationOnScreen(from);
+        gestureTarget.getLocationOnScreen(to);
+        final android.view.MotionEvent copy = android.view.MotionEvent.obtain(event);
+        copy.offsetLocation(from[0] - to[0], from[1] - to[1]);
+        gestureTarget.dispatchTouchEvent(copy);
+        copy.recycle();
+    }
+
     public OverlayCard(final Activity activity, final ViewGroup attachTo, final View bounds,
                        final Picture picture) {
         this.activity = activity;
@@ -68,6 +139,7 @@ public final class OverlayCard {
         meta = root.findViewById(R.id.overlay_meta);
         overview = root.findViewById(R.id.overlay_overview);
         ratings = root.findViewById(R.id.overlay_ratings);
+        root.findViewById(R.id.online_overlay).setOnTouchListener(this::onCardTouch);
 
         // margins are left/top, so keep LTR on right-to-left devices
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
@@ -76,6 +148,13 @@ public final class OverlayCard {
         // rotation, aspect changes and resizes all relayout the followed view
         bounds.addOnLayoutChangeListener(
                 (v, l, t, r, b, ol, ot, or, ob) -> syncToVideo());
+        // zoom and moving the picture change no layout; caught before the next frame is drawn
+        bounds.getViewTreeObserver().addOnPreDrawListener(() -> {
+            if (isShowing()) {
+                syncToVideo();
+            }
+            return true;
+        });
     }
 
     // opacity goes on the shape colour; setAlpha would scale the drawable alpha
@@ -136,12 +215,18 @@ public final class OverlayCard {
             inside.set(0, 0, bounds.getWidth(), bounds.getHeight());
         }
 
+        // a zoomed picture (Media3 scales the surface view): its corner is already moved, its size is not
+        final float sx = bounds.getScaleX();
+        final float sy = bounds.getScaleY();
+        inside.set(Math.round(inside.left * sx), Math.round(inside.top * sy),
+                Math.round(inside.right * sx), Math.round(inside.bottom * sy));
         final int rawLeft = videoAt[0] - parentAt[0] + inside.left;
         final int rawTop = videoAt[1] - parentAt[1] + inside.top;
 
-        final int left = Math.max(0, rawLeft);
+        final int left = Math.max(panelOnLeft ? panelInset : 0, rawLeft);
         final int top = Math.max(0, rawTop);
-        final int right = Math.min(attachTo.getWidth(), rawLeft + inside.width());
+        final int right = Math.min(attachTo.getWidth() - (panelOnLeft ? 0 : panelInset),
+                rawLeft + inside.width());
         final int bottom = Math.min(attachTo.getHeight(), rawTop + inside.height());
 
         final int width = right - left;
@@ -159,6 +244,18 @@ public final class OverlayCard {
         margins.height = height;
         margins.setMargins(left, top, 0, 0);
         root.setLayoutParams(margins);
+    }
+
+    private int panelInset;
+    private boolean panelOnLeft;
+
+    // keeps the card beside a side panel instead of running under it
+    public void setPanelInset(final int px, final boolean onLeft) {
+        panelInset = Math.max(0, px);
+        panelOnLeft = onLeft;
+        if (isShowing()) {
+            syncToVideo();
+        }
     }
 
     public void show(final Identity identity) {
@@ -236,13 +333,21 @@ public final class OverlayCard {
     }
 
     private void showIcons(final java.util.List<Ratings.CardScore> scores) {
-        final float density = activity.getResources().getDisplayMetrics().density;
-        final int height = Math.round(ratings.getTextSize() * 1.25f);
-        final android.text.SpannableStringBuilder line = new android.text.SpannableStringBuilder();
         final StringBuilder spoken = new StringBuilder();
+        ratings.setText(iconLine(activity, scores, ratings.getTextSize(), spoken));
+        ratings.setContentDescription(spoken);
+    }
+
+    // each site's own logo and its score, as the card shows them; Film details uses it too
+    static CharSequence iconLine(final android.content.Context context,
+                                 final java.util.List<Ratings.CardScore> scores,
+                                 final float textSize, final StringBuilder spoken) {
+        final float density = context.getResources().getDisplayMetrics().density;
+        final int height = Math.round(textSize * 1.25f);
+        final android.text.SpannableStringBuilder line = new android.text.SpannableStringBuilder();
         for (final Ratings.CardScore score : scores) {
             final android.graphics.drawable.Drawable drawable =
-                    androidx.core.content.ContextCompat.getDrawable(activity, score.icon);
+                    androidx.core.content.ContextCompat.getDrawable(context, score.icon);
             if (drawable == null) {
                 continue;
             }
@@ -255,12 +360,12 @@ public final class OverlayCard {
                     : height;
             drawable.setBounds(0, 0, width, height);
             append(line, "￼", new Icon(drawable));
-            append(line, " ", new Gap(Math.round(4 * density)));
-            line.append(score.value);
-            spoken.append(Ratings.spokenName(activity, score.site)).append(' ').append(score.value);
+            // no-break: a wrapped line never parts a logo from its score
+            append(line, " ", new Gap(Math.round(4 * density)));
+            line.append(score.value.replace(' ', ' '));
+            spoken.append(Ratings.spokenName(context, score.site)).append(' ').append(score.value);
         }
-        ratings.setText(line);
-        ratings.setContentDescription(spoken);
+        return line;
     }
 
     private static void append(final android.text.SpannableStringBuilder line, final String text,

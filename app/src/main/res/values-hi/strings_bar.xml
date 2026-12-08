@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">नीचे की नियंत्रण पट्टी</string>
+    <string name="controls_bar_open">हमेशा खुली</string>
+    <string name="controls_bar_remember">खुली या बंद स्थिति याद रखें</string>
+    <string name="controls_bar_closed">बंद करके शुरू करें</string>
+    <string name="controls_bar_show">नीचे के बटन दिखाएँ</string>
+    <string name="controls_bar_hide">नीचे के बटन छिपाएँ</string>
+    <string name="controls_name_shuffle">शफ़ल</string>
+</resources>

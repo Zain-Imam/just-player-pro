@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_start_place">Когда у фильма есть сохранённое место</string>
+    <string name="start_place_resume">Продолжить</string>
+    <string name="start_place_ask">Спрашивать каждый раз</string>
+    <string name="home_chip_online">Онлайн</string>
+    <string name="home_chip_here">На этом устройстве</string>
+    <string name="pref_home_shelves">Разделы рядами</string>
+    <string name="pref_home_shelves_summary">В Галерее и Карточках каждый раздел листается вбок, как на телевизоре</string>
+    <string name="pref_home_switches">Переключатели разделов</string>
+    <string name="pref_home_switches_summary">Онлайн, На этом устройстве, Избранное и Папки вверху главной, каждый показывается или скрывается касанием</string>
+    <string name="osd_film_details">О фильме</string>
+    <string name="film_up_next">Далее: %s</string>
+    <string name="film_play_next">Включить следующий</string>
+    <string name="video_resize_own">Свой, %s</string>
+    <string name="video_resize_set_own">Свой формат…</string>
+    <string name="video_resize_own_invalid">Введите формат, например 21:9 или 1.85</string>
+    <string name="video_resize_hold_remove">Удерживайте, чтобы удалить</string>
+    <string name="video_resize_remove_own">Удалить</string>
+    <string name="video_resize_zoom">Масштаб</string>
+    <string name="video_resize_zoom_detail">Сведите пальцы или нажимайте вверх и вниз на пульте; двигайте двумя пальцами или влево и вправо, чтобы сдвинуть картинку</string>
+    <string name="pref_rewind_after_pause">Отмотать назад после долгой паузы</string>
+    <string name="rewind_off">Выкл.</string>
+    <string name="pref_still_watching">Спрашивать перед следующей серией</string>
+    <string name="pref_still_watching_summary">После трёх подряд без нажатий</string>
+    <string name="still_watching_title">Вы ещё смотрите?</string>
+    <string name="still_watching_go_on">Включить следующую</string>
+    <string name="still_watching_stop">Стоп</string>
+    <string name="pref_even_volume">Ровная громкость</string>
+    <string name="pref_even_volume_summary">Тихие голоса громче, громкие сцены тише, на движке Media3</string>
+    <string name="anilist_open">Открыть AniList</string>
+    <string name="anilist_connect">Подключить</string>
+    <string name="anilist_paste_hint">Вставьте код сюда</string>
+    <string name="anilist_phone_steps">Откройте AniList, войдите и разрешите Just Player Pro. AniList покажет длинный код: скопируйте его, вернитесь сюда и вставьте.</string>
+    <string name="anilist_tv_steps">У AniList нет кода для ввода на телевизоре. На телефоне или компьютере откройте страницу из Настройки, Онлайн-информация, Настроить с телефона, и используйте её раздел AniList.</string>
+    <string name="anilist_setup_note">Откройте AniList, разрешите Just Player Pro, скопируйте длинный код и вставьте его сюда.</string>
+    <string name="anilist_bad_token">Код не принят. Скопируйте весь код, который показывает AniList, и попробуйте снова.</string>
+    <string name="anilist_connected_as">Подключено как %1$s</string>
+    <string name="osd_look">Вид и карточка</string>
+    <string name="pref_title_logo">Логотип названия</string>
+    <string name="pref_title_logo_summary">Фирменная надпись фильма или сериала в верхней панели, если он известен</string>
+</resources>

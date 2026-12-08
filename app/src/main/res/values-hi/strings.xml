@@ -536,7 +536,7 @@ PIN डाले जाने तक फ़ोन पर कुछ नहीं 
     <string name="tracking_send_question">देखे गए के रूप में मार्क किए %1$d वीडियो %2$s को भेजें?</string>
     <string name="tracking_send" formatted="false">भेजें</string>
     <string name="watched_auto" formatted="false">खत्म होने पर देखा हुआ मार्क करें</string>
-    <string name="watched_auto_desc" formatted="false">कनेक्ट होने पर Simkl को भी बताता है कि आप कहाँ तक पहुँचे</string>
+    <string name="watched_auto_desc" formatted="false">जुड़े होने पर Simkl और AniList को भी बताता है कि आप कहाँ तक पहुँचे</string>
     <string name="film_mark_watched" formatted="false">देखा हुआ मार्क करें</string>
     <string name="film_watched" formatted="false">देख लिया</string>
     <string name="film_watched_on">%1$s पर देखा गया</string>

@@ -12,6 +12,7 @@ import androidx.media3.ui.AspectRatioFrameLayout;
 
 import com.brouken.player.CustomPlayerView;
 import com.brouken.player.Prefs;
+import com.brouken.player.SubtitleBox;
 import com.brouken.player.SubtitleColors;
 import com.brouken.player.mpv.FontFamilyName;
 import com.brouken.player.mpv.MpvPlayer;
@@ -39,13 +40,21 @@ public final class MpvEngineUi implements EngineUi {
         final android.view.accessibility.CaptioningManager captions =
                 (android.view.accessibility.CaptioningManager) playerView.getContext()
                         .getSystemService(android.content.Context.CAPTIONING_SERVICE);
+        // only once captions are switched on in Android, as on Media3
         final android.view.accessibility.CaptioningManager.CaptionStyle system =
-                captions == null ? null : captions.getUserStyle();
-        final String color = !SubtitleColors.isDefault(prefs.subtitleColor) || system == null
-                || !system.hasForegroundColor()
-                ? SubtitleColors.hex(prefs.subtitleColor) : argb(system.foregroundColor);
+                captions == null || !captions.isEnabled() ? null : captions.getUserStyle();
+        final SubtitleBox look = SubtitleBox.read(playerView.getContext());
+        final boolean white = SubtitleColors.isDefault(prefs.subtitleColor);
+        final boolean ownColor = !white || system == null || !system.hasForegroundColor();
+        // untouched settings send the same strings as before
+        final String color = look.changesText(white)
+                ? argb(look.textArgb(ownColor ? SubtitleColors.argb(prefs.subtitleColor) : system.foregroundColor, white))
+                : ownColor ? SubtitleColors.hex(prefs.subtitleColor) : argb(system.foregroundColor);
         final boolean box = system != null && system.hasBackgroundColor()
                 && android.graphics.Color.alpha(system.backgroundColor) > 0;
+        // libass has no rounded boxes, so the corner setting is Media3 only
+        final String backColor = look.box ? argb(look.boxArgb()) : box ? argb(system.backgroundColor) : null;
+        mpv.setSubtitleOutlineScale(look.outline / Float.parseFloat(SubtitleBox.OUTLINE_DEFAULT));
         mpv.setSubtitleStyle(
                 prefs.subtitleVerticalPosition,
                 prefs.subtitleSize,
@@ -54,7 +63,7 @@ public final class MpvEngineUi implements EngineUi {
                 prefs.subtitleStyleEmbedded,
                 customFontFamily(),
                 color,
-                box ? argb(system.backgroundColor) : null,
+                backColor,
                 argb(system != null && system.hasEdgeColor() ? system.edgeColor : android.graphics.Color.BLACK),
                 captions == null ? 1f : captions.getFontScale());
     }
@@ -134,6 +143,7 @@ public final class MpvEngineUi implements EngineUi {
     @Override
     public void onEnterPip(@Nullable final Format format) {
         zoomBeforePip = mpv.getVideoZoom();
+        playerView.resetPan();
         if (zoomBeforePip != 1.0) {
             mpv.setVideoZoom(1.0);
         }
@@ -190,6 +200,15 @@ public final class MpvEngineUi implements EngineUi {
     @Override
     public float zoomFit() {
         return 1f;
+    }
+
+    // mpv pans in fractions of the zoomed picture
+    @Override
+    public void setPan(final float x, final float y) {
+        final float zoom = Math.max(1f, zoom());
+        final float width = Math.max(1, playerView.getWidth()) * zoom;
+        final float height = Math.max(1, playerView.getHeight()) * zoom;
+        mpv.setVideoPan(x / width, y / height);
     }
 
     @Override

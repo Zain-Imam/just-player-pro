@@ -37,6 +37,7 @@ public final class Tracking {
 
     public static final String SIMKL = "Simkl";
     public static final String TRAKT = "Trakt";
+    public static final String ANILIST = "AniList";
 
     public static final String START = "start";
     public static final String PAUSE = "pause";
@@ -81,13 +82,17 @@ public final class Tracking {
         // "movie:603", "tv:1396:1:5"; null when nothing changed since last time
         @Nullable
         Set<String> watched(Context context) throws Exception;
+
+        // false for a service that has no list of watched episodes to show as ticks
+        default boolean ticks() {
+            return true;
+        }
     }
 
-    // Simkl alone: since October 2026 Trakt gives apps to everyone's accounts only on a paid
-    // developer plan, so Trakt.java is left out and nothing reaches it
     static List<Service> services() {
         final List<Service> all = new ArrayList<>();
         all.add(Simkl.INSTANCE);
+        all.add(AniList.INSTANCE);
         return all;
     }
 
@@ -121,11 +126,22 @@ public final class Tracking {
                 }
             }
         }));
+        // lists may have changed in another app since the last read; the watched mark at the end
+        // records the list this film sits on, so read them again now (a quick check when unchanged)
+        if (START.equals(action) && SystemClock.elapsedRealtime() - refreshedAt > 60_000) {
+            refresh(app, true, null);
+        }
     }
 
     // Film info's button: added to, or taken from, every connected service's history
     public static void history(@NonNull final Context context, @NonNull final List<String> films,
                                final boolean add) {
+        history(context, films, add, null);
+    }
+
+    // only: one service's name, for films sent to a service just connected; null for all
+    public static void history(@NonNull final Context context, @NonNull final List<String> films,
+                               final boolean add, @Nullable final String only) {
         if (films.isEmpty() || !anyConnected(context)) {
             return;
         }
@@ -135,7 +151,7 @@ public final class Tracking {
         }
         worker.execute(Background.safely(() -> {
             for (final Service service : services()) {
-                if (service.connected(app)) {
+                if (service.connected(app) && (only == null || only.equals(service.name()))) {
                     try {
                         service.history(app, films, add);
                     } catch (Exception e) {
@@ -149,9 +165,9 @@ public final class Tracking {
 
     // the kept list follows this app's own change straight away, so Film info and Recent never
     // show the old state; the read that follows confirms it, or puts back what Simkl refused
-    private static void showAtOnce(final Context context, final String film, final boolean watched) {
+    static void showAtOnce(final Context context, final String film, final boolean watched) {
         for (final Service service : services()) {
-            if (service.connected(context)) {
+            if (service.connected(context) && service.ticks()) {
                 final Set<String> keys = keys(context, service);
                 if (followChange(keys, film, watched)) {
                     prefs(context).edit().putString(service.name() + ".watched", new JSONArray(keys).toString())
@@ -312,7 +328,8 @@ public final class Tracking {
     }
 
     // the first 5.1.0 test builds read unwatched episodes as watched; their lists are fetched again
-    private static final int LIST_FORMAT = 2;
+    // 3: 5.2.0 keeps the list of each show with no episode seen, for Unwatch
+    private static final int LIST_FORMAT = 3;
     private static volatile boolean listsChecked;
 
     private static void checkLists(final Context context) {
@@ -334,6 +351,9 @@ public final class Tracking {
     static Set<String> keys(final Context context, final Service service) {
         checkLists(context);
         final Set<String> keys = new HashSet<>();
+        if (!service.ticks()) {
+            return keys;
+        }
         try {
             final JSONArray array = new JSONArray(prefs(context).getString(service.name() + ".watched", "[]"));
             for (int i = 0; i < array.length(); i++) {
@@ -418,8 +438,12 @@ public final class Tracking {
         return body;
     }
 
+    // the last answer's status on this thread; sign-in runs on threads of its own
+    static final ThreadLocal<Integer> lastStatus = ThreadLocal.withInitial(() -> 0);
+
     static String send(final Request request) throws Exception {
         try (Response response = com.brouken.player.online.Http.client().newCall(request).execute()) {
+            lastStatus.set(response.code());
             final String text = response.body() == null ? "" : response.body().string();
             // 409: already counted, as a repeated stop is
             if (!response.isSuccessful() && response.code() != 409) {

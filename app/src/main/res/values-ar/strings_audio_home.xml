@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_chip_audio">صوت</string>
+    <string name="home_audio_permission">تحتاج الملفات الصوتية إلى إذن الوصول إلى الموسيقى والصوت لتظهر في الشاشة الرئيسية</string>
+    <string name="home_audio_one">ملف صوتي واحد</string>
+    <string name="home_audio_many">%1$d ملفات صوتية</string>
+    <string name="home_files_many">%1$d ملفات</string>
+</resources>

@@ -533,7 +533,7 @@ PIN을 입력하기 전에는 휴대전화에 아무것도 표시되지 않습�
     <string name="tracking_send_question">시청함으로 표시한 동영상 %1$d개를 %2$s에 보낼까요?</string>
     <string name="tracking_send" formatted="false">보내기</string>
     <string name="watched_auto" formatted="false">다 보면 시청함으로 표시</string>
-    <string name="watched_auto_desc" formatted="false">연결되어 있으면 Simkl에도 어디까지 봤는지 알립니다</string>
+    <string name="watched_auto_desc" formatted="false">연결되어 있으면 Simkl과 AniList에도 어디까지 봤는지 알립니다</string>
     <string name="film_mark_watched" formatted="false">시청함으로 표시</string>
     <string name="film_watched" formatted="false">시청함</string>
     <string name="film_watched_on">%1$s에서 시청함</string>

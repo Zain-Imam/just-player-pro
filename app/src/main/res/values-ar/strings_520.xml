@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_start_place">عندما يكون للفيلم موضع محفوظ</string>
+    <string name="start_place_resume">استئناف</string>
+    <string name="start_place_ask">اسأل في كل مرة</string>
+    <string name="home_chip_online">عبر الإنترنت</string>
+    <string name="home_chip_here">على هذا الجهاز</string>
+    <string name="pref_home_shelves">الأقسام صفوفًا</string>
+    <string name="pref_home_shelves_summary">في المعرض والبطاقات يمرّر كل قسم جانبيًا، كما على التلفاز</string>
+    <string name="pref_home_switches">مفاتيح الأقسام</string>
+    <string name="pref_home_switches_summary">عبر الإنترنت، على هذا الجهاز، المفضلة والمجلدات أعلى الشاشة الرئيسية، كل منها يظهر أو يختفي بلمسة</string>
+    <string name="osd_film_details">تفاصيل الفيلم</string>
+    <string name="film_up_next">التالي: %s</string>
+    <string name="film_play_next">تشغيل التالي</string>
+    <string name="video_resize_own">نسبتك، %s</string>
+    <string name="video_resize_set_own">نسبتك الخاصة…</string>
+    <string name="video_resize_own_invalid">اكتب نسبة مثل 21:9 أو 1.85</string>
+    <string name="video_resize_hold_remove">اضغط مطولاً للإزالة</string>
+    <string name="video_resize_remove_own">إزالة</string>
+    <string name="video_resize_zoom">تكبير</string>
+    <string name="video_resize_zoom_detail">اقرص، أو أعلى وأسفل في جهاز التحكم؛ اسحب بإصبعين، أو يمينًا ويسارًا، لتحريك الصورة</string>
+    <string name="pref_rewind_after_pause">الرجوع قليلًا بعد إيقاف طويل</string>
+    <string name="rewind_off">متوقف</string>
+    <string name="pref_still_watching">السؤال قبل الحلقة التالية</string>
+    <string name="pref_still_watching_summary">بعد ثلاث متتالية دون ضغط أي زر</string>
+    <string name="still_watching_title">هل ما زلت تشاهد؟</string>
+    <string name="still_watching_go_on">تشغيل التالي</string>
+    <string name="still_watching_stop">إيقاف</string>
+    <string name="pref_even_volume">صوت متوازن</string>
+    <string name="pref_even_volume_summary">رفع الأصوات الخافتة وخفض المشاهد الصاخبة، في محرّك Media3</string>
+    <string name="anilist_open">فتح AniList</string>
+    <string name="anilist_connect">ربط</string>
+    <string name="anilist_paste_hint">الصق الرمز هنا</string>
+    <string name="anilist_phone_steps">افتح AniList وسجّل الدخول واسمح لـ Just Player Pro. سيعرض AniList رمزًا طويلًا: انسخه وعد إلى هنا والصقه.</string>
+    <string name="anilist_tv_steps">لا يوفّر AniList رمزًا للكتابة على التلفاز. على هاتفك أو حاسوبك افتح الصفحة من الإعدادات، المعلومات عبر الإنترنت، الإعداد من الهاتف، واستخدم جزء AniList فيها.</string>
+    <string name="anilist_setup_note">افتح AniList، واسمح لـ Just Player Pro، وانسخ الرمز الطويل والصقه هنا.</string>
+    <string name="anilist_bad_token">لم يُقبل هذا الرمز. انسخ الرمز الذي يعرضه AniList كاملًا وحاول مرة أخرى.</string>
+    <string name="anilist_connected_as">متصل باسم %1$s</string>
+    <string name="osd_look">المظهر وبطاقة المعلومات</string>
+    <string name="pref_title_logo">شعار العنوان</string>
+    <string name="pref_title_logo_summary">كتابة الفيلم أو المسلسل الخاصة في الشريط العلوي، عند معرفته</string>
+</resources>

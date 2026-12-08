@@ -42,6 +42,10 @@ public final class MpvOptions {
         return this;
     }
 
+    public java.util.Map<String, String> headers() {
+        return new java.util.LinkedHashMap<>(headers);
+    }
+
     public MpvOptions withHeaders(final java.util.Map<String, String> extra) {
         headers.clear();
         if (extra != null) {
@@ -157,6 +161,8 @@ public final class MpvOptions {
         applyBuffering(mpv, context);
     }
 
+    private static final long SMALL_MEMORY_MB = 2500;
+
     private void applyBuffering(final MPVLib mpv, final Context context) {
         final boolean adaptive = PreferenceManager.getDefaultSharedPreferences(context)
                 .getBoolean("adaptiveBuffering", true);
@@ -166,6 +172,15 @@ public final class MpvOptions {
         mpv.setOptionString("demuxer-donate-buffer", "yes");
         mpv.setOptionString("cache-pause", "yes");
         mpv.setOptionString("cache-pause-initial", "no");
+
+        // a 1.5 GB TV that lets mpv buffer 320 MB pushes the launching app out of memory
+        final long memoryMb = BufferProfile.totalMemoryMb(context);
+        if (memoryMb > 0 && memoryMb < SMALL_MEMORY_MB && !isLive()) {
+            mpv.setOptionString("demuxer-max-bytes", "96MiB");
+            mpv.setOptionString("demuxer-max-back-bytes", "24MiB");
+            mpv.setOptionString("cache-pause-wait", "2");
+            return;
+        }
 
         if (!adaptive) {
             mpv.setOptionString("demuxer-max-bytes", "256MiB");

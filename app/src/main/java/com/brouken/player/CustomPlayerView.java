@@ -401,6 +401,10 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
             } else {
                 setScale(mScaleFactor);
             }
+            // the fingers moving together drag the picture
+            panBy(scaleGestureDetector.getFocusX() - lastFocusX, scaleGestureDetector.getFocusY() - lastFocusY);
+            lastFocusX = scaleGestureDetector.getFocusX();
+            lastFocusY = scaleGestureDetector.getFocusY();
             restoreSurfaceView();
             clearIcon();
             setCustomErrorMessage((int)(mScaleFactor * 100) + "%");
@@ -414,6 +418,8 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
         if (PlayerActivity.locked)
             return false;
 
+        lastFocusX = scaleGestureDetector.getFocusX();
+        lastFocusY = scaleGestureDetector.getFocusY();
         // mpv zooms in its own surface; its frame never reports an aspect ratio
         final com.brouken.player.engine.EngineUi ui = engineUi();
         if (ui != null && ui.zoomsInEngine()) {
@@ -451,6 +457,7 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
             return;
         final com.brouken.player.engine.EngineUi ui = engineUi();
         if (mScaleFactor - mScaleFactorFit < 0.001) {
+            resetPan();
             if (ui != null && ui.zoomsInEngine()) {
                 ui.setZoom(1f);
             } else {
@@ -516,6 +523,36 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
             }
         }
         exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(locked ? R.drawable.ic_lock_24dp : R.drawable.ic_lock_open_24dp, 0, 0, 0);
+    }
+
+    private float lastFocusX;
+    private float lastFocusY;
+    private float panX;
+    private float panY;
+
+    // within the zoomed picture, so an edge never comes inside the screen
+    public void panBy(final float dx, final float dy) {
+        final com.brouken.player.engine.EngineUi ui = engineUi();
+        final float fit = ui != null ? Math.max(0.01f, ui.zoomFit()) : (mScaleFactorFit > 0 ? mScaleFactorFit : 1f);
+        final float zoom = Math.max(1f, (ui != null ? ui.zoom() : mScaleFactor) / fit);
+        final float maxX = (zoom - 1f) * getWidth() / 2f;
+        final float maxY = (zoom - 1f) * getHeight() / 2f;
+        panX = Math.max(-maxX, Math.min(maxX, panX + dx));
+        panY = Math.max(-maxY, Math.min(maxY, panY + dy));
+        applyPan();
+    }
+
+    public void resetPan() {
+        panX = 0f;
+        panY = 0f;
+        applyPan();
+    }
+
+    private void applyPan() {
+        final com.brouken.player.engine.EngineUi ui = engineUi();
+        if (ui != null) {
+            ui.setPan(panX, panY);
+        }
     }
 
     public void setScale(final float scale) {

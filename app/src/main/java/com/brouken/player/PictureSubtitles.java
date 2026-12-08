@@ -128,7 +128,7 @@ public final class PictureSubtitles {
         return name.toLowerCase(Locale.ROOT);
     }
 
-    static boolean isPictureName(@NonNull final String name) {
+    public static boolean isPictureName(@NonNull final String name) {
         final String lower = name.toLowerCase(Locale.ROOT);
         return lower.endsWith(".sup") || lower.endsWith(".idx");
     }

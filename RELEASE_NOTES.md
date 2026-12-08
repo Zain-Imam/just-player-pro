@@ -1,3 +1,25 @@
+# 5.2.0
+
+**Steadier, above all on slow TVs.** Subtitles handed over by another app now load in the background while the film starts, each with a time limit, instead of holding the screen until the slowest server answered. A web link no longer sets off a search through every folder the app may read. mpv shuts down in the background, saved places are read and written away from the screen, Home reads each film's details once per refresh, and small TVs and phones get a smaller mpv cache. Back works at once while a video is loading. Media3 moves to 1.11.1, which fixes a crash recovering from decoder errors, a tunneling crash and an HLS retry loop, and MKV files whose index sits behind a second header can now be dragged through on Media3.
+
+**Films from other apps.** A second Play while the player is open opens the new film, not the one before. When an app sends a fresh link each time, the place you stopped at is still found. Subtitles from add-ons that need the stream's request headers get them, and track, zoom and shape choices are kept even when the app sends its own subtitles.
+
+**Where a film starts.** A new setting, When a film has a saved place: Resume, Start from the beginning or Ask each time (on a TV, OK resumes). Step back after a long pause goes back 5 to 30 seconds when you return. Ask before the next episode stops after three in a row with nothing pressed and asks Still watching?
+
+**Subtitles stay off** when you turn them off, through audio-language changes, YouTube quality changes and engine switches, and the subtitle search language no longer turns them on by itself. Each YouTube video remembers its own choice. The text has an outline by default. In Customise subtitles you can turn on a background box and adjust its colour and opacity, along with the text opacity and outline width. Media3 supports rounded box corners.
+
+**Picture and sound.** Hold Resize for every shape, including 21:9, 32:9, 1:1 and your own shapes. Hold a custom shape to remove it. Zoom with a pinch or up and down on a remote, and move the picture with two fingers or left and right. Music opens from file managers too, m4a included, with a cover in place of the picture. Even volume brings quiet voices up and loud scenes down on Media3.
+
+**Film details and the look, in the player.** Quick settings has Film details, also under More on the paused info card: the whole synopsis, poster, scores with each site's logo, cast, and what plays next, with the next episode of a show from TMDB. Close goes back to where you were. Look and info card changes the player's style, theme colour, clock, battery, title logo and the info card while you watch, and shows each change as you step through it; the film carries on from the same moment. Title logo puts the film's or show's own lettering in the top bar. While you drag along the timeline the time stays put until you let go, and the bubble shows where you will land.
+
+**Home and music.** Recent holds up to 50 on both lists. Section switches at the top show or hide Online, On this device, Audio, Favourites and Folders, and Sections as rows makes each section scroll sideways, as on a TV. Turn on Audio to browse songs. Start one from Home to play through its folder with Previous, Next and Shuffle. Shuffle is in the bottom bar and can be moved or hidden in Buttons and their order. On a remote, Down moves straight down through sideways cards and Up from the top row reaches Search, Sort, Link and Settings.
+
+**Bottom buttons.** Use the arrow at the end of the bar to show or hide the buttons, even when they all fit. In Buttons and their order, choose whether the bar stays open, remembers its last state, or starts closed each time.
+
+**AniList beside Simkl.** Connect AniList in Settings → Integrations, on the phone or from a computer through Set up from your phone. Episode progress is sent only for an anime matched by its ID, never goes down, and never touches an entry marked Completed or Dropped. Simkl puts films and shows back on the list they came from more reliably, an anime included, also when the file was watched before it was identified, and watching again soon after an Unwatch still counts.
+
+OkHttp, Material and AndroidX are updated too.
+
 # 5.1.0
 
 **YouTube and about 1,800 other sites.** Share or paste a link and it plays on either engine, with a Quality button that lists every quality and audio only, the site's captions by language, and its other audio languages under the Audio button. It is an optional download in Settings → Integrations (yt-dlp and Python, about 13 MB), so the app itself stays small, and yt-dlp keeps itself up to date (or tells you, or waits for Update now). YouTube playlists and YouTube Music lists play through in order, with a Queue button to jump around, skipping private and deleted videos; a playlist is one card in Recent that carries on where you stopped. Dragging along a YouTube video shows YouTube's own preview pictures, a video protected by DRM says it can't be played, and the app asks YouTube as little as it can, so YouTube's limits rarely get in the way.

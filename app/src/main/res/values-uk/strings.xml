@@ -542,7 +542,7 @@ URL, відкриті через мережу, запам’ятовуються
     <string name="tracking_send_question">Надіслати до %2$s %1$d відео, позначених як переглянуті?</string>
     <string name="tracking_send" formatted="false">Надіслати</string>
     <string name="watched_auto" formatted="false">Позначати переглянутим наприкінці</string>
-    <string name="watched_auto_desc" formatted="false">Також повідомляє Simkl, скільки переглянуто, якщо його підключено</string>
+    <string name="watched_auto_desc" formatted="false">Також повідомляє Simkl і AniList, де ви зупинилися, якщо їх під’єднано</string>
     <string name="film_mark_watched" formatted="false">Позначити переглянутим</string>
     <string name="film_watched" formatted="false">Переглянуто</string>
     <string name="film_watched_on">Переглянуто в %1$s</string>

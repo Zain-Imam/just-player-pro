@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">Bilah kontrol bawah</string>
+    <string name="controls_bar_open">Selalu terbuka</string>
+    <string name="controls_bar_remember">Ingat keadaan bilah</string>
+    <string name="controls_bar_closed">Mulai tertutup</string>
+    <string name="controls_bar_show">Tampilkan tombol bawah</string>
+    <string name="controls_bar_hide">Sembunyikan tombol bawah</string>
+    <string name="controls_name_shuffle">Putar acak</string>
+</resources>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_start_place">Коли фільм має збережене місце</string>
+    <string name="start_place_resume">Продовжити</string>
+    <string name="start_place_ask">Питати щоразу</string>
+    <string name="home_chip_online">Онлайн</string>
+    <string name="home_chip_here">На цьому пристрої</string>
+    <string name="pref_home_shelves">Розділи рядами</string>
+    <string name="pref_home_shelves_summary">У Галереї та Картках кожен розділ гортається вбік, як на телевізорі</string>
+    <string name="pref_home_switches">Перемикачі розділів</string>
+    <string name="pref_home_switches_summary">Онлайн, На цьому пристрої, Обране та Папки вгорі головної, кожен показується чи ховається дотиком</string>
+    <string name="osd_film_details">Про фільм</string>
+    <string name="film_up_next">Далі: %s</string>
+    <string name="film_play_next">Увімкнути наступний</string>
+    <string name="video_resize_own">Свій, %s</string>
+    <string name="video_resize_set_own">Свій формат…</string>
+    <string name="video_resize_own_invalid">Введіть формат, наприклад 21:9 або 1.85</string>
+    <string name="video_resize_hold_remove">Утримуйте, щоб видалити</string>
+    <string name="video_resize_remove_own">Видалити</string>
+    <string name="video_resize_zoom">Масштаб</string>
+    <string name="video_resize_zoom_detail">Зведіть пальці або натискайте вгору й униз на пульті; рухайте двома пальцями або вліво й вправо, щоб зсунути зображення</string>
+    <string name="pref_rewind_after_pause">Відмотати назад після довгої паузи</string>
+    <string name="rewind_off">Вимк.</string>
+    <string name="pref_still_watching">Питати перед наступною серією</string>
+    <string name="pref_still_watching_summary">Після трьох поспіль без натискань</string>
+    <string name="still_watching_title">Ви ще дивитеся?</string>
+    <string name="still_watching_go_on">Увімкнути наступну</string>
+    <string name="still_watching_stop">Стоп</string>
+    <string name="pref_even_volume">Рівна гучність</string>
+    <string name="pref_even_volume_summary">Тихі голоси гучніше, гучні сцени тихіше, на рушії Media3</string>
+    <string name="anilist_open">Відкрити AniList</string>
+    <string name="anilist_connect">Під’єднати</string>
+    <string name="anilist_paste_hint">Вставте код сюди</string>
+    <string name="anilist_phone_steps">Відкрийте AniList, увійдіть і дозвольте Just Player Pro. AniList покаже довгий код: скопіюйте його, поверніться сюди й вставте.</string>
+    <string name="anilist_tv_steps">AniList не має коду для введення на телевізорі. На телефоні чи комп’ютері відкрийте сторінку з Налаштування, Онлайн-інформація, Налаштувати з телефона, і скористайтеся її частиною AniList.</string>
+    <string name="anilist_setup_note">Відкрийте AniList, дозвольте Just Player Pro, скопіюйте довгий код і вставте його сюди.</string>
+    <string name="anilist_bad_token">Код не прийнято. Скопіюйте весь код, який показує AniList, і спробуйте ще раз.</string>
+    <string name="anilist_connected_as">Підключено як %1$s</string>
+    <string name="osd_look">Вигляд і картка</string>
+    <string name="pref_title_logo">Логотип назви</string>
+    <string name="pref_title_logo_summary">Фірмовий напис фільму чи серіалу у верхній панелі, коли він відомий</string>
+</resources>

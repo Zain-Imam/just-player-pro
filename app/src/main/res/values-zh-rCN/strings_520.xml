@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_start_place">影片有保存的位置时</string>
+    <string name="start_place_resume">继续播放</string>
+    <string name="start_place_ask">每次询问</string>
+    <string name="home_chip_online">在线</string>
+    <string name="home_chip_here">本设备</string>
+    <string name="pref_home_shelves">分区横排</string>
+    <string name="pref_home_shelves_summary">在画廊和卡片中，每个分区像电视上那样横向滚动</string>
+    <string name="pref_home_switches">分区开关</string>
+    <string name="pref_home_switches_summary">主页顶部的在线、本设备、收藏和文件夹，各自轻点即可显示或隐藏</string>
+    <string name="osd_film_details">影片详情</string>
+    <string name="film_up_next">接下来：%s</string>
+    <string name="film_play_next">播放下一个</string>
+    <string name="video_resize_own">自定义，%s</string>
+    <string name="video_resize_set_own">自定义比例…</string>
+    <string name="video_resize_own_invalid">输入比例，如 21:9 或 1.85</string>
+    <string name="video_resize_hold_remove">长按可删除</string>
+    <string name="video_resize_remove_own">删除</string>
+    <string name="video_resize_zoom">缩放</string>
+    <string name="video_resize_zoom_detail">双指捏合，或遥控器上下键；双指拖动或左右键可移动画面</string>
+    <string name="pref_rewind_after_pause">长时间暂停后稍微后退</string>
+    <string name="rewind_off">关</string>
+    <string name="pref_still_watching">播放下一集前询问</string>
+    <string name="pref_still_watching_summary">连续播放三集且未按任何键后</string>
+    <string name="still_watching_title">还在看吗？</string>
+    <string name="still_watching_go_on">播放下一集</string>
+    <string name="still_watching_stop">停止</string>
+    <string name="pref_even_volume">音量均衡</string>
+    <string name="pref_even_volume_summary">小声的对白调大、吵闹的场景调小，适用于 Media3 引擎</string>
+    <string name="anilist_open">打开 AniList</string>
+    <string name="anilist_connect">连接</string>
+    <string name="anilist_paste_hint">在此粘贴代码</string>
+    <string name="anilist_phone_steps">打开 AniList，登录并允许 Just Player Pro。AniList 会显示一段长代码：复制后回到这里粘贴。</string>
+    <string name="anilist_tv_steps">AniList 没有可在电视上输入的代码。请在手机或电脑上从 设置、在线信息、用手机设置 打开页面，使用其中的 AniList 部分。</string>
+    <string name="anilist_setup_note">打开 AniList，允许 Just Player Pro，复制显示的长代码并粘贴到这里。</string>
+    <string name="anilist_bad_token">代码未被接受。请复制 AniList 显示的完整代码后重试。</string>
+    <string name="anilist_connected_as">已连接为 %1$s</string>
+    <string name="osd_look">外观和信息卡</string>
+    <string name="pref_title_logo">标题标志</string>
+    <string name="pref_title_logo_summary">识别出作品时，在顶部栏显示作品自己的标题字样</string>
+</resources>

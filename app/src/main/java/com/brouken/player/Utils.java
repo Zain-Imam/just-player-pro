@@ -76,6 +76,9 @@ public class Utils {
     public static final String FEATURE_FIRE_TV = "amazon.hardware.fire_tv";
 
     public static final String[] supportedExtensionsVideo = new String[] { "3gp", "m4v", "mkv", "mov", "mp4", "ts", "webm" };
+    // only for choosing a file: a folder's next video and subtitle matching still count videos alone
+    public static final String[] supportedExtensionsAudio = new String[] { "m4a", "mp3", "aac", "flac", "ogg",
+            "opus", "wav", "mka", "wma", "ac3", "eac3", "dts" };
     public static final String[] supportedExtensionsSubtitle = new String[] { "srt", "ssa", "ass", "vtt", "ttml", "dfxp", "xml",
             "smi", "sami", "mpl", "sub", "sup", "idx" };
 
@@ -87,6 +90,7 @@ public class Utils {
             "video/mp2ts", // .ts, but also incompatible .m2ts
             MimeTypes.VIDEO_H263,
             "video/x-m4v", // .m4v from remote storages
+            "audio/*",
     };
     public static final String[] supportedMimeTypesSubtitle = new String[] {
             MimeTypes.APPLICATION_SUBRIP,
@@ -711,6 +715,12 @@ public class Utils {
         }
     }
 
+    private static String[] concat(final String[] a, final String[] b) {
+        final String[] both = java.util.Arrays.copyOf(a, a.length + b.length);
+        System.arraycopy(b, 0, both, a.length, b.length);
+        return both;
+    }
+
     public static boolean alternativeChooser(PlayerActivity activity, Uri initialUri, boolean video) {
         String startPath;
         if (initialUri != null && (new File(initialUri.getSchemeSpecificPart())).exists()) {
@@ -719,7 +729,8 @@ public class Utils {
             startPath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES).getAbsolutePath();
         }
 
-        final String[] suffixes = (video ? supportedExtensionsVideo : supportedExtensionsSubtitle);
+        final String[] suffixes = video ? concat(supportedExtensionsVideo, supportedExtensionsAudio)
+                : supportedExtensionsSubtitle;
 
         ChooserDialog chooserDialog = new ChooserDialog(activity, R.style.FileChooserStyle_Dark)
                 .withStartFile(startPath)
@@ -883,8 +894,11 @@ public class Utils {
         return null;
     }
 
+    // four times the fitted picture
+    public static final float MAX_ZOOM = 4f;
+
     public static float normalizeScaleFactor(float scaleFactor, float min) {
-        return Math.max(min, Math.min(scaleFactor, 2.0f));
+        return Math.max(min, Math.min(scaleFactor, MAX_ZOOM * Math.max(min, 0.01f)));
     }
 
     public static boolean isTablet(Context context) {

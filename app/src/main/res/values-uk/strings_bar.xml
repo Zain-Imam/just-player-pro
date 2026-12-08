@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">Нижня панель керування</string>
+    <string name="controls_bar_open">Завжди відкрита</string>
+    <string name="controls_bar_remember">Запам’ятовувати стан панелі</string>
+    <string name="controls_bar_closed">Починати зі згорнутої панелі</string>
+    <string name="controls_bar_show">Показати нижні кнопки</string>
+    <string name="controls_bar_hide">Сховати нижні кнопки</string>
+    <string name="controls_name_shuffle">Випадковий порядок</string>
+</resources>

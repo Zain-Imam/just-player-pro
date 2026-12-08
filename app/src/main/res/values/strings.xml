@@ -8,6 +8,9 @@
     <string name="video_resize_235" translatable="false">2.35:1</string>
     <string name="video_resize_239" translatable="false">2.39:1</string>
     <string name="video_resize_5_4" translatable="false">5:4</string>
+    <string name="video_resize_21_9" translatable="false">21:9</string>
+    <string name="video_resize_32_9" translatable="false">32:9</string>
+    <string name="video_resize_1_1" translatable="false">1:1</string>
     <string name="video_resize_default">Default</string>
     <string name="video_resize_crop">Crop</string>
     <string name="video_resize_stretch">Stretch</string>
@@ -554,7 +557,7 @@ Addon 1 comes set to the official OpenSubtitles addon, which works as-is. The ot
     <string name="tracking_send_question">Send the %1$d videos you marked as watched to %2$s?</string>
     <string name="tracking_send" formatted="false">Send</string>
     <string name="watched_auto" formatted="false">Mark as watched when I finish</string>
-    <string name="watched_auto_desc" formatted="false">Also tells Simkl how far you got, when connected</string>
+    <string name="watched_auto_desc" formatted="false">Also tells Simkl and AniList how far you got, when connected</string>
     <string name="film_mark_watched" formatted="false">Mark as watched</string>
     <string name="film_watched" formatted="false">Watched</string>
     <string name="film_watched_on">Watched on %1$s</string>

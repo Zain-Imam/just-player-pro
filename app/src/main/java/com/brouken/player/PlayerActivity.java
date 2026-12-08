@@ -104,6 +104,8 @@ import androidx.media3.ui.TimeBar;
 
 import com.brouken.player.dtpv.DoubleTapPlayerView;
 import com.brouken.player.dtpv.youtube.YouTubeOverlay;
+import com.brouken.player.home.AudioQueue;
+import com.brouken.player.home.Library;
 import com.brouken.player.osd.OsdSettingsController;
 import com.brouken.player.subtitle.CueModifier;
 import com.brouken.player.subtitle.parser.EnhancedSubtitleParserFactory;
@@ -270,7 +272,8 @@ public class PlayerActivity extends Activity {
     private String appliedControls;
 
     private String controlsSetting() {
-        return ControlOrder.order(this) + "|" + ControlOrder.hidden(this) + "|" + SeekPreview.mode(this);
+        return ControlOrder.order(this) + "|" + ControlOrder.hidden(this) + "|" + SeekPreview.mode(this)
+                + "|" + ControlOrder.barMode(this);
     }
     @Nullable
     private GlassCapture glassCapture;
@@ -322,6 +325,9 @@ public class PlayerActivity extends Activity {
     private Uri nextUri;
     // set by the home screen; null for a film handed over by another app
     private String folderOfCurrent;
+    private AudioQueue audioQueue;
+    private static final String PREF_AUDIO_SHUFFLE = "audioShuffle";
+    private boolean endControlsVisible;
     private com.brouken.player.home.Neighbours.Either neighbours =
             com.brouken.player.home.Neighbours.none();
     private Thread neighboursThread;
@@ -444,9 +450,12 @@ public class PlayerActivity extends Activity {
             }
         }
 
-        // singleTop allows a second instance; close the previous so two films never play
+        // singleTop allows a second instance; close the previous so two films never play.
+        // After recreate() the previous is this screen's own destroyed self, sharing its
+        // place in Android's list: finishing it would close the new one
         final PlayerActivity previous = currentInstance == null ? null : currentInstance.get();
-        if (previous != null && previous != this && !previous.isFinishing()) {
+        if (previous != null && previous != this && !previous.isFinishing()
+                && !previous.isDestroyed()) {
             previous.finish();
         }
         currentInstance = new java.lang.ref.WeakReference<>(this);
@@ -475,10 +484,22 @@ public class PlayerActivity extends Activity {
                 }
             }
         } else if (launchIntent.getData() != null) {
+            // rebuilt after Android freed memory: carry on where it was, not from the start again
+            if (savedInstanceState != null) {
+                launchIntent.removeExtra(EXTRA_FROM_START);
+            }
             openFromLaunch(launchIntent);
         }
 
-        if (mPrefs.askResume
+        // a screen rebuilt (a look change, or Android freeing memory) carries on at the same moment;
+        // a film another app handed over keeps its place only in memory, which the rebuild loses
+        if (savedInstanceState != null && savedInstanceState.containsKey(STATE_POSITION)
+                && mPrefs.mediaUri != null) {
+            mPrefs.updatePosition(savedInstanceState.getLong(STATE_POSITION));
+            rebuiltMidFilm = true;
+        }
+
+        if (mPrefs.askResume && !rebuiltMidFilm
                 && launchIntent.getData() == null
                 && !Intent.ACTION_SEND.equals(action)
                 && !"com.brouken.player.action.SHORTCUT_VIDEOS".equals(action)
@@ -544,11 +565,13 @@ public class PlayerActivity extends Activity {
                     seekToKeyframes(SeekParameters.CLOSEST_SYNC);
                 }
                 reportScrubbing(position);
+                holdTimeDuringDrag();
             }
 
             @Override
             public void onScrubMove(TimeBar timeBar, long position) {
                 reportScrubbing(position);
+                holdTimeDuringDrag();
             }
 
             @Override
@@ -636,15 +659,15 @@ public class PlayerActivity extends Activity {
             } else {
                 playerView.setScale(1.f);
             }
-            aspectStep = (aspectStep + 1) % (3 + FORCED_ASPECTS.length);
+            playerView.resetPan();
+            aspectStep = (aspectStep + 1) % aspectSteps();
             applyAspectStep(true);
             updatebuttonAspectRatioIcon();
             resetHideCallbacks();
         });
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             buttonAspectRatio.setOnLongClickListener(v -> {
-                scaleStart();
-                updatebuttonAspectRatioIcon();
+                showShapeSheet();
                 return true;
             });
         }
@@ -727,6 +750,20 @@ public class PlayerActivity extends Activity {
         titleColumn.addView(metaView);
 
         titleBar.addView(titleColumn);
+
+        // the film's own lettering between the title and the clock, when known
+        titleLogoView = new ImageView(this);
+        titleLogoView.setAdjustViewBounds(true);
+        titleLogoView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        titleLogoView.setMaxHeight(Utils.dpToPx(isTvBox ? 40 : 44));
+        titleLogoView.setMaxWidth(Utils.dpToPx(isTvBox ? 260 : 220));
+        final LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        logoParams.setMarginStart(Utils.dpToPx(12));
+        titleLogoView.setLayoutParams(logoParams);
+        titleLogoView.setVisibility(View.GONE);
+        titleLogoView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        titleBar.addView(titleLogoView);
 
         centerView.addView(titleBar);
 
@@ -944,7 +981,6 @@ public class PlayerActivity extends Activity {
                 playInFolder(neighbours.previous);
             }
         });
-
         exoPlayPause.setOnClickListener(view -> dispatchPlayPause());
 
         // prevent double tap actions in the controller
@@ -965,6 +1001,18 @@ public class PlayerActivity extends Activity {
         buttonAudioTrack = exoBasicControls.findViewById(R.id.audio_track);
         exoBasicControls.removeView(buttonAudioTrack);
         buttonAudioTrack.setOnClickListener(view -> showAudioMenu());
+
+        final ImageButton buttonShuffle = exoBasicControls.findViewById(R.id.audio_shuffle);
+        exoBasicControls.removeView(buttonShuffle);
+        buttonShuffle.setOnClickListener(view -> {
+            if (audioQueue != null && audioQueue.canShuffle()) {
+                final boolean shuffle = !audioQueue.shuffled();
+                audioQueue.setShuffle(shuffle, mPrefs.mediaUri);
+                mPrefs.mSharedPreferences.edit().putBoolean(PREF_AUDIO_SHUFFLE, shuffle).apply();
+                setNeighbours(audioQueue.around(mPrefs.mediaUri));
+                resetHideCallbacks();
+            }
+        });
 
         buttonQuality = new ImageButton(this, null, 0, R.style.ExoStyledControls_Button_Bottom);
         buttonQuality.setId(Integer.MAX_VALUE - 101);
@@ -1013,6 +1061,22 @@ public class PlayerActivity extends Activity {
             controls.addView(buttonPlayPause);
         }
 
+        // a button hidden or switched off under the remote's focus (a reload, the spinner)
+        // hands focus to the first one, the Back arrow; play/pause is where it belongs
+        playerView.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
+            if (oldFocus == null || oldFocus == newFocus || playerView.isInTouchMode()
+                    || android.os.SystemClock.uptimeMillis() - lastKeyAt < 700) {
+                return;
+            }
+            if (oldFocus.isShown() && oldFocus.isEnabled()) {
+                return;
+            }
+            if (newFocus == buttonPlayPause || newFocus == exoPlayPause) {
+                return;
+            }
+            focusPlayButton();
+        });
+
         if (exoTime != null) {
             cardControls = new LinearLayout(this);
             cardControls.setOrientation(LinearLayout.HORIZONTAL);
@@ -1043,6 +1107,7 @@ public class PlayerActivity extends Activity {
                 case ControlOrder.OPEN:     controls.addView(buttonOpen); break;
                 case ControlOrder.SUBTITLE: controls.addView(exoSubtitle); break;
                 case ControlOrder.AUDIO:    controls.addView(buttonAudioTrack); break;
+                case ControlOrder.SHUFFLE:  controls.addView(buttonShuffle); break;
                 case ControlOrder.QUALITY:  controls.addView(buttonQuality); break;
                 case ControlOrder.QUEUE:    controls.addView(buttonQueue); break;
                 case ControlOrder.ASPECT:   controls.addView(buttonAspectRatio); break;
@@ -1077,9 +1142,8 @@ public class PlayerActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT));
         controls.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
 
-        if (Build.VERSION.SDK_INT > 23) {
-            horizontalScrollView.setOnScrollChangeListener((view, i, i1, i2, i3) -> resetHideCallbacks());
-        }
+        ControlBar.attach(playerView, this::resetHideCallbacks);
+        updateSkipButtons();
 
         if (playerStyle != null) {
             playerStyle.dressController(playerView, titleBar, titleView, metaView,
@@ -1097,7 +1161,6 @@ public class PlayerActivity extends Activity {
                 playerStyle.dressSeekBubble(bubble);
             }
         }
-
         playerView.setControllerVisibilityListener(new PlayerView.ControllerVisibilityListener() {
             @Override
             public void onVisibilityChanged(int visibility) {
@@ -1244,6 +1307,42 @@ public class PlayerActivity extends Activity {
             pendingResumeAsk = false;
             askResumeLastVideo();
         }
+    }
+
+    // the time under the bar stays where the film is until the drag lands; the bubble shows
+    // the target. The control view, which listens first, has just set it to the target
+    private final StringBuilder dragTimeBuilder = new StringBuilder();
+    private final java.util.Formatter dragTimeFormatter =
+            new java.util.Formatter(dragTimeBuilder, java.util.Locale.getDefault());
+
+    private void holdTimeDuringDrag() {
+        final TextView position = playerView.findViewById(R.id.exo_position);
+        if (position != null) {
+            position.setText(androidx.media3.common.util.Util.getStringForTime(
+                    dragTimeBuilder, dragTimeFormatter, Math.max(0, scrubbingStart)));
+        }
+    }
+
+    private static final long ASK_FROM_MS = 10_000;
+    private boolean askWhereToStart;
+
+    private void askWhereToStart(final long position) {
+        final Player asked = player;
+        final String name = apiTitle != null ? apiTitle : rememberedName(mPrefs.mediaUri);
+        Utils.showFocused(new AlertDialog.Builder(this)
+                .setTitle(name)
+                .setNegativeButton(R.string.film_play_start, (dialog, which) -> {
+                    if (player == asked && player != null) {
+                        player.seekTo(0);
+                        player.play();
+                    }
+                })
+                .setPositiveButton(getString(R.string.film_resume, Utils.formatMilis(position)), (dialog, which) -> {
+                    if (player == asked && player != null) {
+                        player.play();
+                    }
+                })
+                .create(), AlertDialog.BUTTON_POSITIVE);
     }
 
     private void askResumeLastVideo() {
@@ -1480,11 +1579,7 @@ public class PlayerActivity extends Activity {
                         intent.putExtra(API_DURATION, (int) player.getDuration());
                     }
                     if (player.isCurrentMediaItemSeekable()) {
-                        if (mPrefs.persistentMode) {
-                            intent.putExtra(API_POSITION, (int) mPrefs.nonPersitentPosition);
-                        } else {
-                            intent.putExtra(API_POSITION, (int) player.getCurrentPosition());
-                        }
+                        intent.putExtra(API_POSITION, (int) player.getCurrentPosition());
                     }
                 }
             }
@@ -1504,6 +1599,7 @@ public class PlayerActivity extends Activity {
             final Uri uri = intent.getData();
 
             if (Intent.ACTION_VIEW.equals(action) && uri != null) {
+                setIntent(intent);
                 openFromLaunch(intent);
                 initializePlayer();
             } else if (Intent.ACTION_SEND.equals(action) && "text/plain".equals(type)) {
@@ -1513,6 +1609,7 @@ public class PlayerActivity extends Activity {
                     if (parsedUri.isAbsolute()) {
                         resetApiAccess();
                         mPrefs.updateMedia(this, parsedUri, null);
+                        useFolder(null);
                         focusPlay = true;
                         initializePlayer();
                     }
@@ -1637,6 +1734,12 @@ public class PlayerActivity extends Activity {
                     if (timeBar != null && timeBar.cancelKeyScrub()) {
                         return true;
                     }
+                    // still loading: the controls keep coming back, so Back leaves at once
+                    if (!pictureSeen && !readyOnce && !locked
+                            && (player == null || player.getPlaybackState() != Player.STATE_READY)) {
+                        onBackPressed();
+                        return true;
+                    }
                     if (controllerVisible && player != null /*&& player.isPlaying()*/) {
                         playerView.hideController();
                         return true;
@@ -1681,6 +1784,9 @@ public class PlayerActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            lastKeyAt = android.os.SystemClock.uptimeMillis();
+        }
         // read fresh: the value seen as the controls start to slide in goes stale
         if (playerView != null) {
             controllerVisibleFully = playerView.isControllerFullyVisible();
@@ -1734,11 +1840,19 @@ public class PlayerActivity extends Activity {
                     case KeyEvent.KEYCODE_DPAD_DOWN:
                         scale(false);
                         break;
+                    case KeyEvent.KEYCODE_DPAD_LEFT:
+                        playerView.panBy(playerView.getWidth() * 0.05f, 0);
+                        break;
+                    case KeyEvent.KEYCODE_DPAD_RIGHT:
+                        playerView.panBy(-playerView.getWidth() * 0.05f, 0);
+                        break;
                 }
             } else if (event.getAction() == KeyEvent.ACTION_UP) {
                 switch (keyCode) {
                     case KeyEvent.KEYCODE_DPAD_UP:
                     case KeyEvent.KEYCODE_DPAD_DOWN:
+                    case KeyEvent.KEYCODE_DPAD_LEFT:
+                    case KeyEvent.KEYCODE_DPAD_RIGHT:
                         break;
                     default:
                         if (isScaleStarting) {
@@ -1747,6 +1861,16 @@ public class PlayerActivity extends Activity {
                             scaleEnd();
                         }
                 }
+            }
+            return true;
+        }
+
+        // Handle OK on the strip toggle before PlayerView can consume it during relayout.
+        final View focused = getCurrentFocus();
+        if (focused != null && focused.getId() == R.id.control_bar_toggle
+                && focused.isShown() && isConfirmKey(event.getKeyCode())) {
+            if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
+                focused.performClick();
             }
             return true;
         }
@@ -1946,6 +2070,7 @@ public class PlayerActivity extends Activity {
 
     void resetApiAccess() {
         apiAccess = false;
+        intentReturnResult = false;
         apiAccessPartial = false;
         apiTitle = null;
         apiSubs.clear();
@@ -2064,6 +2189,7 @@ public class PlayerActivity extends Activity {
         } else if (requestCode == REQUEST_SETTINGS) {
             mPrefs.loadUserPreferences();
             applyImmediatePreferences();
+            applyLookSetting("titleLogo");
             settingsWantARebuild = keptPlayerForSettings && settingsNeedTheFileReopened();
             Utils.log("Back from settings: kept=" + keptPlayerForSettings
                     + " rebuild=" + settingsWantARebuild);
@@ -2129,6 +2255,8 @@ public class PlayerActivity extends Activity {
 
     // a drawn frame proves this engine can play the file
     private boolean pictureSeen;
+    // music never shows a picture; once it has played, Back hides the controls as before
+    private boolean readyOnce;
 
     // last real size: a rebuilt media item reports zero until the source is read
     private androidx.media3.common.VideoSize lastVideoSize;
@@ -2255,6 +2383,25 @@ public class PlayerActivity extends Activity {
     private String carryTextLanguage;
     private int carryTextIndex = -1;
     private boolean carryTracks;
+    private boolean carryTextOff;
+
+    // off from the first frame, so a remembered or carried "off" never flashes a subtitle on
+    private void startWithSubtitlesOffIfChosen() {
+        boolean off = carryTracks && carryTextOff;
+        if (!carryTracks) {
+            TrackMemory.Pick pick = TrackMemory.forFilm(mPrefs.mSharedPreferences, C.TRACK_TYPE_TEXT, mPrefs.filmKey());
+            if (pick == null) {
+                pick = TrackMemory.forShow(mPrefs.mSharedPreferences, C.TRACK_TYPE_TEXT, currentShowKey());
+            }
+            off = pick != null && pick.off;
+        }
+        if (off) {
+            player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                    .clearOverridesOfType(C.TRACK_TYPE_TEXT)
+                    .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                    .build());
+        }
+    }
 
     private void captureTrackSelection() {
         if (player == null) {
@@ -2265,6 +2412,7 @@ public class PlayerActivity extends Activity {
         carryTextLanguage = null;
         carryTextIndex = -1;
         carryTracks = true;
+        carryTextOff = player.getTrackSelectionParameters().disabledTrackTypes.contains(C.TRACK_TYPE_TEXT);
 
         int audio = 0;
         int text = 0;
@@ -2660,6 +2808,7 @@ public class PlayerActivity extends Activity {
         subtitleLiftNow = 0f;
         coordinatorLayout.post(() -> liftSubtitlesForControls(controllerVisible));
         ownPlayer = player;
+        startWithSubtitlesOffIfChosen();
         // Media3 streams only; mpv watches its own seeks
         if (seekStall != null) {
             seekStall.stop();
@@ -2766,7 +2915,7 @@ public class PlayerActivity extends Activity {
                 return;
             }
 
-            aspectStep = mPrefs.aspectStep(3 + FORCED_ASPECTS.length);
+            aspectStep = mPrefs.aspectStep(aspectSteps());
             applyAspectStep(false);
 
             if (playerView.getResizeMode() == AspectRatioFrameLayout.RESIZE_MODE_ZOOM) {
@@ -2805,6 +2954,16 @@ public class PlayerActivity extends Activity {
             if (sideloadedCues != null && !(player instanceof com.brouken.player.mpv.MpvPlayer)) {
                 sideloadedCues.use(subtitles);
             }
+            // a film just opened (not a rebuild) may start over or ask, as Settings says
+            final boolean freshOpen = playOnLoad && !apiAccess && !(web != null && web.live)
+                    && !rebuiltMidFilm;
+            rebuiltMidFilm = false;
+            final String startPlace = mPrefs.startPlace();
+            if (freshOpen && Prefs.START_OVER.equals(startPlace) && mPrefs.getPosition() > 0) {
+                mPrefs.updatePosition(0L);
+            }
+            askWhereToStart = freshOpen && Prefs.START_ASK.equals(startPlace)
+                    && mPrefs.getPosition() >= ASK_FROM_MS;
             // a live stream starts at now, not where it was last left
             player.setMediaItem(mediaItemBuilder.build(),
                     web != null && web.live ? C.TIME_UNSET : mPrefs.getPosition());
@@ -2819,11 +2978,13 @@ public class PlayerActivity extends Activity {
             }
             // a new effect starts switched off, whatever the boost
             applyVolumeBoost();
+            applyEvenVolume(audioSessionId());
 
             notifyAudioSessionUpdate(true);
 
             videoLoading = true;
             pictureSeen = false;
+            readyOnce = false;
             subtitleIdWhenAdded = null;
             identifyLengthTries = 0;
 
@@ -2840,6 +3001,9 @@ public class PlayerActivity extends Activity {
 
             if (mPrefs.getPosition() == 0L || apiAccess || apiAccessPartial || playOnLoad) {
                 play = true;
+            }
+            if (askWhereToStart) {
+                play = false;
             }
             playOnLoad = false;
 
@@ -2883,6 +3047,10 @@ public class PlayerActivity extends Activity {
 
         player.addListener(playerListener);
         player.prepare();
+        if (askWhereToStart) {
+            askWhereToStart = false;
+            askWhereToStart(mPrefs.getPosition());
+        }
 
         updateSubtitleStyle(this);
 
@@ -2986,7 +3154,9 @@ public class PlayerActivity extends Activity {
         final com.brouken.player.online.Identity identity =
                 onlineController == null ? null : onlineController.rememberedForCard(uri);
         final Watched.State state = Watched.state(mPrefs.mSharedPreferences, uri, identity);
-        if (state == null) {
+        // a file ticked before its film was known still needs the film's own mark, with its list
+        final String film = Watched.filmKey(identity);
+        if (state == null || (film != null && !Watched.hasFilm(mPrefs.mSharedPreferences, film))) {
             Watched.mark(mPrefs.mSharedPreferences, uri, identity,
                     com.brouken.player.tracking.Tracking.listOf(this, Watched.filmKey(identity)));
         }
@@ -2998,6 +3168,11 @@ public class PlayerActivity extends Activity {
 
     public void releasePlayer(boolean save) {
         cancelWebLookup();
+        // the next film starts centred, and a pause here is not its pause
+        pausedSince = 0;
+        if (playerView != null) {
+            playerView.resetPan();
+        }
         reportWatching(com.brouken.player.tracking.Tracking.STOP);
         // the skip poller runs on a Handler and would outlive the player
         if (skipController != null) {
@@ -3075,6 +3250,7 @@ public class PlayerActivity extends Activity {
                 }
                 loudnessEnhancer = new LoudnessEnhancer(audioSessionId);
                 applyVolumeBoost();
+                applyEvenVolume(audioSessionId);
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -3096,6 +3272,7 @@ public class PlayerActivity extends Activity {
             if (isPlaying && playbackFinished && !nearTheEnd()) {
                 playbackFinished = false;
             }
+            stepBackAfterLongPause(isPlaying);
             // loading after a seek, or on a slow network, is no pause; the end is a stop
             if (isPlaying) {
                 reportWatching(com.brouken.player.tracking.Tracking.START);
@@ -3192,6 +3369,7 @@ public class PlayerActivity extends Activity {
             setEndControlsVisible(haveMedia && (state == Player.STATE_ENDED || isNearEnd));
 
             if (state == Player.STATE_READY) {
+                readyOnce = true;
                 frameRendered = true;
                 seekUnconfirmed = false;
 
@@ -3254,7 +3432,10 @@ public class PlayerActivity extends Activity {
                         if (play) {
                             play = false;
                             player.play();
-                            playerView.hideController();
+                            // music has no picture to clear the controls off
+                            if (!audioOnlyShown) {
+                                playerView.hideController();
+                            }
                         }
                     }
 
@@ -3343,6 +3524,7 @@ public class PlayerActivity extends Activity {
 
         @Override
         public void onTracksChanged(@NonNull Tracks tracks) {
+            showAudioOnlyLook(tracks);
             selectSubtitleWhenAdded();
             selectPendingSubtitle(tracks);
             applyCarriedTracks(tracks);
@@ -3521,6 +3703,54 @@ public class PlayerActivity extends Activity {
     }
 
     // the film stays on its last picture; Back tells a launching app it finished
+    private static final long LONG_PAUSE_MS = 60_000;
+    private long pausedSince;
+
+    private void stepBackAfterLongPause(final boolean isPlaying) {
+        if (player == null) {
+            return;
+        }
+        if (!isPlaying) {
+            if (!player.getPlayWhenReady() && player.getPlaybackState() == Player.STATE_READY) {
+                pausedSince = android.os.SystemClock.elapsedRealtime();
+            }
+            return;
+        }
+        final long since = pausedSince;
+        pausedSince = 0;
+        final int seconds = mPrefs.rewindAfterPauseSeconds();
+        if (since == 0 || seconds <= 0 || isScrubbing
+                || android.os.SystemClock.elapsedRealtime() - since < LONG_PAUSE_MS
+                || !player.isCurrentMediaItemSeekable()) {
+            return;
+        }
+        final long back = Math.max(0, player.getCurrentPosition() - seconds * 1000L);
+        player.seekTo(back);
+        Utils.showText(playerView, "−" + seconds + " s", 1500);
+    }
+
+    private static final int ASK_AFTER_FILMS = 3;
+    private int filmsWithoutTouch;
+
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        filmsWithoutTouch = 0;
+    }
+
+    private void askStillWatching(final Uri next) {
+        player.setPlayWhenReady(false);
+        Utils.showFocused(new AlertDialog.Builder(this)
+                .setTitle(R.string.still_watching_title)
+                .setMessage(rememberedName(next))
+                .setNegativeButton(R.string.still_watching_stop, null)
+                .setPositiveButton(R.string.still_watching_go_on, (dialog, which) -> {
+                    filmsWithoutTouch = 0;
+                    playInFolder(next);
+                })
+                .create(), AlertDialog.BUTTON_POSITIVE);
+    }
+
     private void onFilmEnded() {
         playbackFinished = true;
         // read before onPlaybackEnded, which cancels it
@@ -3531,8 +3761,18 @@ public class PlayerActivity extends Activity {
         }
         // a website playlist plays on as the site does; the setting is for a folder of files
         final boolean inPlaylist = webQueue != null && webQueue.indexOf(mPrefs.mediaUri) >= 0;
-        if ((mPrefs.autoPlayNext || inPlaylist) && neighbours.next != null && !sleepWantedThisEnding) {
+        if ((mPrefs.autoPlayNext || inPlaylist || audioQueue != null)
+                && neighbours.next != null && !sleepWantedThisEnding) {
             playlistMovedOn = inPlaylist;
+            if (audioQueue != null) {
+                playInFolder(neighbours.next);
+                return;
+            }
+            filmsWithoutTouch++;
+            if (mPrefs.askStillWatching() && filmsWithoutTouch >= ASK_AFTER_FILMS && !isInPip()) {
+                askStillWatching(neighbours.next);
+                return;
+            }
             playInFolder(neighbours.next);
         }
     }
@@ -3752,6 +3992,8 @@ public class PlayerActivity extends Activity {
                         return;
                     }
                     web.picked = index;
+                    // the same tracks, subtitles off included, on the rebuilt player
+                    captureTrackSelection();
                     // picks up where it was, like reopening the film there
                     mPrefs.updatePosition(player.getCurrentPosition(),
                             player.getDuration() == C.TIME_UNSET ? 0L : player.getDuration());
@@ -3935,12 +4177,19 @@ public class PlayerActivity extends Activity {
 
     // always plays, including from a saved position: the engines' defaults differ
     void playMedia(final Uri uri, final String type) {
+        playMedia(uri, type, false);
+    }
+
+    private void playMedia(final Uri uri, final String type, final boolean fromStart) {
         if (uri == null) {
             return;
         }
         playOnLoad = true;
         releasePlayer();
         setMedia(uri, type);
+        if (fromStart) {
+            mPrefs.updatePosition(0L);
+        }
         initializePlayer();
     }
 
@@ -4018,11 +4267,21 @@ public class PlayerActivity extends Activity {
     // before a pushed-aside card returns; long enough not to flicker back
     private static final long CARD_RETURN_MS = 3_000L;
 
+    @Nullable
+    private android.app.AlertDialog filmPanel;
+
     private final Runnable overlayShower = () -> {
         if (onlineController == null || mPrefs.mediaUri == null) {
             return;
         }
         if (player == null || player.isPlaying() || isScrubbing) {
+            return;
+        }
+        // a quick settings panel is open; closing it brings the card back
+        if (osdSettingsController != null && osdSettingsController.anyPanelShowing()) {
+            return;
+        }
+        if (filmPanel != null && filmPanel.isShowing()) {
             return;
         }
         // a file being opened looks paused until its first frame
@@ -4038,14 +4297,7 @@ public class PlayerActivity extends Activity {
             return;
         }
         hideMatchPrompt();
-        if (overlayCard == null) {
-            final android.view.View bounds = overlayBounds();
-            overlayCard = new com.brouken.player.online.OverlayCard(
-                    this, coordinatorLayout, bounds,
-                    // on mpv the surface is the whole player, so ask the engine
-                    rect -> bounds == playerView.getVideoSurfaceView()
-                            && engineUi() != null && engineUi().pictureRect(rect));
-        }
+        ensureOverlayCard();
         overlayCard.show(identity);
         watchForPoster(identity);
         if (skipController != null) {
@@ -4054,6 +4306,37 @@ public class PlayerActivity extends Activity {
 
         setCardControlsVisible(true);
     };
+
+    public void showFilmDetails() {
+        showFilmDetails(null);
+    }
+
+    // onClose: where Close goes back to, such as Quick settings
+    public void showFilmDetails(@Nullable final Runnable onClose) {
+        if (onlineController == null || mPrefs.mediaUri == null) {
+            return;
+        }
+        final com.brouken.player.online.Identity identity = onlineController.rememberedForCard(mPrefs.mediaUri);
+        if (identity == null) {
+            // not known yet: find it, as Show info card does
+            showOverlayCardNow();
+            return;
+        }
+        final Uri next = webQueue != null ? webQueue.next(mPrefs.mediaUri) : neighbours.next;
+        final String nextName = next == null ? null : rememberedName(next);
+        hideOverlayCard();
+        coordinatorLayout.removeCallbacks(overlayShower);
+        filmPanel = com.brouken.player.online.FilmPanel.show(this, identity, nextName,
+                next == null ? null : () -> playInFolder(next), onClose);
+        if (filmPanel != null) {
+            // the card waits until the details close, it would only sit under them
+            filmPanel.setOnDismissListener(d -> {
+                filmPanel = null;
+                hideOverlayCardForNow();
+            });
+        }
+    }
+
 
     public void showOverlayCardNow() {
         if (onlineController == null || mPrefs.mediaUri == null) {
@@ -4138,6 +4421,56 @@ public class PlayerActivity extends Activity {
         coordinatorLayout.postDelayed(overlayShower, CARD_RETURN_MS);
     }
 
+    private void ensureOverlayCard() {
+        if (overlayCard == null) {
+            final android.view.View bounds = overlayBounds();
+            overlayCard = new com.brouken.player.online.OverlayCard(
+                    this, coordinatorLayout, bounds,
+                    // on mpv the surface is the whole player, so ask the engine
+                    rect -> bounds == playerView.getVideoSurfaceView()
+                            && engineUi() != null && engineUi().pictureRect(rect));
+            overlayCard.setOnMore(this::showFilmDetails);
+            overlayCard.setGestureTarget(playerView);
+        }
+    }
+
+    // the real card beside the look panel while its settings are tried, background and all
+    public void previewCard(final boolean show) {
+        if (!show) {
+            if (overlayCard != null) {
+                overlayCard.setPanelInset(0, false);
+                if (overlayCard.isShowing()) {
+                    overlayCard.hide();
+                }
+            }
+            return;
+        }
+        final com.brouken.player.online.Identity identity = onlineController == null || mPrefs.mediaUri == null
+                ? null : onlineController.rememberedForCard(mPrefs.mediaUri);
+        if (identity == null) {
+            return;
+        }
+        coordinatorLayout.removeCallbacks(overlayShower);
+        ensureOverlayCard();
+        overlayCard.setPanelInset(Panels.width(this),
+                getWindow().getDecorView().getLayoutDirection() == android.view.View.LAYOUT_DIRECTION_RTL);
+        overlayCard.show(identity);
+    }
+
+    @Nullable
+    public android.graphics.drawable.Drawable titleLogoPicture() {
+        return titleLogoView == null ? null : titleLogoView.getDrawable();
+    }
+
+    public boolean titleLogoTinted() {
+        return titleLogoView != null && titleLogoView.getColorFilter() != null;
+    }
+
+    // the look the screen was built with, so a preview can go back to the real thing
+    public boolean lookIsApplied() {
+        return Accent.stored(this).equals(appliedAccent) && PlayerStyle.stored(this).equals(appliedStyle);
+    }
+
     public void hideOverlayCard() {
         coordinatorLayout.removeCallbacks(overlayShower);
         hideMatchPrompt();
@@ -4218,8 +4551,8 @@ public class PlayerActivity extends Activity {
         } else {
             Bundle bundle = intent.getExtras();
             if (bundle != null) {
-                apiAccess = bundle.containsKey(API_POSITION) || bundle.containsKey(API_RETURN_RESULT)
-                        || LaunchSubtitles.present(bundle);
+                // only an app that tracks the place itself takes over; subtitles alone don't
+                apiAccess = bundle.containsKey(API_POSITION) || bundle.containsKey(API_RETURN_RESULT);
                 if (apiAccess) {
                     mPrefs.setPersistent(false);
                 } else if (bundle.containsKey(API_TITLE)) {
@@ -4239,6 +4572,10 @@ public class PlayerActivity extends Activity {
                 // a stand-in until the file's own name is known; see History
                 History.rename(androidx.preference.PreferenceManager
                         .getDefaultSharedPreferences(this), uri, apiTitle, History.NAME_LAUNCHER);
+                if (!intent.getBooleanExtra(EXTRA_FROM_START, false)) {
+                    mPrefs.carryPosition(History.mergeSameName(androidx.preference.PreferenceManager
+                            .getDefaultSharedPreferences(this), uri, apiTitle));
+                }
                 rememberFileName(uri);
             }
             // after updateMedia, which clears the previous film's folder
@@ -4265,7 +4602,8 @@ public class PlayerActivity extends Activity {
                         wanted.add(candidate);
                     }
                 }
-                final List<Uri> subs = new SubtitleConverter().convertSubtitles(this, wanted);
+                final List<Uri> subs = new SubtitleConverter().convertSubtitles(this, wanted, apiHeaders,
+                        mPrefs.mediaUri);
 
                 for (int k = 0; k < subs.size(); k++) {
                     Uri sub = subs.get(k);
@@ -4312,6 +4650,7 @@ public class PlayerActivity extends Activity {
 
     private void forgetPreviousFilm() {
         stopPosterWatch();
+        updateTitleLogo(null);
         stopNoPictureWatch();
         noPictureHits = 0;
         skipLoadedFor = null;
@@ -4380,6 +4719,7 @@ public class PlayerActivity extends Activity {
         mPrefs.updateMedia(this, uri, type);
         // no neighbours until the new film's folder is known
         folderOfCurrent = null;
+        audioQueue = null;
         setNeighbours(com.brouken.player.home.Neighbours.none());
         searchSubtitles();
     }
@@ -5093,6 +5433,10 @@ public class PlayerActivity extends Activity {
             }
             return;
         }
+        // a stream has no folder; looking for one walked every granted folder on the main thread
+        if (isWebLink(mPrefs.mediaUri)) {
+            return;
+        }
 
         if (mPrefs.scopeUri != null || isTvBox) {
             DocumentFile video = null;
@@ -5161,7 +5505,15 @@ public class PlayerActivity extends Activity {
         return null;
     }
 
+    private static boolean isWebLink(@Nullable final Uri uri) {
+        final String scheme = uri == null ? null : uri.getScheme();
+        return scheme != null && (scheme.startsWith("http") || scheme.equals("rtsp") || scheme.equals("rtmp"));
+    }
+
     Uri findNext() {
+        if (isWebLink(mPrefs.mediaUri) || Library.isAudio(mPrefs.mediaUri, mPrefs.mediaType)) {
+            return null;
+        }
         if (mPrefs.scopeUri != null || isTvBox) {
             DocumentFile video = null;
             File videoRaw = null;
@@ -5212,7 +5564,7 @@ public class PlayerActivity extends Activity {
     }
 
     void resetHideCallbacks() {
-        if (haveMedia && player != null && player.isPlaying()) {
+        if (haveMedia && player != null && player.isPlaying() && !audioOnlyShown) {
             // keeps the controller visible, an alternative to resetHideCallbacks()
             playerView.setControllerShowTimeoutMs(PlayerActivity.CONTROLLER_TIMEOUT);
         }
@@ -5234,7 +5586,7 @@ public class PlayerActivity extends Activity {
             }
             if (focusPlay) {
                 focusPlay = false;
-                exoPlayPause.requestFocus();
+                focusPlayButton();
             }
         }
     }
@@ -5306,11 +5658,13 @@ public class PlayerActivity extends Activity {
     }
 
     void setEndControlsVisible(boolean visible) {
+        endControlsVisible = visible;
         final int deleteVisible = (visible && haveMedia && Utils.isDeletable(this, mPrefs.mediaUri)) ? View.VISIBLE : View.GONE;
         // a known neighbour keeps Next on screen for the whole film
         final boolean endOffer = visible && haveMedia
+                && !Library.isAudio(mPrefs.mediaUri, mPrefs.mediaType)
                 && (nextUri != null || (mPrefs.askScope && !isTvBox));
-        final int nextVisible = (endOffer || neighbours.next != null)
+        final int nextVisible = (endOffer || neighbours.next != null || audioQueue != null)
                 ? View.VISIBLE : View.GONE;
         findViewById(R.id.delete).setVisibility(deleteVisible);
         findViewById(R.id.next).setVisibility(nextVisible);
@@ -5368,28 +5722,55 @@ public class PlayerActivity extends Activity {
     // playMedia forgets the folder, so it is handed back afterwards
     private void playInFolder(final Uri uri) {
         final String folder = folderOfCurrent;
-        playMedia(uri, null);
-        useFolder(folder);
+        final AudioQueue queue = audioQueue;
+        final boolean song = queue != null && queue.contains(uri);
+        playMedia(uri, null, song);
+        if (song) {
+            folderOfCurrent = folder;
+            audioQueue = queue;
+            // Preserve the selected track and folder across activity recreation.
+            final Intent track = new Intent(this, PlayerActivity.class).setAction(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, mPrefs.mediaType)
+                    .putExtra(HomeActivity.EXTRA_FROM_HOME, true)
+                    .putExtra(HomeActivity.EXTRA_FOLDER, folder);
+            setIntent(track);
+            setNeighbours(queue.around(uri));
+        } else {
+            useFolder(folder);
+        }
     }
 
     // neighbours come from a media store query, so off the main thread
     private void useFolder(@Nullable final String folder) {
+        if (neighboursThread != null) {
+            neighboursThread.interrupt();
+        }
         folderOfCurrent = folder;
+        audioQueue = null;
         setNeighbours(com.brouken.player.home.Neighbours.none());
         if (folder == null || mPrefs.mediaUri == null) {
             applyQueue();
             return;
         }
-        if (neighboursThread != null) {
-            neighboursThread.interrupt();
-        }
         final Uri asked = mPrefs.mediaUri;
+        final boolean song = Library.isAudio(asked, mPrefs.mediaType);
         neighboursThread = new Thread(Background.safely(() -> {
-            final com.brouken.player.home.Neighbours.Either found =
-                    com.brouken.player.home.Neighbours.of(this, folder, asked);
+            final AudioQueue queue = song ? AudioQueue.load(this, folder) : null;
+            final com.brouken.player.home.Neighbours.Either found = song
+                    ? com.brouken.player.home.Neighbours.none()
+                    : com.brouken.player.home.Neighbours.of(this, folder, asked);
+            final Thread request = Thread.currentThread();
             runOnUiThread(() -> {
                 // another film may have been opened meanwhile
-                if (asked.equals(mPrefs.mediaUri)) {
+                if (request == neighboursThread && !isDestroyed()
+                        && asked.equals(mPrefs.mediaUri) && folder.equals(folderOfCurrent)) {
+                    if (queue != null && queue.contains(asked)) {
+                        audioQueue = queue;
+                        queue.setShuffle(!ControlOrder.hidden(this).contains(ControlOrder.SHUFFLE)
+                                && mPrefs.mSharedPreferences.getBoolean(PREF_AUDIO_SHUFFLE, false), asked);
+                        setNeighbours(queue.around(asked));
+                        return;
+                    }
                     setNeighbours(found);
                 }
             });
@@ -5490,13 +5871,27 @@ public class PlayerActivity extends Activity {
     }
 
     private void updateSkipButtons() {
-        final View previous = findViewById(R.id.prev);
+        final ImageButton previous = findViewById(R.id.prev);
+        final ImageButton next = findViewById(R.id.next);
+        final ImageButton shuffle = findViewById(R.id.audio_shuffle);
+        final boolean songs = audioQueue != null;
         if (previous != null) {
-            previous.setVisibility(neighbours.previous != null ? View.VISIBLE : View.GONE);
+            previous.setVisibility(songs || neighbours.previous != null ? View.VISIBLE : View.GONE);
+            Utils.setButtonEnabled(this, previous, !songs || neighbours.previous != null);
         }
-        final View next = findViewById(R.id.next);
-        if (next != null && neighbours.next != null) {
-            next.setVisibility(View.VISIBLE);
+        if (next != null) {
+            setEndControlsVisible(endControlsVisible);
+            Utils.setButtonEnabled(this, next, !songs || neighbours.next != null);
+        }
+        if (shuffle != null) {
+            shuffle.setVisibility(songs && audioQueue.canShuffle() ? View.VISIBLE : View.GONE);
+            final boolean selected = songs && audioQueue.shuffled();
+            shuffle.setSelected(selected);
+            shuffle.setImageResource(selected ? R.drawable.exo_styled_controls_shuffle_on
+                    : R.drawable.exo_styled_controls_shuffle_off);
+            shuffle.setContentDescription(getString(selected
+                    ? R.string.exo_controls_shuffle_on_description
+                    : R.string.exo_controls_shuffle_off_description));
         }
     }
 
@@ -5561,9 +5956,9 @@ public class PlayerActivity extends Activity {
 
     private void scale(boolean up) {
         if (up) {
-            scaleFactor += 0.01;
+            scaleFactor += 0.02;
         } else {
-            scaleFactor -= 0.01;
+            scaleFactor -= 0.02;
         }
         scaleFactor = Utils.normalizeScaleFactor(scaleFactor, zoomFit());
         final com.brouken.player.engine.EngineUi ui = engineUi();
@@ -5572,6 +5967,8 @@ public class PlayerActivity extends Activity {
         } else {
             playerView.setScale(scaleFactor);
         }
+        // less zoom leaves less room to move the picture in
+        playerView.panBy(0f, 0f);
         playerView.setCustomErrorMessage((int) (scaleFactor * 100) + "%");
     }
 
@@ -5582,6 +5979,7 @@ public class PlayerActivity extends Activity {
             playerView.showController();
         }
         if (Math.abs(zoomFit() - scaleFactor) < 0.01 / 2) {
+            playerView.resetPan();
             final com.brouken.player.engine.EngineUi ui = engineUi();
             if (ui != null && ui.zoomsInEngine()) {
                 ui.setZoom(1f);
@@ -5703,6 +6101,46 @@ public class PlayerActivity extends Activity {
     }
 
     // a swiped boost applies only while the device is still at full volume
+    @Nullable
+    private Object evenVolume;
+
+    // quiet speech up, loud scenes down. Media3 only: mpv's FFmpeg is built without any
+    // compressor filter, and asking for one stops it playing
+    private void applyEvenVolume(final int session) {
+        if (evenVolume != null) {
+            try {
+                ((android.media.audiofx.AudioEffect) evenVolume).release();
+            } catch (Exception ignored) {
+                // already gone with its session
+            }
+            evenVolume = null;
+        }
+        if (!mPrefs.evenVolume() || Build.VERSION.SDK_INT < Build.VERSION_CODES.P
+                || !(player instanceof ExoPlayer) || session == C.AUDIO_SESSION_ID_UNSET) {
+            return;
+        }
+        try {
+            final android.media.audiofx.DynamicsProcessing.Config config =
+                    new android.media.audiofx.DynamicsProcessing.Config.Builder(
+                            android.media.audiofx.DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION,
+                            2, false, 0, true, 1, false, 0, true).build();
+            final android.media.audiofx.DynamicsProcessing.MbcBand band =
+                    new android.media.audiofx.DynamicsProcessing.MbcBand(true, 20000f,
+                            3f, 80f, 2.5f, -32f, 0f, -90f, 1f, 0f, 9f);
+            for (int channel = 0; channel < 2; channel++) {
+                config.setMbcBandByChannelIndex(channel, 0, band);
+                config.setLimiterByChannelIndex(channel, new android.media.audiofx.DynamicsProcessing.Limiter(
+                        true, true, 0, 1f, 60f, 10f, -2f, 0f));
+            }
+            final android.media.audiofx.DynamicsProcessing processing =
+                    new android.media.audiofx.DynamicsProcessing(0, session, config);
+            processing.setEnabled(true);
+            evenVolume = processing;
+        } catch (Throwable e) {
+            Utils.log("Even volume unavailable: " + e);
+        }
+    }
+
     private void applyVolumeBoost() {
         boostAlways = mPrefs.volumeBoost;
         if (boostLevel > 0 && !Utils.isVolumeMax(mAudioManager)) {
@@ -6331,6 +6769,10 @@ public class PlayerActivity extends Activity {
                         return;
                     }
                     web.pickAudio(index);
+                    // keep the subtitle choice; the audio is the new one
+                    captureTrackSelection();
+                    carryAudioIndex = -1;
+                    carryAudioLanguage = null;
                     mPrefs.updatePosition(player.getCurrentPosition(),
                             player.getDuration() == C.TIME_UNSET ? 0L : player.getDuration());
                     restorePlayState = player.getPlayWhenReady();
@@ -6441,10 +6883,18 @@ public class PlayerActivity extends Activity {
         int audio = 0;
         int text = 0;
         int video = 0;
+        String textShown = "off";
         for (final Tracks.Group group : player.getCurrentTracks().getGroups()) {
             switch (group.getType()) {
                 case C.TRACK_TYPE_AUDIO: audio += group.length; break;
-                case C.TRACK_TYPE_TEXT: text += group.length; break;
+                case C.TRACK_TYPE_TEXT:
+                    text += group.length;
+                    for (int i = 0; i < group.length; i++) {
+                        if (group.isTrackSelected(i)) {
+                            textShown = String.valueOf(group.getTrackFormat(i).language);
+                        }
+                    }
+                    break;
                 case C.TRACK_TYPE_VIDEO: video += group.length; break;
                 default: break;
             }
@@ -6461,7 +6911,7 @@ public class PlayerActivity extends Activity {
                 + " speed=" + player.getPlaybackParameters().speed
                 + " volume=" + player.getVolume()
                 + " videoSize=" + player.getVideoSize().width + "x" + player.getVideoSize().height
-                + " tracks(v/a/t)=" + video + "/" + audio + "/" + text
+                + " tracks(v/a/t)=" + video + "/" + audio + "/" + text + " subtitle=" + textShown
                 + " cmdSeek=" + player.isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
                 + " cmdSpeed=" + player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)
                 + " cmdTracks=" + player.isCommandAvailable(Player.COMMAND_GET_TRACKS));
@@ -6546,7 +6996,7 @@ public class PlayerActivity extends Activity {
                         subtitleLabelFor(uri), uri.equals(mPrefs.subtitleUri)));
                 continue;
             }
-            final SamiSplit.Part wanted = SamiSplit.preferred(parts, Languages.subtitle(this));
+            final SamiSplit.Part wanted = SamiSplit.preferred(parts, Languages.subtitleOrSearch(this));
             for (final SamiSplit.Part part : parts) {
                 subtitles.add(SubtitleUtils.buildSubtitle(this, part.uri, part.name, part.language,
                         uri.equals(mPrefs.subtitleUri) && part == wanted));
@@ -6612,6 +7062,11 @@ public class PlayerActivity extends Activity {
     }
 
     private void attachSubtitle(final Uri uri, @Nullable final String label) {
+        // a remote comes back to play/pause, not to the button the reload took away
+        if (playerView != null && !playerView.isInTouchMode()) {
+            focusPlay = true;
+            playerView.postDelayed(this::focusPlayButtonOnce, 400);
+        }
         final String named = label == null ? null : label.trim();
         if (uri != null && named != null && !named.isEmpty()) {
             mPrefs.putSubtitleLabel(uri, named);
@@ -6799,8 +7254,7 @@ public class PlayerActivity extends Activity {
             titleView.setText(name);
             // a server that says nothing returns the identifier, which is no name
             if (History.isFileName(name)) {
-                History.rename(androidx.preference.PreferenceManager
-                        .getDefaultSharedPreferences(this), uri, name, History.NAME_FILE);
+                renameAndMerge(uri, name);
             }
 
             ensureSkipSegments();
@@ -6835,6 +7289,39 @@ public class PlayerActivity extends Activity {
         noPictureWatching = false;
         noPicturePlayedMs = 0;
         noPictureLastPositionMs = -1;
+    }
+
+    // music and other files with no picture: the file's cover, or a music sign, and the controls stay
+    private boolean audioOnlyShown;
+
+    private void showAudioOnlyLook(final Tracks tracks) {
+        boolean video = false;
+        boolean audio = false;
+        for (final Tracks.Group group : tracks.getGroups()) {
+            video |= group.getType() == C.TRACK_TYPE_VIDEO;
+            audio |= group.getType() == C.TRACK_TYPE_AUDIO;
+        }
+        final boolean audioOnly = audio && !video;
+        if (audioOnly == audioOnlyShown) {
+            return;
+        }
+        audioOnlyShown = audioOnly;
+        if (audioOnly) {
+            final android.graphics.drawable.Drawable note = androidx.core.content.ContextCompat
+                    .getDrawable(this, R.drawable.ic_audio_track_24dp);
+            if (note != null) {
+                note.mutate().setTint(0x66FFFFFF);
+                // a fixed margin: the fraction form needs Android 8
+                final int margin = Math.round(120 * getResources().getDisplayMetrics().density);
+                playerView.setDefaultArtwork(new android.graphics.drawable.InsetDrawable(note, margin));
+            }
+            playerView.setArtworkDisplayMode(androidx.media3.ui.PlayerView.ARTWORK_DISPLAY_MODE_FIT);
+            playerView.setControllerShowTimeoutMs(-1);
+            playerView.showController();
+        } else {
+            playerView.setDefaultArtwork(null);
+            playerView.setControllerShowTimeoutMs(PlayerActivity.CONTROLLER_TIMEOUT);
+        }
     }
 
     private boolean hasVideoTrack() {
@@ -6925,6 +7412,7 @@ public class PlayerActivity extends Activity {
     private long posterLastPositionMs = -1;
 
     private void watchForPoster(@NonNull final com.brouken.player.online.Identity identity) {
+        updateTitleLogo(identity);
         if (mPrefs.mediaUri == null || coordinatorLayout == null) {
             return;
         }
@@ -6986,6 +7474,24 @@ public class PlayerActivity extends Activity {
         posterWatchPath = null;
     }
 
+    // the server's file name ties a fresh link to the same film's earlier ones: one Recent card,
+    // and the place it was left
+    private void renameAndMerge(final Uri uri, final String name) {
+        final android.content.SharedPreferences preferences =
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(this);
+        History.rename(preferences, uri, name, History.NAME_FILE);
+        final List<String> older = History.mergeSameName(preferences, uri, name);
+        if (uri.equals(mPrefs.mediaUri) && !older.isEmpty()) {
+            final long before = mPrefs.getPosition();
+            mPrefs.carryPosition(older);
+            // found after the film started at 0: on to the place it was left
+            final long place = mPrefs.getPosition();
+            if (before == 0 && place > 0 && player != null && !pictureSeen) {
+                player.seekTo(place);
+            }
+        }
+    }
+
     // the history entry gets the server's file name; the title bar keeps the launcher's
     private void rememberFileName(final Uri uri) {
         final String scheme = uri == null ? null : uri.getScheme();
@@ -7000,7 +7506,7 @@ public class PlayerActivity extends Activity {
         new Thread(Background.safely(() -> {
             final String name = com.brouken.player.online.Http.serverFileName(uri.toString());
             if (History.isFileName(name)) {
-                runOnUiThread(() -> History.rename(preferences, uri, name, History.NAME_FILE));
+                runOnUiThread(() -> renameAndMerge(uri, name));
             }
         })).start();
     }
@@ -7087,6 +7593,7 @@ public class PlayerActivity extends Activity {
             if (identity == null) {
                 // the old title went: no card rather than a wrong one
                 hideOverlayCard();
+                updateTitleLogo(null);
                 updateMetaLine();
                 return;
             }
@@ -7198,13 +7705,267 @@ public class PlayerActivity extends Activity {
     }
 
     // steps 0-2 are the library's fit, crop and stretch; these follow
+    // new shapes go at the end: a film remembers its shape by its place in this list
     private static final float[] FORCED_ASPECTS =
-            {16f / 9f, 4f / 3f, 16f / 10f, 2f, 2.35f, 2.39f, 5f / 4f};
+            {16f / 9f, 4f / 3f, 16f / 10f, 2f, 2.35f, 2.39f, 5f / 4f, 21f / 9f, 32f / 9f, 1f};
     private static final int[] FORCED_ASPECT_NAMES = {
             R.string.video_resize_16_9, R.string.video_resize_4_3,
             R.string.video_resize_16_10, R.string.video_resize_2_1,
             R.string.video_resize_235, R.string.video_resize_239,
-            R.string.video_resize_5_4};
+            R.string.video_resize_5_4, R.string.video_resize_21_9,
+            R.string.video_resize_32_9, R.string.video_resize_1_1};
+
+    // one shape from before several could be kept; read once into the list
+    private static final String PREF_CUSTOM_ASPECT = "customAspect";
+    private static final String PREF_CUSTOM_ASPECT_TEXT = "customAspectText";
+    // your own shapes, in the order added: [{"r":0.5,"t":"1:2"}]
+    private static final String PREF_OWN_ASPECTS = "ownAspects";
+    private static final int MAX_OWN_ASPECTS = 12;
+
+    private static final class OwnAspect {
+        final float ratio;
+        // as typed (1:2, 1.85), so it is shown back the same way
+        final String text;
+
+        OwnAspect(final float ratio, final String text) {
+            this.ratio = ratio;
+            this.text = text;
+        }
+    }
+
+    private List<OwnAspect> ownAspects() {
+        final List<OwnAspect> list = new ArrayList<>();
+        final android.content.SharedPreferences prefs = mPrefs.mSharedPreferences;
+        try {
+            final org.json.JSONArray array = new org.json.JSONArray(prefs.getString(PREF_OWN_ASPECTS, "[]"));
+            for (int i = 0; i < array.length(); i++) {
+                final org.json.JSONObject item = array.getJSONObject(i);
+                final float ratio = (float) item.optDouble("r", 0);
+                if (ratio >= 0.2f && ratio <= 5f) {
+                    list.add(new OwnAspect(ratio, item.optString("t", "")));
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        if (list.isEmpty() && prefs.contains(PREF_CUSTOM_ASPECT)) {
+            try {
+                final float ratio = Float.parseFloat(prefs.getString(PREF_CUSTOM_ASPECT, "0"));
+                if (ratio >= 0.2f && ratio <= 5f) {
+                    list.add(new OwnAspect(ratio, prefs.getString(PREF_CUSTOM_ASPECT_TEXT, "")));
+                    saveOwnAspects(list);
+                }
+            } catch (Exception ignored) {
+            }
+            prefs.edit().remove(PREF_CUSTOM_ASPECT).remove(PREF_CUSTOM_ASPECT_TEXT).apply();
+        }
+        return list;
+    }
+
+    private void saveOwnAspects(final List<OwnAspect> list) {
+        final org.json.JSONArray array = new org.json.JSONArray();
+        try {
+            for (final OwnAspect own : list) {
+                array.put(new org.json.JSONObject().put("r", (double) own.ratio).put("t", own.text));
+            }
+        } catch (org.json.JSONException ignored) {
+        }
+        mPrefs.mSharedPreferences.edit().putString(PREF_OWN_ASPECTS, array.toString()).apply();
+    }
+
+    private static final int FIRST_OWN_STEP = 3 + FORCED_ASPECTS.length;
+
+    private int aspectSteps() {
+        return FIRST_OWN_STEP + ownAspects().size();
+    }
+
+    private float forcedAspect(final int forced) {
+        if (forced < FORCED_ASPECTS.length) {
+            return FORCED_ASPECTS[forced];
+        }
+        final List<OwnAspect> own = ownAspects();
+        final int i = forced - FORCED_ASPECTS.length;
+        return i < own.size() ? own.get(i).ratio : 0f;
+    }
+
+    private String aspectName(final int step) {
+        if (step == 0) {
+            return getString(R.string.video_resize_default);
+        } else if (step == 1) {
+            return getString(R.string.video_resize_crop);
+        } else if (step == 2) {
+            return getString(R.string.video_resize_stretch);
+        }
+        final int forced = step - 3;
+        if (forced < FORCED_ASPECTS.length) {
+            return getString(FORCED_ASPECT_NAMES[forced]);
+        }
+        final List<OwnAspect> own = ownAspects();
+        final int i = forced - FORCED_ASPECTS.length;
+        return getString(R.string.video_resize_own, i < own.size() ? ownText(own.get(i)) : "");
+    }
+
+    private static String ownText(final OwnAspect own) {
+        if (own.text != null && !own.text.trim().isEmpty()) {
+            return own.text.trim();
+        }
+        // saved before the text was kept: 1.85, not 1.85:1, which reads like a pair
+        return String.format(java.util.Locale.ROOT, "%.2f", own.ratio)
+                .replaceAll("0+$", "").replaceAll("\\.$", "");
+    }
+
+    private void askRemoveOwnAspect(final int step) {
+        Utils.showFocused(new AlertDialog.Builder(this)
+                .setTitle(aspectName(step))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.video_resize_remove_own, (dialog, which) -> removeOwnAspect(step))
+                .create(), AlertDialog.BUTTON_NEGATIVE);
+    }
+
+    private void removeOwnAspect(final int step) {
+        final List<OwnAspect> own = ownAspects();
+        final int i = step - FIRST_OWN_STEP;
+        if (i < 0 || i >= own.size()) {
+            return;
+        }
+        own.remove(i);
+        saveOwnAspects(own);
+        mPrefs.forgetAspectStep(step);
+        if (aspectStep == step) {
+            chooseAspectStep(0);
+        } else {
+            if (aspectStep > step) {
+                aspectStep--;
+            }
+            updatebuttonAspectRatioIcon();
+        }
+    }
+
+    private static com.brouken.player.online.ListPicker.Row shapeRow(final String title,
+            @Nullable final String detail, final boolean current) {
+        return new com.brouken.player.online.ListPicker.Row() {
+            @NonNull
+            @Override
+            public String title() {
+                return title;
+            }
+
+            @Nullable
+            @Override
+            public String detail() {
+                return detail;
+            }
+
+            @Override
+            public boolean current() {
+                return current;
+            }
+        };
+    }
+
+    // a long press: every shape at once, your own ones (held to remove), and zoom
+    private void showShapeSheet() {
+        final List<com.brouken.player.online.ListPicker.Row> rows = new ArrayList<>();
+        final int steps = aspectSteps();
+        final String hold = getString(R.string.video_resize_hold_remove);
+        for (int step = 0; step < steps; step++) {
+            rows.add(shapeRow(aspectName(step), step >= FIRST_OWN_STEP ? hold : null, step == aspectStep));
+        }
+        rows.add(shapeRow(getString(R.string.video_resize_set_own), null, false));
+        rows.add(shapeRow(getString(R.string.video_resize_zoom),
+                getString(R.string.video_resize_zoom_detail), false));
+        com.brouken.player.online.ListPicker.show(this, getString(R.string.button_crop), rows, index -> {
+            if (index < steps) {
+                chooseAspectStep(index);
+            } else if (index == steps) {
+                askOwnAspect();
+            } else {
+                scaleStart();
+                updatebuttonAspectRatioIcon();
+            }
+        }, 0, null, index -> {
+            if (index < FIRST_OWN_STEP || index >= steps) {
+                return false;
+            }
+            askRemoveOwnAspect(index);
+            return true;
+        });
+    }
+
+    private void chooseAspectStep(final int step) {
+        if (engineUi() != null) {
+            engineUi().setZoom(1f);
+        } else {
+            playerView.setScale(1.f);
+        }
+        playerView.resetPan();
+        aspectStep = step;
+        applyAspectStep(true);
+        updatebuttonAspectRatioIcon();
+    }
+
+    private void askOwnAspect() {
+        final android.widget.EditText input = new android.widget.EditText(this);
+        input.setSingleLine(true);
+        input.setHint("21:9  ·  1.85");
+        final int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        final android.widget.FrameLayout box = new android.widget.FrameLayout(this);
+        box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(input);
+        Utils.showFocused(new AlertDialog.Builder(this)
+                .setTitle(R.string.video_resize_set_own)
+                .setView(box)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    final float ratio = parseRatio(input.getText().toString());
+                    if (ratio <= 0) {
+                        Utils.showText(playerView, getString(R.string.video_resize_own_invalid));
+                        return;
+                    }
+                    final String text = shownRatio(input.getText().toString());
+                    final List<OwnAspect> own = ownAspects();
+                    // the same shape typed again is chosen, not added twice
+                    for (int i = 0; i < own.size(); i++) {
+                        if (Math.abs(own.get(i).ratio - ratio) < 0.0005f) {
+                            chooseAspectStep(FIRST_OWN_STEP + i);
+                            return;
+                        }
+                    }
+                    if (own.size() >= MAX_OWN_ASPECTS) {
+                        // the oldest makes room, so films on it fall back first
+                        removeOwnAspect(FIRST_OWN_STEP);
+                        own.remove(0);
+                    }
+                    own.add(new OwnAspect(ratio, text));
+                    saveOwnAspects(own);
+                    chooseAspectStep(FIRST_OWN_STEP + own.size() - 1);
+                })
+                .create(), AlertDialog.BUTTON_POSITIVE);
+    }
+
+    // as typed, tidied: "21 x 9" and "21/9" read 21:9
+    static String shownRatio(final String text) {
+        return text.trim().replaceAll("\\s*[:xX/]\\s*", ":").replace(',', '.');
+    }
+
+    static float parseRatio(final String text) {
+        try {
+            final String clean = text.trim().toLowerCase(java.util.Locale.ROOT).replace(',', '.');
+            int split = clean.indexOf(':');
+            if (split < 0) {
+                split = clean.indexOf('x');
+            }
+            if (split < 0) {
+                split = clean.indexOf('/');
+            }
+            final float ratio = split > 0
+                    ? Float.parseFloat(clean.substring(0, split).trim())
+                    / Float.parseFloat(clean.substring(split + 1).trim())
+                    : Float.parseFloat(clean);
+            return ratio >= 0.2f && ratio <= 5f ? ratio : 0f;
+        } catch (Exception e) {
+            return 0f;
+        }
+    }
 
     private static final int[] ASPECT_ICONS = {
             R.drawable.ic_aspect_ratio_24dp,    // Default: the film's own shape
@@ -7224,18 +7985,18 @@ public class PlayerActivity extends Activity {
     // saved per film only when chosen, since this also runs whenever a film opens
     private void applyAspectStep(final boolean announce) {
         final int forced = aspectStep - 3;
-        final boolean isForced = forced >= 0 && forced < FORCED_ASPECTS.length;
+        final boolean isForced = forced >= 0 && forced < aspectSteps() - 3;
         final int mode = aspectStep == 1 ? AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                 : aspectStep == 2 ? AspectRatioFrameLayout.RESIZE_MODE_FILL
                 : AspectRatioFrameLayout.RESIZE_MODE_FIT;
 
         if (engineUi() != null) {
-            engineUi().applyShape(mode, isForced ? FORCED_ASPECTS[forced] : 0f, knownVideoSize());
+            engineUi().applyShape(mode, isForced ? forcedAspect(forced) : 0f, knownVideoSize());
         }
 
         if (isForced) {
             if (announce) {
-                Utils.showText(playerView, getString(FORCED_ASPECT_NAMES[forced]));
+                Utils.showText(playerView, aspectName(aspectStep));
             }
         } else {
             mPrefs.resizeMode = mode;
@@ -7455,15 +8216,116 @@ public class PlayerActivity extends Activity {
 
     // measured, since "18:42" and "6:42 PM" differ in width
     private void reserveRoomForClock() {
-        if (corner == null || titleView == null || metaView == null) {
+        if (titleView == null || metaView == null) {
             return;
         }
-        corner.view().post(() -> {
-            final int width = corner.widthWithControls();
+        final Runnable place = () -> {
+            final int width = corner == null ? 0 : corner.widthWithControls();
             final int reserve = width > 0 ? width + Utils.dpToPx(24) : 0;
-            titleView.setPadding(0, 0, reserve, 0);
-            metaView.setPadding(0, 0, reserve, 0);
-        });
+            final boolean logo = titleLogoView != null && titleLogoView.getVisibility() == View.VISIBLE;
+            // with a logo, the logo keeps clear of the clock and the title of the logo
+            titleView.setPadding(0, 0, logo ? 0 : reserve, 0);
+            metaView.setPadding(0, 0, logo ? 0 : reserve, 0);
+            if (titleLogoView != null && titleLogoView.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+                final LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) titleLogoView.getLayoutParams();
+                if (params.getMarginEnd() != reserve) {
+                    params.setMarginEnd(reserve);
+                    titleLogoView.setLayoutParams(params);
+                }
+            }
+        };
+        if (corner != null) {
+            corner.view().post(place);
+        } else {
+            place.run();
+        }
+    }
+
+    private ImageView titleLogoView;
+    private long lastKeyAt;
+
+    private void updateTitleLogo(@Nullable final com.brouken.player.online.Identity identity) {
+        if (titleLogoView == null) {
+            return;
+        }
+        final boolean wanted = identity != null && androidx.preference.PreferenceManager
+                .getDefaultSharedPreferences(this).getBoolean("titleLogo", true);
+        if (wanted) {
+            com.brouken.player.online.TitleLogo.show(titleLogoView, identity, this::reserveRoomForClock);
+        } else {
+            com.brouken.player.online.TitleLogo.hide(titleLogoView, this::reserveRoomForClock);
+        }
+    }
+
+    private void focusPlayButton() {
+        final View target = buttonPlayPause != null && buttonPlayPause.isShown()
+                ? buttonPlayPause
+                : exoPlayPause != null && exoPlayPause.isShown() && exoPlayPause.isEnabled() ? exoPlayPause : null;
+        if (target == null) {
+            // still loading: updateLoading moves it once the spinner goes
+            focusPlay = true;
+            return;
+        }
+        target.requestFocus();
+    }
+
+    // for a change with no loading after it, as on mpv
+    private void focusPlayButtonOnce() {
+        if (focusPlay && loadingProgressBar.getVisibility() != View.VISIBLE) {
+            focusPlay = false;
+            focusPlayButton();
+        }
+    }
+
+    // a setting changed in the player's Look panel; style and colour wait for it to close
+    public void applyLookSetting(final String key) {
+        switch (key) {
+            case "clockMode":
+            case "clockFormat":
+            case "batteryMode":
+                updateClock();
+                break;
+            case "titleLogo":
+                updateTitleLogo(onlineController == null || mPrefs.mediaUri == null ? null
+                        : onlineController.rememberedForCard(mPrefs.mediaUri));
+                break;
+            case "overlayOnPause":
+                if (onlineController != null && !onlineController.overlayEnabled()) {
+                    hideOverlayCard();
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    // the screen is built in its style and colour, so it is built again, as after Settings
+    private static final String STATE_POSITION = "positionMs";
+    // where the film was when the player was let go for a rebuild
+    private long rebuildAtMs = C.TIME_UNSET;
+    // the screen was rebuilt mid-film: Start over or Ask must not apply to it
+    private boolean rebuiltMidFilm;
+
+    @Override
+    protected void onSaveInstanceState(@NonNull final Bundle outState) {
+        super.onSaveInstanceState(outState);
+        final long at = player != null && haveMedia && player.isCurrentMediaItemSeekable()
+                ? player.getCurrentPosition() : rebuildAtMs;
+        if (at != C.TIME_UNSET && at >= 0) {
+            outState.putLong(STATE_POSITION, at);
+        }
+    }
+
+    public void lookPanelClosed() {
+        if (!Accent.stored(this).equals(appliedAccent) || !PlayerStyle.stored(this).equals(appliedStyle)) {
+            if (player != null && haveMedia && player.isCurrentMediaItemSeekable()) {
+                rebuildAtMs = player.getCurrentPosition();
+            }
+            // let go of the video first: inside recreate's pause, a slow device misses Android's
+            // time limit and some TVs then bring their own screen to the front
+            releasePlayer();
+            recreate();
+        }
     }
 
     private boolean adjustPlayerVolume(final boolean up) {

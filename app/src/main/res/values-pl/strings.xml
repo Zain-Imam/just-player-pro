@@ -542,7 +542,7 @@ Dodatek 1 jest ustawiony na oficjalny dodatek OpenSubtitles, który działa od r
     <string name="tracking_send_question">Wysłać do %2$s %1$d filmów oznaczonych jako obejrzane?</string>
     <string name="tracking_send" formatted="false">Wyślij</string>
     <string name="watched_auto" formatted="false">Oznacz jako obejrzane po zakończeniu</string>
-    <string name="watched_auto_desc" formatted="false">Przekazuje też Simkl, ile obejrzano, gdy jest połączony</string>
+    <string name="watched_auto_desc" formatted="false">Informuje też Simkl i AniList, ile obejrzano, gdy są połączone</string>
     <string name="film_mark_watched" formatted="false">Oznacz jako obejrzane</string>
     <string name="film_watched" formatted="false">Obejrzane</string>
     <string name="film_watched_on">Obejrzane w %1$s</string>

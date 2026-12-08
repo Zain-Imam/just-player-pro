@@ -53,6 +53,30 @@ public class Prefs {
     private static final String PREF_KEY_AUTO_NEXT = "autoPlayNext";
     private static final String PREF_KEY_BACKGROUND_AUDIO = "backgroundAudio";
     private static final String PREF_KEY_ASK_RESUME = "askResume";
+    static final String PREF_KEY_START_PLACE = "startPlace";
+    static final String START_RESUME = "resume";
+    static final String START_OVER = "start";
+    static final String START_ASK = "ask";
+
+    public int rewindAfterPauseSeconds() {
+        try {
+            return Integer.parseInt(mSharedPreferences.getString("rewindAfterPause", "0"));
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    public boolean askStillWatching() {
+        return mSharedPreferences.getBoolean("askStillWatching", false);
+    }
+
+    public boolean evenVolume() {
+        return mSharedPreferences.getBoolean("evenVolume", false);
+    }
+
+    public String startPlace() {
+        return mSharedPreferences.getString(PREF_KEY_START_PLACE, START_RESUME);
+    }
     private static final String PREF_KEY_PLAYBACK_ENGINE = "playbackEngine";
     private static final String PREF_KEY_ADAPTIVE_BUFFERING = "adaptiveBuffering";
     private static final String PREF_KEY_DOUBLE_TAP_SEEK = "doubleTapSeekSeconds";
@@ -359,6 +383,24 @@ public class Prefs {
         updatePosition(position, 0L);
     }
 
+    // the newest place saved under any of these older links moves to this film's link
+    public void carryPosition(final java.util.List<String> oldLinks) {
+        if (mediaUri == null || oldLinks.isEmpty() || positions.containsKey(mediaUri.toString())) {
+            return;
+        }
+        String newest = null;
+        for (final Object key : positions.keySet()) {
+            if (oldLinks.contains(key) && positions.get(key) instanceof Long && (Long) positions.get(key) > 0) {
+                newest = (String) key;
+            }
+        }
+        if (newest == null) {
+            return;
+        }
+        final Object duration = durations.get(newest);
+        updatePosition((Long) positions.get(newest), duration instanceof Long ? (Long) duration : 0L);
+    }
+
     // told when a film plays to its end, for Watched
     public interface OnFinished {
         void finished(Uri uri);
@@ -437,43 +479,83 @@ public class Prefs {
         sharedPreferencesEditor.apply();
     }
 
+    // one copy for the whole app, read from disk once; saving happens off the main thread,
+    // as a slow TV took long enough over these files to freeze the player
+    private static final Object STORE = new Object();
+    @Nullable
+    private static LinkedHashMap<?, ?> storedPositions;
+    @Nullable
+    private static LinkedHashMap<?, ?> storedDurations;
+    private static final java.util.concurrent.ExecutorService WRITER =
+            java.util.concurrent.Executors.newSingleThreadExecutor(runnable -> {
+                final Thread thread = new Thread(runnable, "positions");
+                thread.setDaemon(true);
+                return thread;
+            });
+
     private void savePositions() {
-        try {
-            FileOutputStream fos = mContext.openFileOutput("positions", Context.MODE_PRIVATE);
-            ObjectOutputStream os = new ObjectOutputStream(fos);
-            os.writeObject(positions);
-            os.close();
-            fos.close();
-        } catch (Exception e) {
-            e.printStackTrace();
+        final LinkedHashMap<?, ?> positionsNow = new LinkedHashMap<>(positions);
+        final LinkedHashMap<?, ?> durationsNow = new LinkedHashMap<>(durations);
+        synchronized (STORE) {
+            storedPositions = positionsNow;
+            storedDurations = durationsNow;
         }
-        try (FileOutputStream fos = mContext.openFileOutput("durations", Context.MODE_PRIVATE);
+        final Context app = mContext.getApplicationContext();
+        WRITER.execute(() -> {
+            writeAtomically(app, "positions", positionsNow);
+            writeAtomically(app, "durations", durationsNow);
+        });
+    }
+
+    // a reader never sees half a file
+    private static void writeAtomically(final Context context, final String name, final Object map) {
+        final java.io.File target = new java.io.File(context.getFilesDir(), name);
+        final java.io.File temporary = new java.io.File(context.getFilesDir(), name + ".new");
+        try (FileOutputStream fos = new FileOutputStream(temporary);
              ObjectOutputStream os = new ObjectOutputStream(fos)) {
-            os.writeObject(durations);
+            os.writeObject(map);
+            os.flush();
+            fos.getFD().sync();
         } catch (Exception e) {
             e.printStackTrace();
+            return;
+        }
+        if (!temporary.renameTo(target)) {
+            temporary.delete();
         }
     }
 
     @SuppressWarnings("unchecked")
     private void loadPositions() {
-        try {
-            FileInputStream fis = mContext.openFileInput("positions");
-            ObjectInputStream is = new ObjectInputStream(fis);
-            positions = (LinkedHashMap) is.readObject();
-            is.close();
-            fis.close();
-        } catch (Exception e) {
-            e.printStackTrace();
-            positions = new LinkedHashMap(10);
+        ensureStored(mContext);
+        synchronized (STORE) {
+            positions = new LinkedHashMap(storedPositions);
+            durations = new LinkedHashMap<>((Map<String, Long>) storedDurations);
         }
-        // older saves have no durations file
-        try (FileInputStream fis = mContext.openFileInput("durations");
+    }
+
+    private static void ensureStored(final Context context) {
+        synchronized (STORE) {
+            if (storedPositions != null) {
+                return;
+            }
+            storedPositions = readMap(context, "positions");
+            // older saves have no durations file
+            storedDurations = readMap(context, "durations");
+        }
+    }
+
+    private static LinkedHashMap<?, ?> readMap(final Context context, final String file) {
+        try (FileInputStream fis = context.openFileInput(file);
              ObjectInputStream is = new ObjectInputStream(fis)) {
-            durations = (LinkedHashMap<String, Long>) is.readObject();
-        } catch (Exception e) {
-            durations = new LinkedHashMap<>();
+            final Object map = is.readObject();
+            if (map instanceof Map) {
+                return new LinkedHashMap<>((Map<?, ?>) map);
+            }
+        } catch (Exception ignored) {
+            // nothing saved yet
         }
+        return new LinkedHashMap<>();
     }
 
     static long savedPosition(final Context context, @Nullable final Uri uri) {
@@ -508,21 +590,14 @@ public class Prefs {
     }
 
     private static Map<?, ?> savedMap(final Context context, final String file) {
-        try (FileInputStream fis = context.openFileInput(file);
-             ObjectInputStream is = new ObjectInputStream(fis)) {
-            final Object map = is.readObject();
-            if (map instanceof Map) {
-                return (Map<?, ?>) map;
-            }
-        } catch (Exception ignored) {
-            // nothing saved yet
+        ensureStored(context);
+        synchronized (STORE) {
+            return new LinkedHashMap<>("durations".equals(file) ? storedDurations : storedPositions);
         }
-        return java.util.Collections.emptyMap();
     }
 
-    // films on this device held first in Recent, up to half of its ten, in the order pinned
+    // films on this device held first in Recent, up to half of what it shows, in the order pinned
     static final String PREF_KEY_PINNED_HERE = "recentHerePinned";
-    static final int MAX_PINS_HERE = 5;
 
     static List<String> pinnedHere(final SharedPreferences preferences) {
         String stored;
@@ -540,12 +615,12 @@ public class Prefs {
         return pins;
     }
 
-    // false when one more than MAX_PINS_HERE is asked for
+    // false when one more than History.maxPins is asked for
     static boolean setPinnedHere(final SharedPreferences preferences, final String link, final boolean pin) {
         final List<String> pins = pinnedHere(preferences);
         pins.remove(link);
         if (pin) {
-            if (pins.size() >= MAX_PINS_HERE) {
+            if (pins.size() >= History.maxPins(preferences)) {
                 return false;
             }
             pins.add(link);
@@ -604,16 +679,7 @@ public class Prefs {
     }
 
     private static long saved(final Context context, final String file, final String link) {
-        try (FileInputStream fis = context.openFileInput(file);
-             ObjectInputStream is = new ObjectInputStream(fis)) {
-            final Object map = is.readObject();
-            if (map instanceof Map) {
-                return lookup((Map<?, ?>) map, link);
-            }
-        } catch (Exception ignored) {
-            // nothing saved yet
-        }
-        return 0L;
+        return lookup(savedMap(context, file), link);
     }
 
     static long lookup(final Map<?, ?> saved, final String link) {
@@ -998,6 +1064,20 @@ public class Prefs {
         }
         while (aspectMap.size() > MAX_ASPECT_ENTRIES) {
             aspectMap.remove(aspectMap.keySet().iterator().next());
+        }
+        saveDelays(aspectMap, PREF_KEY_ASPECT_MAP);
+    }
+
+    // a shape at this step was deleted: films on it go back to Default, later ones move up
+    public void forgetAspectStep(final int step) {
+        final java.util.Iterator<Map.Entry<String, Integer>> it = aspectMap.entrySet().iterator();
+        while (it.hasNext()) {
+            final Map.Entry<String, Integer> entry = it.next();
+            if (entry.getValue() == step) {
+                it.remove();
+            } else if (entry.getValue() > step) {
+                entry.setValue(entry.getValue() - 1);
+            }
         }
         saveDelays(aspectMap, PREF_KEY_ASPECT_MAP);
     }

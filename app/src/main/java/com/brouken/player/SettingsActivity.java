@@ -531,6 +531,16 @@ public class SettingsActivity extends AppCompatActivity {
                 showSubtitleColorSwatches((ListPreference) preference);
                 return;
             }
+            if (preference instanceof ListPreference && SubtitleBox.PREF_COLOR.equals(preference.getKey())) {
+                final String[] values = getResources().getStringArray(R.array.subtitle_box_color_values);
+                final int[] colors = new int[values.length];
+                for (int i = 0; i < values.length; i++) {
+                    colors[i] = SubtitleBox.colorArgb(values[i]);
+                }
+                showSwatches((ListPreference) preference, R.string.subbox_box_color,
+                        getResources().getStringArray(R.array.subtitle_box_color_entries), values, colors, true, null);
+                return;
+            }
             super.onDisplayPreferenceDialog(preference);
         }
 
@@ -1291,6 +1301,11 @@ public class SettingsActivity extends AppCompatActivity {
                 }
                 subtitleLanguage.setEntries(entries);
                 subtitleLanguage.setEntryValues(codes.toArray(new String[0]));
+            }
+
+            final ListPreference subtitleOutline = findPreference(SubtitleBox.PREF_OUTLINE);
+            if (subtitleOutline != null) {
+                subtitleOutline.setEntries(SubtitleBox.outlineNames(requireContext()));
             }
 
             customSubtitleFontSwitch = findPreference(Prefs.PREF_KEY_SUBTITLE_CUSTOM_FONT_ENABLED);

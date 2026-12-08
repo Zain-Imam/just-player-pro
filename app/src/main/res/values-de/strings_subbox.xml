@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">Kasten hinter dem Text</string>
+    <string name="subbox_box_color">Kastenfarbe</string>
+    <string name="subbox_color_black">Schwarz</string>
+    <string name="subbox_color_grey">Dunkelgrau</string>
+    <string name="subbox_color_navy">Marineblau</string>
+    <string name="subbox_color_white">Weiß</string>
+    <string name="subbox_color_yellow">Gelb</string>
+    <string name="subbox_see_through">Transparenz des Kastens</string>
+    <string name="subbox_radius">Abgerundete Ecken</string>
+    <string name="subbox_radius_detail">Nur Media3. mpv zeichnet eckige Kästen.</string>
+    <string name="subbox_outline">Konturstärke</string>
+    <string name="subbox_outline_off">Aus</string>
+    <string name="subbox_text_see_through">Texttransparenz</string>
+    <string name="subbox_percent">%1$d %%</string>
+</resources>

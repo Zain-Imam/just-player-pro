@@ -230,8 +230,11 @@ Preference|Buttons and their order
 PictureListPreference|Clock
 ListPreference|Time format
 PictureListPreference|Battery
+SwitchPreferenceCompat|Title logo
 PictureListPreference|Start on
 PictureListPreference|Layout
+SwitchPreferenceCompat|Sections as rows
+SwitchPreferenceCompat|Section switches
 PictureListPreference|Folder pictures
 SwitchPreferenceCompat|Better video pictures
 SeekBarPreference|How many in Recent
@@ -242,7 +245,10 @@ Preference|Clear image cache
 ListPreference|Playback engine
 PictureListPreference|Preview while seeking
 SwitchPreferenceCompat|Ask before resuming
+ListPreference|When a film has a saved place
 SwitchPreferenceCompat|Play the next file in the folder
+SwitchPreferenceCompat|Ask before the next episode
+ListPreference|Step back after a long pause
 SwitchPreferenceCompat|Picture-in-picture on Home
 SwitchPreferenceCompat|Sound with the screen off
 SwitchPreferenceCompat|Keep the screen on
@@ -254,6 +260,7 @@ SwitchPreferenceCompat|Adaptive buffering
 ListPreference|Default audio track
 EditTextPreference|Audio language order
 SwitchPreferenceCompat|Volume boost
+SwitchPreferenceCompat|Even volume
 SwitchPreferenceCompat|Volume keys change only this app
 SeekBarPreference|Double-tap seek
 SeekBarPreference|Controls hide after
@@ -617,7 +624,7 @@ online_features() {
 keep_rules_held() {
   section "the names R8 was told to leave alone"
 
-  local mapping="app/build/outputs/mapping/latestUniversalRelease/mapping.txt"
+  local mapping="$HERE_SCRIPT/../app/build/outputs/mapping/latestUniversalRelease/mapping.txt"
   if [ ! -f "$mapping" ]; then
     fail "the release mapping file is there to check" \
          "no $mapping — build the release first"
@@ -645,7 +652,7 @@ keep_rules_held() {
            "R8 renamed it to '$renamed', so looking it up by name finds nothing"
     fi
 
-    if grep -q "$name" app/proguard-rules.pro; then
+    if grep -q "$name" "$HERE_SCRIPT/../app/proguard-rules.pro"; then
       pass "the rule for it is still in proguard-rules.pro: $name"
     else
       fail "the rule for it is still in proguard-rules.pro: $name" \

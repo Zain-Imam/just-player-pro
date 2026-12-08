@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">Dolny pasek sterowania</string>
+    <string name="controls_bar_open">Zawsze otwarty</string>
+    <string name="controls_bar_remember">Zapamiętaj stan paska</string>
+    <string name="controls_bar_closed">Zaczynaj ze zwiniętym paskiem</string>
+    <string name="controls_bar_show">Pokaż dolne przyciski</string>
+    <string name="controls_bar_hide">Ukryj dolne przyciski</string>
+    <string name="controls_name_shuffle">Odtwarzanie losowe</string>
+</resources>

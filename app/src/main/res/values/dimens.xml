@@ -16,6 +16,7 @@
     <dimen name="home_tile_gap">6dp</dimen>
 
     <dimen name="osd_settings_title_text_size">20sp</dimen>
+    <dimen name="osd_preview_height">96dp</dimen>
     <dimen name="osd_settings_item_min_width">152dp</dimen>
     <dimen name="osd_settings_item_min_height">52dp</dimen>
     <dimen name="osd_settings_item_title_text_size">14sp</dimen>

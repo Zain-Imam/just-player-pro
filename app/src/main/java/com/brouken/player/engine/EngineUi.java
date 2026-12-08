@@ -31,6 +31,9 @@ public interface EngineUi {
 
     void setZoom(float scale);
 
+    // moves a zoomed picture by this many pixels; 0, 0 is centred
+    void setPan(float x, float y);
+
     float zoomFit();
 
     void release();

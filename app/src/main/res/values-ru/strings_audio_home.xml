@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_chip_audio">Аудио</string>
+    <string name="home_audio_permission">Чтобы аудиофайлы появились на главной, нужен доступ к музыке и аудио</string>
+    <string name="home_audio_one">1 аудиофайл</string>
+    <string name="home_audio_many">Аудиофайлов: %1$d</string>
+    <string name="home_files_many">Файлов: %1$d</string>
+</resources>

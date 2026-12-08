@@ -67,6 +67,10 @@ public final class Watched {
         return found == null ? null : stateOf(found);
     }
 
+    public static boolean hasFilm(@NonNull final SharedPreferences prefs, @NonNull final String film) {
+        return load(prefs).has(film);
+    }
+
     // the films marked here, so every copy of one gets the tick
     @NonNull
     public static java.util.Set<String> films(@NonNull final SharedPreferences prefs) {

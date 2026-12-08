@@ -533,7 +533,7 @@
     <string name="tracking_send_question">将你标为已看的 %1$d 个视频发送到 %2$s？</string>
     <string name="tracking_send" formatted="false">发送</string>
     <string name="watched_auto" formatted="false">看完时标为已看</string>
-    <string name="watched_auto_desc" formatted="false">连接后也会告诉 Simkl 你看到了哪里</string>
+    <string name="watched_auto_desc" formatted="false">连接后，也会告诉 Simkl 和 AniList 你看到了哪里</string>
     <string name="film_mark_watched" formatted="false">标为已看</string>
     <string name="film_watched" formatted="false">已看</string>
     <string name="film_watched_on">已在 %1$s 看过</string>

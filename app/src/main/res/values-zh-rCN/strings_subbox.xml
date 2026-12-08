@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">文字背景框</string>
+    <string name="subbox_box_color">背景框颜色</string>
+    <string name="subbox_color_black">黑色</string>
+    <string name="subbox_color_grey">深灰色</string>
+    <string name="subbox_color_navy">藏青色</string>
+    <string name="subbox_color_white">白色</string>
+    <string name="subbox_color_yellow">黄色</string>
+    <string name="subbox_see_through">背景框透明度</string>
+    <string name="subbox_radius">圆角</string>
+    <string name="subbox_radius_detail">仅限 Media3。mpv 绘制直角背景框。</string>
+    <string name="subbox_outline">描边粗细</string>
+    <string name="subbox_outline_off">关</string>
+    <string name="subbox_text_see_through">文字透明度</string>
+    <string name="subbox_percent">%1$d%%</string>
+</resources>

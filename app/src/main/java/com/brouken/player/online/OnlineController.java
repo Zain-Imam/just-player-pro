@@ -130,6 +130,21 @@ public final class OnlineController {
         return preferences().getBoolean("linkSubtitleAndInfo", true);
     }
 
+    // Home asks once per row; the same text is parsed once. Writers parse their own copy.
+    private static String parsedText;
+    private static JSONObject parsed;
+
+    private JSONObject identitiesForReading() throws org.json.JSONException {
+        final String text = preferences().getString(PREF_KEY_IDENTITIES, "{}");
+        synchronized (OnlineController.class) {
+            if (parsed == null || (text != parsedText && !text.equals(parsedText))) {
+                parsed = new JSONObject(text);
+                parsedText = text;
+            }
+            return parsed;
+        }
+    }
+
     private static String cardKey(final String key) {
         return "card:" + key;
     }
@@ -144,8 +159,7 @@ public final class OnlineController {
             return remembered(uri);
         }
         try {
-            final JSONObject all =
-                    new JSONObject(preferences().getString(PREF_KEY_IDENTITIES, "{}"));
+            final JSONObject all = identitiesForReading();
             Identity own = Identity.fromJson(all.optJSONObject(cardKey(uri.toString())));
             if (own == null) {
                 // the same link with a new token
@@ -278,7 +292,7 @@ public final class OnlineController {
             return null;
         }
         try {
-            final JSONObject all = new JSONObject(preferences().getString(PREF_KEY_IDENTITIES, "{}"));
+            final JSONObject all = identitiesForReading();
 
             Identity found = Identity.fromJson(all.optJSONObject(uri.toString()));
             if (found == null) {

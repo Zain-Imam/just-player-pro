@@ -31,6 +31,13 @@ public final class FilmKey {
         if (title != null && !title.trim().isEmpty()) {
             return "t:" + title.trim().toLowerCase(Locale.ROOT);
         }
+        // every YouTube video shares /watch; its id is in the query. Other YouTube links already
+        // differ by path, so they keep the key 5.1.0 saved their settings under
+        final String youTube = uri.toString().contains("youtu") && "/watch".equals(uri.getPath())
+                ? com.brouken.player.ytdlp.WebVideo.youTubePlace(uri) : null;
+        if (youTube != null) {
+            return "u:" + youTube;
+        }
         final String scheme = uri.getScheme() == null ? "" : uri.getScheme();
         final String path = uri.getEncodedPath() == null ? "" : uri.getEncodedPath();
         return "u:" + scheme + "://" + (uri.getEncodedAuthority() == null ? ""

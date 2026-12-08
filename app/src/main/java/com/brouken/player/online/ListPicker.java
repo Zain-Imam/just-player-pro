@@ -51,6 +51,18 @@ public final class ListPicker {
     public static AlertDialog show(final Activity activity, final CharSequence title,
                             final List<? extends Row> rows, final OnPicked onPicked,
                             final int actionLabel, @Nullable final Runnable action) {
+        return show(activity, title, rows, onPicked, actionLabel, action, null);
+    }
+
+    // onHeld: a long press (held OK on a remote); return false to let the row ignore it
+    public interface OnHeld {
+        boolean onHeld(int index);
+    }
+
+    public static AlertDialog show(final Activity activity, final CharSequence title,
+                            final List<? extends Row> rows, final OnPicked onPicked,
+                            final int actionLabel, @Nullable final Runnable action,
+                            @Nullable final OnHeld onHeld) {
         final RecyclerView list = new RecyclerView(activity);
         list.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -69,6 +81,12 @@ public final class ListPicker {
         list.setAdapter(new Adapter(rows, index -> {
             dialog.dismiss();
             onPicked.onPicked(index);
+        }, onHeld == null ? null : index -> {
+            if (!onHeld.onHeld(index)) {
+                return false;
+            }
+            dialog.dismiss();
+            return true;
         }));
 
         dressPanel(activity, dialog);
@@ -100,7 +118,7 @@ public final class ListPicker {
         return style != null ? style.highlight(accent) : accent;
     }
 
-    private static void dressPanel(final Activity activity, final AlertDialog dialog) {
+    static void dressPanel(final Activity activity, final AlertDialog dialog) {
         final android.view.Window window = dialog.getWindow();
         if (window == null) {
             return;
@@ -116,7 +134,7 @@ public final class ListPicker {
         window.setDimAmount(0.2f);
     }
 
-    private static void sizePanel(final Activity activity, final AlertDialog dialog) {
+    static void sizePanel(final Activity activity, final AlertDialog dialog) {
         final android.view.Window window = dialog.getWindow();
         if (window == null) {
             return;
@@ -155,11 +173,14 @@ public final class ListPicker {
 
         private final List<? extends Row> rows;
         private final OnPicked onPicked;
+        @Nullable
+        private final OnHeld onHeld;
         private final boolean iconColumn;
 
-        Adapter(List<? extends Row> rows, OnPicked onPicked) {
+        Adapter(List<? extends Row> rows, OnPicked onPicked, @Nullable OnHeld onHeld) {
             this.rows = rows;
             this.onPicked = onPicked;
+            this.onHeld = onHeld;
             boolean any = false;
             for (final Row row : rows) {
                 if (row.icon() != 0 || row.current()) {
@@ -217,6 +238,13 @@ public final class ListPicker {
 
             holder.itemView.setOnClickListener(v ->
                     onPicked.onPicked(holder.getBindingAdapterPosition()));
+            if (onHeld != null) {
+                holder.itemView.setOnLongClickListener(v ->
+                        onHeld.onHeld(holder.getBindingAdapterPosition()));
+            } else {
+                holder.itemView.setOnLongClickListener(null);
+                holder.itemView.setLongClickable(false);
+            }
         }
 
         @Override

@@ -30,6 +30,8 @@ public final class Library {
         public final String id;
         public String name;
         public int count;
+        // songs among count, so the folder line can say songs or files rather than videos
+        public int audioCount;
         public long size;
         public long modified;
 
@@ -47,9 +49,11 @@ public final class Library {
         public final long modified;
         public final String folderId;
         public final String folderName;
+        // a sound file, listed only while Home's Audio switch is on
+        public final boolean audio;
 
         Video(final Uri uri, final String name, final long size, final long duration,
-              final long modified, final String folderId, final String folderName) {
+              final long modified, final String folderId, final String folderName, final boolean audio) {
             this.uri = uri;
             this.name = name;
             this.size = size;
@@ -57,14 +61,68 @@ public final class Library {
             this.modified = modified;
             this.folderId = folderId;
             this.folderName = folderName;
+            this.audio = audio;
         }
     }
 
     // empty on any error: no permission, unmounted volume, refusing provider
     @NonNull
     public static List<Video> videos(@NonNull final Context context) {
-        final List<Video> videos = new ArrayList<>();
+        return videos(context, false);
+    }
 
+    // sound files too, from their own media store table; without the permission for it that part is empty
+    @NonNull
+    public static List<Video> videos(@NonNull final Context context, final boolean withAudio) {
+        final List<Video> videos = new ArrayList<>();
+        read(context, MediaStore.Video.Media.EXTERNAL_CONTENT_URI, false, videos);
+        if (withAudio) {
+            read(context, MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true, videos);
+        }
+        return videos;
+    }
+
+    @NonNull
+    static List<Video> songs(@NonNull final Context context) {
+        final List<Video> songs = new ArrayList<>();
+        read(context, MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true, songs);
+        return songs;
+    }
+
+    // by the extensions the app opens as audio, or an audio type; a media store sound file by its table
+    public static boolean isAudio(@Nullable final Uri uri, @Nullable final String type) {
+        if (type != null && type.toLowerCase(Locale.ROOT).startsWith("audio/")) {
+            return true;
+        }
+        if (uri == null) {
+            return false;
+        }
+        if ("content".equals(uri.getScheme()) && "media".equals(uri.getAuthority())
+                && uri.getPathSegments().contains("audio")) {
+            return true;
+        }
+        return isAudioName(uri.getLastPathSegment());
+    }
+
+    public static boolean isAudioName(@Nullable final String name) {
+        if (name == null) {
+            return false;
+        }
+        final int dot = name.lastIndexOf('.');
+        if (dot < 0 || dot == name.length() - 1) {
+            return false;
+        }
+        final String extension = name.substring(dot + 1).trim().toLowerCase(Locale.ROOT);
+        for (final String known : Utils.supportedExtensionsAudio) {
+            if (known.equals(extension)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void read(@NonNull final Context context, @NonNull final Uri collection,
+                             final boolean audio, @NonNull final List<Video> videos) {
         final boolean buckets = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
         final List<String> projection = new ArrayList<>();
         projection.add(MediaStore.Video.Media._ID);
@@ -79,11 +137,14 @@ public final class Library {
             projection.add(MediaStore.MediaColumns.BUCKET_DISPLAY_NAME);
         }
 
-        try (Cursor cursor = context.getContentResolver().query(
-                MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                projection.toArray(new String[0]), null, null, null)) {
+        // ringtones and alert sounds are not something to play from Home
+        final String selection = audio ? MediaStore.Audio.Media.IS_RINGTONE + " = 0 AND "
+                + MediaStore.Audio.Media.IS_NOTIFICATION + " = 0 AND "
+                + MediaStore.Audio.Media.IS_ALARM + " = 0" : null;
+        try (Cursor cursor = context.getContentResolver().query(collection,
+                projection.toArray(new String[0]), selection, null, null)) {
             if (cursor == null) {
-                return videos;
+                return;
             }
             final int columnId = cursor.getColumnIndex(MediaStore.Video.Media._ID);
             final int columnName = cursor.getColumnIndex(MediaStore.Video.Media.DISPLAY_NAME);
@@ -134,19 +195,21 @@ public final class Library {
                 if (name == null || name.isEmpty()) {
                     continue;
                 }
+                // only the kinds the player claims as audio
+                if (audio && !isAudioName(name)) {
+                    continue;
+                }
                 videos.add(new Video(
-                        ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id),
+                        ContentUris.withAppendedId(collection, id),
                         name,
                         columnSize < 0 ? 0L : cursor.getLong(columnSize),
                         columnDuration < 0 ? 0L : cursor.getLong(columnDuration),
                         columnModified < 0 ? 0L : cursor.getLong(columnModified),
-                        folderId, folderName));
+                        folderId, folderName, audio));
             }
         } catch (Exception error) {
             Utils.log("Could not read the media store: " + error);
         }
-
-        return videos;
     }
 
     // in scan order; the caller sorts
@@ -160,6 +223,9 @@ public final class Library {
                 byId.put(video.folderId, folder);
             }
             folder.count++;
+            if (video.audio) {
+                folder.audioCount++;
+            }
             folder.size += video.size;
             folder.modified = Math.max(folder.modified, video.modified);
         }

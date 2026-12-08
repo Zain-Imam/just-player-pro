@@ -548,7 +548,7 @@
     <string name="tracking_send_question">إرسال %1$d من الفيديوهات التي حددتها كمشاهدة إلى %2$s؟</string>
     <string name="tracking_send" formatted="false">إرسال</string>
     <string name="watched_auto" formatted="false">تحديد كمشاهَد عند الانتهاء</string>
-    <string name="watched_auto_desc" formatted="false">يخبر Simkl أيضًا بمدى تقدمك عند الاتصال</string>
+    <string name="watched_auto_desc" formatted="false">يُعلم Simkl وAniList أيضًا بمدى تقدّمك، عند الربط</string>
     <string name="film_mark_watched" formatted="false">تحديد كمشاهَد</string>
     <string name="film_watched" formatted="false">تمت المشاهدة</string>
     <string name="film_watched_on">تمت المشاهدة على %1$s</string>

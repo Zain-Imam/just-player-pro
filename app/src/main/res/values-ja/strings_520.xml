@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_start_place">保存した位置がある作品を開くとき</string>
+    <string name="start_place_resume">続きから</string>
+    <string name="start_place_ask">毎回確認</string>
+    <string name="home_chip_online">オンライン</string>
+    <string name="home_chip_here">この端末</string>
+    <string name="pref_home_shelves">セクションを横一列に</string>
+    <string name="pref_home_shelves_summary">ギャラリーとカードで、各セクションをテレビのように横にスクロール</string>
+    <string name="pref_home_switches">セクションの切り替え</string>
+    <string name="pref_home_switches_summary">ホーム上部にオンライン、この端末、お気に入り、フォルダを表示し、タップで表示と非表示を切り替え</string>
+    <string name="osd_film_details">作品の詳細</string>
+    <string name="film_up_next">次: %s</string>
+    <string name="film_play_next">次を再生</string>
+    <string name="video_resize_own">自分で設定、%s</string>
+    <string name="video_resize_set_own">自分で比率を設定…</string>
+    <string name="video_resize_own_invalid">21:9 や 1.85 のように入力してください</string>
+    <string name="video_resize_hold_remove">長押しで削除</string>
+    <string name="video_resize_remove_own">削除</string>
+    <string name="video_resize_zoom">ズーム</string>
+    <string name="video_resize_zoom_detail">ピンチ、またはリモコンの上下。画像を動かすには2本指でドラッグ、または左右</string>
+    <string name="pref_rewind_after_pause">長い一時停止の後に少し戻す</string>
+    <string name="rewind_off">オフ</string>
+    <string name="pref_still_watching">次のエピソードの前に確認</string>
+    <string name="pref_still_watching_summary">何も押さずに3本続けて再生した後</string>
+    <string name="still_watching_title">まだ見ていますか？</string>
+    <string name="still_watching_go_on">次を再生</string>
+    <string name="still_watching_stop">停止</string>
+    <string name="pref_even_volume">音量を均一に</string>
+    <string name="pref_even_volume_summary">小さい声を大きく、大きい場面を小さく。Media3 エンジンで</string>
+    <string name="anilist_open">AniList を開く</string>
+    <string name="anilist_connect">接続</string>
+    <string name="anilist_paste_hint">ここにコードを貼り付け</string>
+    <string name="anilist_phone_steps">AniList を開いてログインし、Just Player Pro を許可してください。長いコードが表示されるのでコピーし、ここに戻って貼り付けてください。</string>
+    <string name="anilist_tv_steps">AniList にはテレビで入力するコードがありません。スマホかパソコンで、設定、オンライン情報、スマホから設定 のページを開き、その AniList の項目を使ってください。</string>
+    <string name="anilist_setup_note">AniList を開き、Just Player Pro を許可して、表示された長いコードをここに貼り付けてください。</string>
+    <string name="anilist_bad_token">このコードは受け付けられませんでした。AniList が表示するコードを全部コピーして、もう一度お試しください。</string>
+    <string name="anilist_connected_as">%1$s として接続中</string>
+    <string name="osd_look">見た目と情報カード</string>
+    <string name="pref_title_logo">タイトルロゴ</string>
+    <string name="pref_title_logo_summary">作品がわかったとき、上部バーに作品のロゴを表示</string>
+</resources>

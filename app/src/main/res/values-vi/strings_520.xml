@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_start_place">Khi phim có vị trí đã lưu</string>
+    <string name="start_place_resume">Xem tiếp</string>
+    <string name="start_place_ask">Hỏi mỗi lần</string>
+    <string name="home_chip_online">Trực tuyến</string>
+    <string name="home_chip_here">Trên thiết bị này</string>
+    <string name="pref_home_shelves">Các mục thành hàng</string>
+    <string name="pref_home_shelves_summary">Trong Thư viện ảnh và Thẻ, mỗi mục cuộn ngang, như trên TV</string>
+    <string name="pref_home_switches">Công tắc các mục</string>
+    <string name="pref_home_switches_summary">Trực tuyến, Trên thiết bị này, Yêu thích và Thư mục ở đầu Trang chủ, mỗi mục bật hay tắt bằng một chạm</string>
+    <string name="osd_film_details">Chi tiết phim</string>
+    <string name="film_up_next">Tiếp theo: %s</string>
+    <string name="film_play_next">Phát tiếp</string>
+    <string name="video_resize_own">Của bạn, %s</string>
+    <string name="video_resize_set_own">Tỷ lệ của bạn…</string>
+    <string name="video_resize_own_invalid">Nhập tỷ lệ như 21:9 hoặc 1.85</string>
+    <string name="video_resize_hold_remove">Nhấn giữ để xóa</string>
+    <string name="video_resize_remove_own">Xóa</string>
+    <string name="video_resize_zoom">Phóng to</string>
+    <string name="video_resize_zoom_detail">Chụm hai ngón, hoặc lên và xuống trên điều khiển; kéo bằng hai ngón, hoặc trái và phải, để di chuyển hình</string>
+    <string name="pref_rewind_after_pause">Lùi lại sau khi tạm dừng lâu</string>
+    <string name="rewind_off">Tắt</string>
+    <string name="pref_still_watching">Hỏi trước tập tiếp theo</string>
+    <string name="pref_still_watching_summary">Sau ba tập liền không bấm gì</string>
+    <string name="still_watching_title">Bạn vẫn đang xem chứ?</string>
+    <string name="still_watching_go_on">Phát tiếp</string>
+    <string name="still_watching_stop">Dừng</string>
+    <string name="pref_even_volume">Âm lượng đều</string>
+    <string name="pref_even_volume_summary">Giọng nhỏ to hơn, cảnh ồn nhỏ hơn, trên bộ phát Media3</string>
+    <string name="anilist_open">Mở AniList</string>
+    <string name="anilist_connect">Kết nối</string>
+    <string name="anilist_paste_hint">Dán mã vào đây</string>
+    <string name="anilist_phone_steps">Mở AniList, đăng nhập và cho phép Just Player Pro. AniList sẽ hiện một mã dài: sao chép, quay lại đây và dán vào.</string>
+    <string name="anilist_tv_steps">AniList không có mã để nhập trên TV. Trên điện thoại hoặc máy tính, mở trang từ Cài đặt, Thông tin trực tuyến, Thiết lập từ điện thoại, và dùng phần AniList.</string>
+    <string name="anilist_setup_note">Mở AniList, cho phép Just Player Pro, sao chép mã dài và dán vào đây.</string>
+    <string name="anilist_bad_token">Mã đó không được chấp nhận. Sao chép toàn bộ mã AniList hiện ra và thử lại.</string>
+    <string name="anilist_connected_as">Đã kết nối là %1$s</string>
+    <string name="osd_look">Giao diện và thẻ thông tin</string>
+    <string name="pref_title_logo">Logo tiêu đề</string>
+    <string name="pref_title_logo_summary">Chữ riêng của phim hoặc chương trình trên thanh trên cùng, khi đã nhận ra</string>
+</resources>

@@ -536,7 +536,7 @@
     <string name="tracking_send_question">%1$d ویدیویی که دیده‌شده علامت زدید به %2$s فرستاده شود؟</string>
     <string name="tracking_send" formatted="false">فرستادن</string>
     <string name="watched_auto" formatted="false">وقتی تمام شد، دیده‌شده علامت بزن</string>
-    <string name="watched_auto_desc" formatted="false">هنگام اتصال، به Simkl هم می‌گوید تا کجا دیده‌اید</string>
+    <string name="watched_auto_desc" formatted="false">در صورت اتصال، به Simkl و AniList هم می‌گوید تا کجا دیده‌اید</string>
     <string name="film_mark_watched" formatted="false">علامت دیده‌شده</string>
     <string name="film_watched" formatted="false">دیده‌شده</string>
     <string name="film_watched_on">دیده‌شده در %1$s</string>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_chip_audio">صدا</string>
+    <string name="home_audio_permission">فایل‌های صوتی برای نمایش در خانه به دسترسی به موسیقی و صدا نیاز دارند</string>
+    <string name="home_audio_one">۱ فایل صوتی</string>
+    <string name="home_audio_many">%1$d فایل صوتی</string>
+    <string name="home_files_many">%1$d فایل</string>
+</resources>

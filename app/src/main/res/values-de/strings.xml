@@ -536,7 +536,7 @@ Add-on 1 ist auf das offizielle OpenSubtitles-Add-on eingestellt, das sofort fun
     <string name="tracking_send_question">Die %1$d als gesehen markierten Videos an %2$s senden?</string>
     <string name="tracking_send" formatted="false">Senden</string>
     <string name="watched_auto" formatted="false">Als gesehen markieren, wenn ich fertig bin</string>
-    <string name="watched_auto_desc" formatted="false">Meldet Simkl auch, wie weit du bist, wenn verbunden</string>
+    <string name="watched_auto_desc" formatted="false">Teilt auch Simkl und AniList mit, wie weit du bist, wenn verbunden</string>
     <string name="film_mark_watched" formatted="false">Als gesehen markieren</string>
     <string name="film_watched" formatted="false">Gesehen</string>
     <string name="film_watched_on">Gesehen auf %1$s</string>

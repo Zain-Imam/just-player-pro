@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">Metnin arkasında kutu</string>
+    <string name="subbox_box_color">Kutu rengi</string>
+    <string name="subbox_color_black">Siyah</string>
+    <string name="subbox_color_grey">Koyu gri</string>
+    <string name="subbox_color_navy">Lacivert</string>
+    <string name="subbox_color_white">Beyaz</string>
+    <string name="subbox_color_yellow">Sarı</string>
+    <string name="subbox_see_through">Kutu saydamlığı</string>
+    <string name="subbox_radius">Yuvarlak köşeler</string>
+    <string name="subbox_radius_detail">Yalnızca Media3. mpv kutuları köşeli çizer.</string>
+    <string name="subbox_outline">Kontur kalınlığı</string>
+    <string name="subbox_outline_off">Kapalı</string>
+    <string name="subbox_text_see_through">Metin saydamlığı</string>
+    <string name="subbox_percent">%%%1$d</string>
+</resources>

@@ -68,8 +68,8 @@ public final class WebmVttExtractorsFactory implements ExtractorsFactory {
     private Extractor[] swap(Extractor[] extractors) {
         for (int i = 0; i < extractors.length; i++) {
             if (extractors[i] instanceof MatroskaExtractor) {
-                extractors[i] = new WebmVttMatroskaExtractor(subtitleParserFactory,
-                        textTrackTranscodingEnabled ? 0 : WebmVttMatroskaExtractor.FLAG_EMIT_RAW_SUBTITLE_DATA);
+                extractors[i] = new MkvCuesLink(new WebmVttMatroskaExtractor(subtitleParserFactory,
+                        textTrackTranscodingEnabled ? 0 : WebmVttMatroskaExtractor.FLAG_EMIT_RAW_SUBTITLE_DATA));
             }
         }
         return extractors;

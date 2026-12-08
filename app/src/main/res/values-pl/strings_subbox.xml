@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">Tło za tekstem</string>
+    <string name="subbox_box_color">Kolor tła</string>
+    <string name="subbox_color_black">Czarny</string>
+    <string name="subbox_color_grey">Ciemnoszary</string>
+    <string name="subbox_color_navy">Granatowy</string>
+    <string name="subbox_color_white">Biały</string>
+    <string name="subbox_color_yellow">Żółty</string>
+    <string name="subbox_see_through">Przezroczystość tła</string>
+    <string name="subbox_radius">Zaokrąglone rogi</string>
+    <string name="subbox_radius_detail">Tylko Media3. mpv rysuje prostokątne tła.</string>
+    <string name="subbox_outline">Grubość obrysu</string>
+    <string name="subbox_outline_off">Wył.</string>
+    <string name="subbox_text_see_through">Przezroczystość tekstu</string>
+    <string name="subbox_percent">%1$d%%</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_chip_audio">ऑडियो</string>
+    <string name="home_audio_permission">होम पर ऑडियो फ़ाइलें दिखाने के लिए संगीत और ऑडियो की अनुमति चाहिए</string>
+    <string name="home_audio_one">1 ऑडियो फ़ाइल</string>
+    <string name="home_audio_many">%1$d ऑडियो फ़ाइलें</string>
+    <string name="home_files_many">%1$d फ़ाइलें</string>
+</resources>

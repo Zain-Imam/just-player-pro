@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_start_place">Gdy film ma zapisane miejsce</string>
+    <string name="start_place_resume">Wznów</string>
+    <string name="start_place_ask">Pytaj za każdym razem</string>
+    <string name="home_chip_online">Online</string>
+    <string name="home_chip_here">Na tym urządzeniu</string>
+    <string name="pref_home_shelves">Sekcje w rzędach</string>
+    <string name="pref_home_shelves_summary">W Galerii i Kartach każda sekcja przewija się w bok, jak na telewizorze</string>
+    <string name="pref_home_switches">Przełączniki sekcji</string>
+    <string name="pref_home_switches_summary">Online, Na tym urządzeniu, Ulubione i Foldery u góry ekranu głównego, każdy pokazywany lub ukrywany jednym dotknięciem</string>
+    <string name="osd_film_details">Szczegóły filmu</string>
+    <string name="film_up_next">Następnie: %s</string>
+    <string name="film_play_next">Odtwórz następny</string>
+    <string name="video_resize_own">Własny, %s</string>
+    <string name="video_resize_set_own">Własny format…</string>
+    <string name="video_resize_own_invalid">Wpisz format, np. 21:9 lub 1.85</string>
+    <string name="video_resize_hold_remove">Przytrzymaj, aby usunąć</string>
+    <string name="video_resize_remove_own">Usuń</string>
+    <string name="video_resize_zoom">Powiększenie</string>
+    <string name="video_resize_zoom_detail">Rozsuń palce albo góra i dół na pilocie; przeciągnij dwoma palcami albo lewo i prawo, by przesunąć obraz</string>
+    <string name="pref_rewind_after_pause">Cofnij po długiej pauzie</string>
+    <string name="rewind_off">Wył.</string>
+    <string name="pref_still_watching">Pytaj przed następnym odcinkiem</string>
+    <string name="pref_still_watching_summary">Po trzech z rzędu bez naciśnięcia</string>
+    <string name="still_watching_title">Nadal oglądasz?</string>
+    <string name="still_watching_go_on">Odtwórz następny</string>
+    <string name="still_watching_stop">Zatrzymaj</string>
+    <string name="pref_even_volume">Wyrównana głośność</string>
+    <string name="pref_even_volume_summary">Ciche głosy głośniej, głośne sceny ciszej, w silniku Media3</string>
+    <string name="anilist_open">Otwórz AniList</string>
+    <string name="anilist_connect">Połącz</string>
+    <string name="anilist_paste_hint">Wklej tu kod</string>
+    <string name="anilist_phone_steps">Otwórz AniList, zaloguj się i zezwól Just Player Pro. AniList pokaże długi kod: skopiuj go, wróć tutaj i wklej.</string>
+    <string name="anilist_tv_steps">AniList nie ma kodu do wpisania na telewizorze. Na telefonie lub komputerze otwórz stronę z Ustawienia, Informacje online, Skonfiguruj z telefonu, i użyj jej części AniList.</string>
+    <string name="anilist_setup_note">Otwórz AniList, zezwól Just Player Pro, skopiuj długi kod i wklej go tutaj.</string>
+    <string name="anilist_bad_token">Ten kod nie został przyjęty. Skopiuj cały kod pokazany przez AniList i spróbuj ponownie.</string>
+    <string name="anilist_connected_as">Połączono jako %1$s</string>
+    <string name="osd_look">Wygląd i karta informacji</string>
+    <string name="pref_title_logo">Logo tytułu</string>
+    <string name="pref_title_logo_summary">Napis filmu lub serialu na górnym pasku, gdy jest znany</string>
+</resources>

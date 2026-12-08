@@ -45,6 +45,13 @@ public final class Languages {
         if (locale != null) {
             order.add(locale.getLanguage());
         }
+        return unique(order);
+    }
+
+    // for picking one language out of a file that holds several; turning subtitles on uses
+    // subtitle() alone, so the search language never switches them on by itself
+    public static String[] subtitleOrSearch(final Context context) {
+        final List<String> order = new ArrayList<>(java.util.Arrays.asList(subtitle(context)));
 
         // the search language as a real tag: pt-br searches as pt-BR, sp as es-ES. Settings shows
         // English until another is picked, and nothing is saved before that

@@ -10,7 +10,7 @@ Media3/ExoPlayer and a full build of mpv ship inside one app, and the player mov
 its own — so a file one cannot decode is handled by the other instead of failing. The same build is
 driven by a finger on a phone or by a D-pad from across the room, and behaves the same either way.
 
-[![Release](https://img.shields.io/badge/release-v5.1.0-F4601E?style=flat-square)](https://github.com/Zain-Imam/just-player-pro/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Zain-Imam/just-player-pro?color=F4601E&style=flat-square)](https://github.com/Zain-Imam/just-player-pro/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Zain-Imam/just-player-pro/total?style=flat-square&color=F4601E&label=downloads)](https://github.com/Zain-Imam/just-player-pro/releases)
 [![Android](https://img.shields.io/badge/Android-7.1%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](#building)
 [![Engines](https://img.shields.io/badge/engines-Media3%20%2B%20mpv-4C8BF5?style=flat-square)](#the-two-engines)
@@ -66,6 +66,8 @@ player you already use.
 
 <img src="docs/screenshots/04-playback.jpg" alt="A film playing on a phone, with the details line under its title">
 <img src="docs/screenshots/05-quick-settings.jpg" alt="The quick settings panel beside the picture">
+<img src="docs/screenshots/19-film-details.jpg" alt="Film details beside a playing film: poster, date, genres, scores from five sites and the story">
+<img src="docs/screenshots/20-look.jpg" alt="The Look panel stepping to the Glass style with the player redrawn behind it, and the info card shown live while its background is changed">
 <img src="docs/screenshots/14-controls.jpg" alt="Moving a button in Buttons and their order, the result, and a setting found by search">
 <img src="docs/screenshots/18-screen-off.jpg" alt="The player's controls in the notification shade, with the film's picture, name and year">
 
@@ -104,15 +106,16 @@ none of it touching the network until you ask.
 
 | | Feature | What it does |
 |---|---|---|
-| ⚡ | **Two engines, one app** | Media3 hands the bitstream to the device's own decoders; a bundled mpv carries 501 of its own. On *Auto* the player starts on Media3 and moves to mpv for a file Media3 cannot take |
+| ⚡ | **Two engines, one app** | Media3 hands the bitstream to the device's own decoders. A bundled mpv carries 501 of its own. On *Auto* the player starts on Media3 and moves to mpv for a file Media3 cannot take |
 | 🌐 | **YouTube and 1,800 other sites** *(optional)* | Share a link from YouTube or a browser, or paste one. yt-dlp finds the video and either engine plays it, with a Quality button, audio only, the site's captions and playlists. A download in Settings → Integrations (about 13 MB, so the app itself stays small), kept up to date from yt-dlp's own releases |
 | 📺 | **Touch and remote, one build** | The same APK on a phone, a tablet and an Android TV. Every control a finger reaches, a D-pad reaches |
 | 🏠 | **A home screen for your films** | What you played online and on the device, then the folders that hold videos, as a list, a gallery or cards. Hold a film to pin it, start it over or open its page, with the cast and its scores. Search by file name across the device, or sort four ways |
-| ✅ | **What you have watched** | A green tick in Recent and Mark as watched in Film info, at 95% or wherever you set it. Connect Simkl and it follows your Simkl history both ways |
+| 🎵 | **Music from your device** | Turn on Audio on Home to browse songs, including M4A. Start a song to play through its folder with Previous, Next and Shuffle |
+| ✅ | **What you have watched** | A green tick in Recent and Mark as watched in Film info, at 95% or wherever you set it. Connect Simkl and it follows your Simkl history both ways; connect AniList and anime episodes count up there too |
 | 🔒 | **Sound with the screen off** | Films and streams play on behind the lock screen, with the player's controls, poster and title in the notification shade and on the lock screen |
-| 🎨 | **Three looks, eleven colours** | Classic, Glass or Material You for the player, in any of eleven accent colours, and a dark or light home screen. Applied at once, no restart |
+| 🎨 | **Three looks, eleven colours** | Classic, Glass or Material You for the player, in any of eleven accent colours, and a dark or light home screen. Change them from the player itself and see each one as you step through it; the film carries on where it was |
 | 🖼 | **Previews while seeking** | Drag the bar, or hold an arrow on a remote, and the frame you are heading for follows along. Files and streams alike |
-| 🎬 | **Info card while paused** | Poster, title, season and episode, date, rating and synopsis, centred on the picture and sized to it. With a free MDBList key, IMDb, Rotten Tomatoes, Metacritic and more as well |
+| 🎬 | **Info card while paused** | Poster, title, season and episode, date, rating and synopsis, centred on the picture and sized to it. With a free MDBList key, IMDb, Rotten Tomatoes, Metacritic and more as well. More opens Film details at the side: the whole synopsis, cast, scores and the next episode |
 | 🔍 | **Identify what you are watching** | A release name becomes a title through TMDB, with AniList's help for anime. When it is unsure it asks; pick from a grid of posters, then jump straight to an episode |
 | 💬 | **Subtitles from several sources** | OpenSubtitles, SubDL, Wyzie and any Stremio addon you add, in over 100 languages. SRT, ASS, VTT, SAMI and more, inside the file or beside it, in eight colours or your own font. The one you pick is remembered for that film |
 | ⏩ | **Skip intros and credits** *(experimental)* | Chapter marks where the file carries them; where it does not, community timings from IntroDB, TheIntroDB, SkipDB and AniSkip |
@@ -125,12 +128,12 @@ none of it touching the network until you ask.
 
 Grab the newest build from **[Releases](https://github.com/Zain-Imam/just-player-pro/releases/latest)**.
 
-| File | For |
+| APK suffix | For |
 |---|---|
-| `just-player-pro-5.1.0-arm64-v8a.apk` | Almost every phone, tablet and TV box made since 2017 |
-| `just-player-pro-5.1.0-armeabi-v7a.apk` | Older 32-bit devices |
-| `just-player-pro-5.1.0-x86_64.apk` · `-x86.apk` | Emulators and the few x86 devices |
-| `just-player-pro-5.1.0-universal.apk` | All four at once — four times the mpv payload, so only if you are unsure |
+| `-arm64-v8a.apk` | Most phones, tablets and newer TV boxes |
+| `-armeabi-v7a.apk` | 32-bit devices, including many TVs |
+| `-x86_64.apk` · `-x86.apk` | Emulators and x86 devices |
+| `-universal.apk` | All four architectures if you are unsure |
 
 Android 7.1 or newer. The mpv engine additionally needs Android 8.0 and is offered only there.
 
@@ -158,7 +161,7 @@ Every version, and what was fixed in each, is in [RELEASE_NOTES.md](RELEASE_NOTE
 |---|---|---|
 | Decoding | the device's own hardware decoders | the device's where it has one, its own 501 where it does not |
 | Best at | smoothness, battery, TV boxes | anything the device has no decoder for |
-| Version here | 1.10.0 (patched aars — see [Building](#media3-is-pinned-to-the-aars-and-cannot-be-raised-on-its-own)) | 0.41.0 with FFmpeg n8.1 |
+| Version here | 1.11.1 (patched aars — see [Building](#media3-is-pinned-to-the-aars-and-cannot-be-raised-on-its-own)) | 0.41.0 with FFmpeg n8.1 |
 
 Both engines reach for the chip first. mpv asks for the zero-copy path before the copying one, which
 on a 1080p film is the difference between about 1.5 processor cores and about 0.95 — measured, on
@@ -266,10 +269,10 @@ paused and opens the search already filled in.
 * **A film handed over while the player is still open is the film described.** Another app sending a
   second video to a player already in memory used to leave the title, poster, synopsis and markers
   of the one before it on screen. Both ways in now do the same work.
-* **Recent, with real titles.** The home screen starts with what you played last, newest first, the
-  film's name rather than a UUID from the URL: up to 30 played online, then the last 10 played from
-  the device itself, each with how much is left. Hold one, or hold OK on a remote, to pin it to the
-  top (up to half of what the row shows), play it from the start, open its page or remove it. A
+* **Recent, with real titles.** The home screen shows what you played last, newest first, with the
+  film's name and playback progress. Recent can hold up to 50 online and 50 on-device entries.
+  The Audio switch also controls whether songs appear in Recent. Hold an entry, or hold OK on a
+  remote, to pin it to the top (up to half of what the row shows), start it over, open its page or remove it. A
   film gets its name there after 30 seconds of play (or whatever you set, from 10 seconds to 5
   minutes), and until then its page asks **Is this …?** so one tap names it straight away. An
   episode's card has its season and number on it, since every episode shares the show's poster.
@@ -328,6 +331,10 @@ languages. Either engine then plays it like any other stream.
   Simkl has as watched gets the tick too, and a film only planned or dropped there does not.
 * **Unwatch takes back only what this app marked**, and puts a film back on the Simkl list it was
   on before. Something watched elsewhere says *Watched on Simkl*, and is changed on Simkl itself.
+* **[AniList](https://anilist.co) for anime.** Connect it in Settings → Integrations, on the phone,
+  or from a computer through *Set up from your phone* on a TV. Episode progress is sent only for an
+  anime matched by its ID, never goes down, and never touches an entry marked Completed or Dropped;
+  Unwatch undoes only this app's own change.
 * **Your account stays on the device.** The sign-in is kept on the phone, never in a backup, and
   nothing runs on a server of ours. Without an account all of it works on the phone alone.
 
@@ -351,6 +358,8 @@ languages. Either engine then plays it like any other stream.
   mpv, which *Auto* switches to for them.
 * **Your pick is remembered.** For each film, on both engines, Off included, and it carries on to the
   next episode. A subtitle you chose wins over the ones the launching app sends.
+* **Customise subtitles.** Adjust text opacity and outline thickness, or turn on a background box
+  with its own colour and opacity. Media3 supports rounded corners. mpv uses square corners.
 * **Out of the way of the controls.** Subtitles move up while the controls show and back down when
   they hide. One switch in Settings turns that off.
 * **Open one you already have** — a row in the subtitle picker opens the file picker, so a subtitle
@@ -421,6 +430,8 @@ are exact.
 
 <div align="center">
   <img src="docs/screenshots/05-quick-settings.jpg" alt="The quick settings panel beside the picture">
+  <img src="docs/screenshots/19-film-details.jpg" alt="Film details beside a playing film: poster, date, genres, scores from five sites and the story">
+  <img src="docs/screenshots/20-look.jpg" alt="The Look panel stepping to the Glass style with the player redrawn behind it, and the info card shown live while its background is changed">
 </div>
 
 One tap of the gear brings the quick panel in along the edge: speed, audio delay, subtitle delay,
@@ -498,6 +509,15 @@ what is on screen at that moment.
   last thirty seconds rather than cutting it.
 * **Ask before resuming** — the last file is offered rather than started, and declining keeps it
   remembered.
+* **When a film has a saved place** — resume it, start from the beginning, or ask each time. **Step
+  back after a long pause** rewinds 5 to 30 seconds when you come back, and **Ask before the next
+  episode** stops after three in a row with nothing pressed.
+* **Picture shape and zoom.** Hold Resize for 21:9, 32:9, 1:1, custom ratios and manual zoom.
+  Hold a custom ratio to remove it. Pinch to zoom and drag with two fingers to pan. On a remote,
+  use Up and Down to zoom and Left and Right to pan. **Even volume** levels quiet voices and loud
+  scenes on Media3.
+* **Film details** beside the picture, from Quick settings or the paused card's More: the whole
+  synopsis, cast, each site's score with its logo, and the next episode of a show.
 * **A clock and the battery** in the corner, with the controls or all the time, in 12 or 24 hours;
   **keep screen on** while playing; and **volume keys that change the film rather than the
   ringtone** when that is what you want.
@@ -510,7 +530,7 @@ what is on screen at that moment.
   <img src="docs/screenshots/10-backup-and-history.jpg" alt="Settings in sections, the storage and backup page, and Settings in Arabic">
 </div>
 
-Ten sections, each showing what it is set to before you open it, and a search box on every page
+Eleven sections, each showing what it is set to before you open it, and a search box on every page
 that finds a setting by name. On a television the sections sit on the left and their settings on
 the right. Every switch says what it currently does rather than what it is called, and the few
 choices that are hard to picture show a small sketch of the result. **Test keys and addons** checks every service on demand rather than only as a key is typed
@@ -544,10 +564,9 @@ light, or follow the phone; the player itself always stays dark, and a TV stays 
   same choice as Settings → Home screen, and new installs start on cards. A folder's own picture
   comes in four looks: the picture whole in the middle, square, a mosaic, or a plain folder in your
   theme colour. Long names stop at two lines so the cards line up.
-* **Rebuilt bottom bar** — play/pause is the leftmost item in the time row, tapping the time
-  toggles remaining-versus-total, and the button strip shares that line rather than sitting on top
-  of it. In portrait, where eight buttons at a usable size are wider than the screen has left, the
-  strip scrolls with a fading edge instead of cutting the last four off the end.
+* **Bottom control bar.** Use the arrow to show or hide the button strip. The strip scrolls
+  horizontally when the buttons need more room. In **Settings → Appearance → Buttons and their
+  order**, choose **Always open**, **Remember open or closed**, or **Start closed**.
 * **Tap the timeline to seek there** — anywhere *on* the line, and nothing outside it. The stock bar
   accepted a press anywhere in a 48dp band the height of the whole bottom bar.
 * **The buffered band stays visible while you drag.** Media3 discards its buffer on a seek outside
@@ -668,14 +687,15 @@ styles, volume boost, PiP, gestures, chapters, skip markers, online subtitles �
 |---|---|
 | Play/pause, far left of the clock | Play or pause |
 | The big play button, in the middle | Play or pause. It sits on the centre of the screen and stays there, whatever else is showing |
-| Previous and next, either side of it | Step to the file before or after this one in the folder it was opened from, in the order that folder was shown in. Absent at the ends of the list, and on a film that belongs to no folder |
+| Previous and next, either side of it | Move through the folder in its current sort order. For songs opened from Home, the same buttons follow the shuffled order when Shuffle is on |
 | The clock | Tap it to swap between time remaining and total running time |
 | The timeline | Tap anywhere **on the line** to seek there; drag the circle to scrub |
 | Subtitle button | Pick a track, or search online for one |
-| Subtitle button, long press | Subtitle size, position, delay, edge and typeface |
+| Subtitle button, long press | Subtitle size, position, delay, edge, typeface and background box |
 | Audio button | Pick a soundtrack, on files with more than one |
-| Frame button | Step through the ten scaling modes: Default, Crop, Stretch, 16:9, 4:3, 16:10, 2:1, 2.35:1, 2.39:1, 5:4 |
-| Frame button, long press | Free zoom — arrows or a pinch resize the picture |
+| Shuffle | Shuffle the songs in the current folder. Move or hide this button in **Buttons and their order** |
+| Resize button | Step through the available picture shapes |
+| Resize button, long press | Open the full list of ratios, add a custom ratio or start manual zoom |
 | Rotate button | Landscape, portrait or auto-rotate |
 | Gear, one tap | Quick panel: speed, engine, info card, skip markers, buffering, sleep timer, tracks, copy link |
 | Gear, long press | The full settings screen |
@@ -764,26 +784,14 @@ keystore if you are building your own releases.
 
 ### Media3 is pinned to the aars, and cannot be raised on its own
 
-ExoPlayer and the player view do not come from Maven here. They come from
-`app/libs/lib-exoplayer-release.aar` and `lib-ui-release.aar`, patched builds — the player calls
-`DefaultRenderersFactory.setMapDV7ToHevc()`, `PlayerView.showProgress()` and
-`PlayerView.hideControllerImmediately()`, none of which exist upstream. The four decoder extensions
-beside them are not published to Maven at all. HLS is a local aar too: 1.10.0 with one fix from
-1.10.1 (see `app/libs/README.md`).
+The patched ExoPlayer, player view and decoder extensions are bundled in `app/libs/`. The app
+uses patched APIs including `DefaultRenderersFactory.setMapDV7ToHevc()`,
+`PlayerView.showProgress()` and `PlayerView.hideControllerImmediately()`.
 
-Everything else Media3 does come from Maven, at `media3_version` in `app/build.gradle`, and those
-modules are compiled against the ExoPlayer of their own version. **So that number and the version
-the aars were built from have to match, and nothing enforces it.** Nothing warns, either: they are
-separate artefacts, so javac and R8 both accept a call to a method that is not there, and the
-program only finds out when it runs the line.
-
-It has already gone wrong once. Raised to 1.11.0 while the aars stayed at 1.10.0, `HlsMediaSource`
-called a method added after 1.10.0, and every HLS stream killed the playback thread with
-`NoSuchMethodError` — the player opened, showed the title, and sat at 00:00 saying nothing.
-
-To move Media3 up, rebuild all six aars from the matching AndroidX Media tag with the patches
-applied, and change `media3_version` with them. `Media3LinkageTest` checks the two agree, reading
-every class file and resolving every call between them, and fails the build if they do not.
+The rest of Media3, including HLS and the inspector used for seek previews, comes from Maven at
+`media3_version` in `app/build.gradle`. Keep the bundled ExoPlayer and decoder extensions aligned
+with those modules. When updating Media3, verify the patched player view against the new version
+as well. `Media3LinkageTest` checks compatibility between the bundled AARs and the Maven modules.
 
 ### Tests
 
@@ -894,6 +902,6 @@ not come from this project, whatever it is called:
 SHA-256  6d:c1:c9:16:44:76:06:b1:ce:ba:13:3e:1c:50:6f:a8:
          8e:11:25:9b:08:2c:d3:16:61:d0:c6:6c:12:42:dc:a6
 
-apksigner verify --print-certs just-player-pro-5.1.0-arm64-v8a.apk
+apksigner verify --print-certs just-player-pro-5.2.0-arm64-v8a.apk
 ```
 </details>

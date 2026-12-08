@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">Bottom control bar</string>
+    <string name="controls_bar_open">Always open</string>
+    <string name="controls_bar_remember">Remember open or closed</string>
+    <string name="controls_bar_closed">Start closed</string>
+    <string name="controls_bar_show">Show bottom buttons</string>
+    <string name="controls_bar_hide">Hide bottom buttons</string>
+    <string name="controls_name_shuffle">Shuffle</string>
+</resources>

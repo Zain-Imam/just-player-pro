@@ -22,12 +22,13 @@ public class PinsTest {
     }
 
     @Test
-    public void recentStopsAtThirty() {
-        assertEquals(15, History.maxPins(100));
+    public void recentStopsAtFifty() {
+        assertEquals(25, History.maxPins(100));
+        assertEquals(25, History.maxPins(50));
     }
 
     @Test
-    public void halfOfTheTenOnThisDevice() {
-        assertEquals(5, Prefs.MAX_PINS_HERE);
+    public void bothRecentsShareTheLimit() {
+        assertEquals(5, History.maxPins(10));
     }
 }

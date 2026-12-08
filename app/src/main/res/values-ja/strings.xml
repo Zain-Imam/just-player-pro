@@ -533,7 +533,7 @@ PINを入力するまで、スマートフォンには何も表示されませ�
     <string name="tracking_send_question">視聴済みにした %1$d 本の動画を %2$s に送りますか？</string>
     <string name="tracking_send" formatted="false">送信</string>
     <string name="watched_auto" formatted="false">見終わったら視聴済みにする</string>
-    <string name="watched_auto_desc" formatted="false">接続中は、どこまで見たかを Simkl にも伝えます</string>
+    <string name="watched_auto_desc" formatted="false">接続していれば、Simkl と AniList にも視聴の進み具合を伝えます</string>
     <string name="film_mark_watched" formatted="false">視聴済みにする</string>
     <string name="film_watched" formatted="false">視聴済み</string>
     <string name="film_watched_on">%1$s で視聴済み</string>

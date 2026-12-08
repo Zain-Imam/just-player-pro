@@ -215,6 +215,9 @@ public final class SetupServer {
         if (field == null) {
             return "0\n" + text(R.string.setup_nothing_to_test);
         }
+        if ("anilistToken".equals(field)) {
+            return testAniList(value(form, "value"));
+        }
         final boolean addon = field.startsWith("subtitleAddon");
 
         String entered = value(form, "value");
@@ -233,6 +236,20 @@ public final class SetupServer {
         }
         final KeyCheck.Result result = KeyCheck.check(field, entered);
         return (result.ok ? "1\n" : "0\n") + result.message(words);
+    }
+
+    private String testAniList(final String entered) {
+        if (entered == null || entered.isEmpty()) {
+            final String user = com.brouken.player.tracking.TrackingLogin.aniListUser(context);
+            return user != null ? "1\n" + text(R.string.anilist_connected_as, user)
+                    : "0\n" + text(R.string.setup_nothing_entered);
+        }
+        try {
+            return "1\n" + text(R.string.anilist_connected_as,
+                    com.brouken.player.tracking.TrackingLogin.checkAniList(entered));
+        } catch (Exception e) {
+            return "0\n" + text(R.string.anilist_bad_token);
+        }
     }
 
     // asks the addon for a real subtitle, the same check the app makes
@@ -295,6 +312,17 @@ public final class SetupServer {
             editor.putString(key, normalized);
             saved++;
             good.append(slotName).append(" · ");
+        }
+
+        final String aniList = value(form, "anilistToken");
+        if (aniList != null && !aniList.trim().isEmpty()) {
+            try {
+                final String user = com.brouken.player.tracking.TrackingLogin.signInAniList(context, aniList);
+                saved++;
+                good.append("AniList: ").append(user).append(" · ");
+            } catch (Exception e) {
+                bad.append("AniList: ").append(text(R.string.anilist_bad_token)).append(" · ");
+            }
         }
 
         final String language = value(form, "subtitleLanguage");
@@ -413,6 +441,23 @@ public final class SetupServer {
                     .append("<button type=\"button\" onclick=\"t('")
                     .append(field.getKey()).append("')\">").append(test).append("</button></div>")
                     .append("<div class=\"res\" id=\"r_").append(field.getKey()).append("\"></div>");
+        }
+
+        if (com.brouken.player.tracking.TrackingLogin.available(com.brouken.player.tracking.Tracking.ANILIST)) {
+            final String user = com.brouken.player.tracking.TrackingLogin.aniListUser(context);
+            html.append("<h2>AniList</h2>")
+                    .append("<small>").append(escape(text(R.string.anilist_setup_note))).append("</small>")
+                    .append("<p><a href=\"").append(escape(com.brouken.player.tracking.TrackingLogin.aniListPage()))
+                    .append("\" target=\"_blank\" rel=\"noopener\">").append(escape(text(R.string.anilist_open)))
+                    .append("</a></p>")
+                    .append("<label>").append(escape(user != null
+                            ? text(R.string.setup_already_set, text(R.string.anilist_paste_hint))
+                            + " (" + user + ")" : text(R.string.anilist_paste_hint)))
+                    .append("</label>")
+                    .append("<div class=\"row\"><input name=\"anilistToken\" autocomplete=\"off\" ")
+                    .append("autocapitalize=\"off\" spellcheck=\"false\">")
+                    .append("<button type=\"button\" onclick=\"t('anilistToken')\">").append(test)
+                    .append("</button></div><div class=\"res\" id=\"r_anilistToken\"></div>");
         }
 
         html.append("<h2>").append(escape(text(R.string.pref_subtitle_language))).append("</h2>")

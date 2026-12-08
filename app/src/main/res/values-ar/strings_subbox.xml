@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">خلفية خلف النص</string>
+    <string name="subbox_box_color">لون الخلفية</string>
+    <string name="subbox_color_black">أسود</string>
+    <string name="subbox_color_grey">رمادي داكن</string>
+    <string name="subbox_color_navy">كحلي</string>
+    <string name="subbox_color_white">أبيض</string>
+    <string name="subbox_color_yellow">أصفر</string>
+    <string name="subbox_see_through">شفافية الخلفية</string>
+    <string name="subbox_radius">زوايا مستديرة</string>
+    <string name="subbox_radius_detail">في Media3 فقط. يرسم mpv خلفيات بزوايا قائمة.</string>
+    <string name="subbox_outline">سُمك الحد الخارجي</string>
+    <string name="subbox_outline_off">إيقاف</string>
+    <string name="subbox_text_see_through">شفافية النص</string>
+    <string name="subbox_percent">%1$d%%</string>
+</resources>

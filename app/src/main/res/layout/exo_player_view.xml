@@ -19,7 +19,7 @@
         <ImageView android:id="@id/exo_artwork"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scaleType="fitXY"/>
+            android:scaleType="fitCenter"/>
 
         <ProgressBar android:id="@id/exo_buffering"
             android:layout_width="wrap_content"

@@ -43,6 +43,9 @@ public class OsdSettingsController {
     private final PlayerOsdSettingsAdapter playerAdapter;
     private final PopupWindow playerSettingsWindow;
 
+    private final com.brouken.player.osd.look.LookOsdSettingsAdapter lookAdapter;
+    private final PopupWindow lookWindow;
+
     @SuppressLint("InflateParams")
     public OsdSettingsController(PlayerActivity playerActivity) {
         this.playerActivity = playerActivity;
@@ -94,11 +97,45 @@ public class OsdSettingsController {
         playerSettingsWindow =
                 new PopupWindow(playerPanelView, com.brouken.player.Panels.width(context), FrameLayout.LayoutParams.MATCH_PARENT, true);
 
+        lookAdapter = new com.brouken.player.osd.look.LookOsdSettingsAdapter(context,
+                new com.brouken.player.osd.look.LookOsdSettingsAdapter.Listener() {
+                    @Override
+                    public void onLookChanged(final String key) {
+                        playerActivity.applyLookSetting(key);
+                        if ("playerStyle".equals(key) || "accentColor".equals(key)) {
+                            restyleLookPanel(key);
+                        }
+                        lookPreview(key);
+                    }
+
+                    @Override
+                    public void onLookFocused(final String key) {
+                        lookPreview(key);
+                    }
+                });
+        View lookPanelView = LayoutInflater.from(context).inflate(R.layout.osd_settings, null);
+        RecyclerView lookList = lookPanelView.findViewById(android.R.id.list);
+        lookList.setAdapter(lookAdapter);
+        lookList.setLayoutManager(new LinearLayoutManager(context));
+        lookWindow = new PopupWindow(lookPanelView, com.brouken.player.Panels.width(context),
+                FrameLayout.LayoutParams.MATCH_PARENT, true);
+        lookWindow.setAnimationStyle(R.style.PanelAnimation);
+        lookWindow.setOnDismissListener(() -> {
+            lookPreviewKey = null;
+            playerActivity.previewCard(false);
+            playerActivity.hideOverlayCardForNow();
+            playerActivity.lookPanelClosed();
+        });
+        if (Util.SDK_INT < 23) {
+            lookWindow.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+
         final com.brouken.player.PlayerStyle style = com.brouken.player.PlayerStyle.of(context);
         if (style != null) {
             style.dressPanel(settingsView);
             style.dressPanel(audioPanelView);
             style.dressPanel(playerPanelView);
+            style.dressPanel(lookPanelView);
         }
 
         osdSettingsWindow.setAnimationStyle(R.style.PanelAnimation);
@@ -142,6 +179,146 @@ public class OsdSettingsController {
         focusFirstRow(playerSettingsWindow);
 
         playerActivity.playerView.postDelayed(playerActivity.playerView::hideController, 100);
+    }
+
+    private static int focusedRow(final PopupWindow window) {
+        final RecyclerView list = window.getContentView().findViewById(android.R.id.list);
+        final View focused = list.getFocusedChild();
+        return focused == null ? RecyclerView.NO_POSITION : list.getChildAdapterPosition(focused);
+    }
+
+    private static void focusRow(final PopupWindow window, final int row) {
+        if (row == RecyclerView.NO_POSITION) {
+            return;
+        }
+        com.brouken.player.Panels.focusRow(window.getContentView().findViewById(android.R.id.list), row);
+    }
+
+    public boolean anyPanelShowing() {
+        return osdSettingsWindow.isShowing() || audioSettingsWindow.isShowing()
+                || playerSettingsWindow.isShowing() || lookWindow.isShowing();
+    }
+
+    public void showLookSettings() {
+        playerActivity.hideOverlayCardForNow();
+        lookAdapter.refresh();
+        TextView titleTextView = lookWindow.getContentView().findViewById(android.R.id.text1);
+        titleTextView.setText(R.string.osd_look);
+        // drawn in the player's own style; an earlier preview may still be on the panel
+        dressLookPanel(com.brouken.player.PlayerStyle.of(playerActivity), playerActivity);
+        final RecyclerView list = lookWindow.getContentView().findViewById(android.R.id.list);
+        list.setAdapter(null);
+        list.setAdapter(lookAdapter);
+        lookWindow.showAtLocation(playerActivity.playerView, Gravity.END | Gravity.TOP, 0, 0);
+        focusFirstRow(lookWindow);
+        lookPreview("playerStyle");
+        playerActivity.playerView.postDelayed(playerActivity.playerView::hideController, 100);
+    }
+
+    // the setting the preview shows; the picture or the card follows the remote's focus
+    @androidx.annotation.Nullable
+    private String lookPreviewKey;
+
+    private void lookPreview(final String key) {
+        lookPreviewKey = key;
+        final android.widget.ImageView picture = lookWindow.getContentView().findViewById(R.id.osd_preview);
+        final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(playerActivity);
+        final boolean card = "overlayOnPause".equals(key) || "overlayBackgroundOpacity".equals(key)
+                || "overlayDelaySeconds".equals(key);
+        playerActivity.previewCard(card && preferences.getBoolean("overlayOnPause", true));
+
+        android.graphics.drawable.Drawable shown = null;
+        boolean tinted = false;
+        switch (key) {
+            case "playerStyle":
+            case "accentColor":
+                shown = sketch(R.array.player_style_values, R.array.player_style_pictures,
+                        com.brouken.player.PlayerStyle.stored(playerActivity));
+                break;
+            case "clockMode":
+            case "clockFormat":
+                shown = sketch(R.array.corner_mode_values, R.array.clock_mode_pictures,
+                        preferences.getString("clockMode", "off"));
+                break;
+            case "batteryMode":
+                shown = sketch(R.array.corner_mode_values, R.array.battery_mode_pictures,
+                        preferences.getString("batteryMode", "off"));
+                break;
+            case "titleLogo":
+                if (preferences.getBoolean("titleLogo", true)) {
+                    shown = playerActivity.titleLogoPicture();
+                    tinted = playerActivity.titleLogoTinted();
+                }
+                break;
+            default:
+                break;
+        }
+        picture.setImageDrawable(shown);
+        if (tinted) {
+            picture.setColorFilter(Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN);
+        } else {
+            picture.clearColorFilter();
+        }
+        picture.setVisibility(shown == null ? View.GONE : View.VISIBLE);
+    }
+
+    // the Settings screen's own sketch of a choice, drawn in the colour being tried
+    @androidx.annotation.Nullable
+    private android.graphics.drawable.Drawable sketch(final int valuesId, final int picturesId,
+                                                      final String value) {
+        final String[] values = playerActivity.getResources().getStringArray(valuesId);
+        final android.content.res.TypedArray pictures = playerActivity.getResources().obtainTypedArray(picturesId);
+        try {
+            for (int i = 0; i < values.length && i < pictures.length(); i++) {
+                if (values[i].equals(value)) {
+                    final int id = pictures.getResourceId(i, 0);
+                    final Context themed = com.brouken.player.Accent.themed(playerActivity,
+                            com.brouken.player.Accent.stored(playerActivity));
+                    return id == 0 ? null : androidx.core.content.ContextCompat.getDrawable(themed, id);
+                }
+            }
+            return null;
+        } finally {
+            pictures.recycle();
+        }
+    }
+
+    // the panel itself in the style and colour being tried; the player follows when it closes
+    private void restyleLookPanel(final String key) {
+        // back on the look the screen has, the real one, live glass included
+        final boolean applied = playerActivity.lookIsApplied();
+        final Context themed = applied ? playerActivity : com.brouken.player.Accent.themed(playerActivity,
+                com.brouken.player.Accent.stored(playerActivity));
+        final com.brouken.player.PlayerStyle style = applied ? com.brouken.player.PlayerStyle.of(playerActivity)
+                : com.brouken.player.PlayerStyle.preview(playerActivity, themed,
+                com.brouken.player.PlayerStyle.stored(playerActivity));
+        lookAdapter.preview(themed, style);
+        dressLookPanel(style, themed);
+        final RecyclerView list = lookWindow.getContentView().findViewById(android.R.id.list);
+        final int row = Math.max(0, lookAdapter.indexOf(key));
+        list.setAdapter(null);
+        list.setAdapter(lookAdapter);
+        list.post(() -> {
+            final RecyclerView.LayoutManager layout = list.getLayoutManager();
+            final View view = layout == null ? null : layout.findViewByPosition(row);
+            if (view != null) {
+                view.requestFocus();
+            }
+        });
+    }
+
+    private void dressLookPanel(@androidx.annotation.Nullable final com.brouken.player.PlayerStyle style,
+                                final Context colours) {
+        final View root = lookWindow.getContentView();
+        if (style != null) {
+            style.dressPanel(root);
+            return;
+        }
+        // Classic, as the layout draws it
+        root.setBackgroundColor(androidx.core.content.ContextCompat.getColor(colours, R.color.ui_panel_background));
+        final TextView title = root.findViewById(android.R.id.text1);
+        title.setTextColor(androidx.core.content.ContextCompat.getColor(colours, R.color.osd_settings_title_text));
+        title.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
     }
 
     // re-read each time: the delay is kept per file
@@ -221,6 +398,17 @@ public class OsdSettingsController {
             }
 
             @Override
+            public void onShowFilmDetails() {
+                final int row = focusedRow(playerSettingsWindow);
+                playerSettingsWindow.dismiss();
+                // Close brings Quick settings back on the same row
+                playerActivity.showFilmDetails(() -> {
+                    showPlayerSettings();
+                    focusRow(playerSettingsWindow, row);
+                });
+            }
+
+            @Override
             public void onSearchAgain() {
                 playerSettingsWindow.dismiss();
                 playerActivity.identifyAgain();
@@ -259,6 +447,12 @@ public class OsdSettingsController {
             public void onOpenSubtitleSettings() {
                 playerSettingsWindow.dismiss();
                 showSubtitleSettings();
+            }
+
+            @Override
+            public void onOpenLook() {
+                playerSettingsWindow.dismiss();
+                showLookSettings();
             }
 
             @Override
@@ -342,6 +536,11 @@ public class OsdSettingsController {
             @Override
             public void onSubtitleEmbeddedStylesChange(boolean embeddedStyles) {
                 prefs.updateSubtitleStyleEmbedded(embeddedStyles);
+                playerActivity.updateSubtitleStyle(playerActivity);
+            }
+
+            @Override
+            public void onSubtitleBoxChange() {
                 playerActivity.updateSubtitleStyle(playerActivity);
             }
 

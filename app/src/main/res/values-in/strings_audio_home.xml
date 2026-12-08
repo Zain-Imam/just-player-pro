@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_chip_audio">Audio</string>
+    <string name="home_audio_permission">File audio perlu akses ke musik dan audio agar tampil di Beranda</string>
+    <string name="home_audio_one">1 file audio</string>
+    <string name="home_audio_many">%1$d file audio</string>
+    <string name="home_files_many">%1$d file</string>
+</resources>

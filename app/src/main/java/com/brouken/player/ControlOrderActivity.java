@@ -41,12 +41,32 @@ public class ControlOrderActivity extends AppCompatActivity {
         order.addAll(ControlOrder.order(this));
         hidden.addAll(ControlOrder.hidden(this));
 
+        final TextView barMode = findViewById(R.id.control_bar_mode_value);
+        barMode.setText(ControlOrder.barMode(this).label);
+        findViewById(R.id.control_bar_mode_row).setOnClickListener(v -> {
+            final ControlOrder.BarMode[] modes = ControlOrder.BarMode.values();
+            final CharSequence[] labels = new CharSequence[modes.length];
+            for (int i = 0; i < modes.length; i++) {
+                labels[i] = getText(modes[i].label);
+            }
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle(R.string.controls_bar_mode)
+                    .setSingleChoiceItems(labels, ControlOrder.barMode(this).ordinal(), (dialog, which) -> {
+                        ControlOrder.setBarMode(this, modes[which]);
+                        barMode.setText(modes[which].label);
+                        dialog.dismiss();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        });
+
         final Button reset = findViewById(R.id.control_order_reset);
         reset.setOnClickListener(v -> {
             ControlOrder.reset(this);
             order.clear();
             order.addAll(ControlOrder.order(this));
             hidden.clear();
+            barMode.setText(ControlOrder.barMode(this).label);
             draw(0);
         });
 

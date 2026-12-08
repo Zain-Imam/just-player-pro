@@ -84,6 +84,21 @@ public class CueModifier {
         return subtitleEdgeType;
     }
 
+    private final SubtitleBoxSpan.Look boxLook = new SubtitleBoxSpan.Look();
+    private final OutlineWidthSpan outlineWidthSpan = new OutlineWidthSpan();
+
+    // transparent for no box; pass is one of SubtitleBoxSpan's PASS_ values
+    public void setBox(@ColorInt final int color, final float radiusPx, final int pass) {
+        boxLook.color = color;
+        boxLook.radius = Math.max(0f, radiusPx);
+        boxLook.pass = pass;
+    }
+
+    // 0 leaves Media3's own outline width
+    public void setOutlineWidth(final float widthPx) {
+        outlineWidthSpan.setWidth(widthPx);
+    }
+
     public void setShadowColor(@ColorInt int shadowColor) {
         shadowSpan.setShadowColor(shadowColor);
     }
@@ -117,7 +132,28 @@ public class CueModifier {
 
         final Cue.Builder builder = cue.buildUpon().setText(spannableString);
         placeAtBottom(cue, builder);
+        // always attached, so switching them on or off shows on the cue already drawn
+        spannableString.setSpan(outlineWidthSpan, 0, spannableString.length(), 0);
+        addBox(spannableString, builder.getTextAlignment());
         return builder.build();
+    }
+
+    // the box follows the line's alignment, which the painter takes from the cue
+    private void addBox(final SpannableString spannableString,
+                        @androidx.annotation.Nullable final android.text.Layout.Alignment alignment) {
+        final android.text.Layout.Alignment wanted =
+                alignment == null ? android.text.Layout.Alignment.ALIGN_CENTER : alignment;
+        boolean present = false;
+        for (final SubtitleBoxSpan old : spannableString.getSpans(0, spannableString.length(), SubtitleBoxSpan.class)) {
+            if (!present && old.alignment() == wanted) {
+                present = true;
+            } else {
+                spannableString.removeSpan(old);
+            }
+        }
+        if (!present) {
+            spannableString.setSpan(new SubtitleBoxSpan(wanted, boxLook), 0, spannableString.length(), 0);
+        }
     }
 
     private void placeAtBottom(final Cue cue, final Cue.Builder builder) {

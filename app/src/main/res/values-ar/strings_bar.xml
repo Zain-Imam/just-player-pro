@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">شريط التحكم السفلي</string>
+    <string name="controls_bar_open">مفتوح دائماً</string>
+    <string name="controls_bar_remember">تذكّر حالة الشريط</string>
+    <string name="controls_bar_closed">ابدأ مطوياً</string>
+    <string name="controls_bar_show">إظهار الأزرار السفلية</string>
+    <string name="controls_bar_hide">إخفاء الأزرار السفلية</string>
+    <string name="controls_name_shuffle">تشغيل عشوائي</string>
+</resources>

@@ -19,9 +19,11 @@ import androidx.media3.ui.SubtitleView;
 
 import com.brouken.player.CustomPlayerView;
 import com.brouken.player.Prefs;
+import com.brouken.player.SubtitleBox;
 import com.brouken.player.SubtitleColors;
 import com.brouken.player.SubtitleUtils;
 import com.brouken.player.subtitle.CueModifier;
+import com.brouken.player.subtitle.SubtitleBoxSpan;
 
 public final class Media3EngineUi implements EngineUi {
 
@@ -51,21 +53,32 @@ public final class Media3EngineUi implements EngineUi {
         }
         final CaptioningManager captioningManager =
                 (CaptioningManager) context.getSystemService(Context.CAPTIONING_SERVICE);
+        // Android keeps a style even with captions off, and its default is white on a black box;
+        // it applies only once captions are switched on there
+        final boolean system = captioningManager.isEnabled();
         final CaptioningManager.CaptionStyle userStyle = captioningManager.getUserStyle();
         final CaptionStyleCompat userStyleCompat = CaptionStyleCompat.createFromCaptionStyle(userStyle);
-        final int edgeColor = userStyle.hasEdgeColor() ? userStyleCompat.edgeColor : Color.BLACK;
+        final int edgeColor = system && userStyle.hasEdgeColor() ? userStyleCompat.edgeColor : Color.BLACK;
         final Typeface customTypeface = SubtitleUtils.loadCustomSubtitleTypeface(context, prefs);
         final Typeface typeface = SubtitleUtils.getSubtitleTypeface(prefs.subtitleTypeface,
                 userStyleCompat, customTypeface);
         // file colours are spans over this, so embedded styles still win
-        final int foreground = !SubtitleColors.isDefault(prefs.subtitleColor)
+        final SubtitleBox look = SubtitleBox.read(context);
+        final boolean white = SubtitleColors.isDefault(prefs.subtitleColor);
+        final int foreground = look.textArgb(!white
                 ? SubtitleColors.argb(prefs.subtitleColor)
-                : userStyle.hasForegroundColor() ? userStyleCompat.foregroundColor : Color.WHITE;
+                : system && userStyle.hasForegroundColor() ? userStyleCompat.foregroundColor : Color.WHITE,
+                white);
+        int edgeType = SubtitleUtils.getSubtitleEdgeType(prefs.subtitleEdgeType, system ? userStyle : null);
+        if (edgeType == CaptionStyleCompat.EDGE_TYPE_OUTLINE && look.outline <= 0f) {
+            edgeType = CaptionStyleCompat.EDGE_TYPE_NONE;
+        }
+        // our own box replaces Android's caption background; it is drawn by the cue modifier
         final CaptionStyleCompat captionStyle = new CaptionStyleCompat(
                 foreground,
-                userStyle.hasBackgroundColor() ? userStyleCompat.backgroundColor : Color.TRANSPARENT,
-                userStyle.hasWindowColor() ? userStyleCompat.windowColor : Color.TRANSPARENT,
-                SubtitleUtils.getSubtitleEdgeType(prefs.subtitleEdgeType, userStyle),
+                !look.box && system && userStyle.hasBackgroundColor() ? userStyleCompat.backgroundColor : Color.TRANSPARENT,
+                system && userStyle.hasWindowColor() ? userStyleCompat.windowColor : Color.TRANSPARENT,
+                edgeType,
                 edgeColor,
                 typeface);
 
@@ -78,6 +91,13 @@ public final class Media3EngineUi implements EngineUi {
         cueModifier.setSubtitleTypeface(prefs.subtitleTypeface, typeface);
         cueModifier.setSubtitleEdgeType(prefs.subtitleEdgeType);
         cueModifier.setShadowColor(edgeColor);
+        final float density = context.getResources().getDisplayMetrics().density;
+        cueModifier.setBox(look.box ? look.boxArgb() : Color.TRANSPARENT, look.radiusDp * density,
+                edgeType == CaptionStyleCompat.EDGE_TYPE_OUTLINE ? SubtitleBoxSpan.PASS_OUTLINE
+                        : edgeType == CaptionStyleCompat.EDGE_TYPE_RAISED
+                        || edgeType == CaptionStyleCompat.EDGE_TYPE_DEPRESSED ? SubtitleBoxSpan.PASS_EMBOSS
+                        : SubtitleBoxSpan.PASS_FILL);
+        cueModifier.setOutlineWidth(look.outlineIsDefault() ? 0f : look.outline * density);
         cueModifier.setVerticalPosition(prefs.subtitleVerticalPosition);
         cueModifier.setEmbeddedStyles(prefs.subtitleStyleEmbedded);
         refreshCues(subtitleView);
@@ -133,6 +153,7 @@ public final class Media3EngineUi implements EngineUi {
     @Override
     public void onEnterPip(@Nullable final Format format) {
         zoomBeforePip = zoom();
+        playerView.resetPan();
         playerView.setScale(1f);
         final SubtitleView subtitleView = playerView.getSubtitleView();
         if (subtitleView != null) {
@@ -190,6 +211,15 @@ public final class Media3EngineUi implements EngineUi {
     @Override
     public float zoomFit() {
         return playerView.getScaleFit();
+    }
+
+    @Override
+    public void setPan(final float x, final float y) {
+        final View surface = playerView.getVideoSurfaceView();
+        if (surface != null) {
+            surface.setTranslationX(x);
+            surface.setTranslationY(y);
+        }
     }
 
     @Override

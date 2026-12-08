@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">Caixa atrás do texto</string>
+    <string name="subbox_box_color">Cor da caixa</string>
+    <string name="subbox_color_black">Preto</string>
+    <string name="subbox_color_grey">Cinza-escuro</string>
+    <string name="subbox_color_navy">Azul-marinho</string>
+    <string name="subbox_color_white">Branco</string>
+    <string name="subbox_color_yellow">Amarelo</string>
+    <string name="subbox_see_through">Transparência da caixa</string>
+    <string name="subbox_radius">Cantos arredondados</string>
+    <string name="subbox_radius_detail">Só no Media3. O mpv desenha caixas quadradas.</string>
+    <string name="subbox_outline">Espessura do contorno</string>
+    <string name="subbox_outline_off">Desligado</string>
+    <string name="subbox_text_see_through">Transparência do texto</string>
+    <string name="subbox_percent">%1$d%%</string>
+</resources>

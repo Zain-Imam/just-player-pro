@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">Riquadro dietro il testo</string>
+    <string name="subbox_box_color">Colore del riquadro</string>
+    <string name="subbox_color_black">Nero</string>
+    <string name="subbox_color_grey">Grigio scuro</string>
+    <string name="subbox_color_navy">Blu navy</string>
+    <string name="subbox_color_white">Bianco</string>
+    <string name="subbox_color_yellow">Giallo</string>
+    <string name="subbox_see_through">Trasparenza del riquadro</string>
+    <string name="subbox_radius">Angoli arrotondati</string>
+    <string name="subbox_radius_detail">Solo Media3. mpv disegna riquadri squadrati.</string>
+    <string name="subbox_outline">Spessore del contorno</string>
+    <string name="subbox_outline_off">Disattivato</string>
+    <string name="subbox_text_see_through">Trasparenza del testo</string>
+    <string name="subbox_percent">%1$d%%</string>
+</resources>

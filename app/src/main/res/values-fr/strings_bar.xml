@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">Barre de commandes inférieure</string>
+    <string name="controls_bar_open">Toujours ouverte</string>
+    <string name="controls_bar_remember">Mémoriser son état</string>
+    <string name="controls_bar_closed">Démarrer repliée</string>
+    <string name="controls_bar_show">Afficher les boutons du bas</string>
+    <string name="controls_bar_hide">Masquer les boutons du bas</string>
+    <string name="controls_name_shuffle">Lecture aléatoire</string>
+</resources>

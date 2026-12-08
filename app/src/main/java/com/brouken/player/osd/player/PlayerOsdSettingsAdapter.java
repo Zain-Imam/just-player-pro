@@ -59,8 +59,10 @@ public class PlayerOsdSettingsAdapter extends OsdSettingsAdapter {
             items.add(createVideoTrackItem());
         }
         items.add(createInfoCardItem());
+        items.add(createFilmDetailsItem());
         items.add(createAudioTrackItem());
         items.add(createSubtitleSettingsItem());
+        items.add(createLookItem());
         items.add(createCopyLinkItem());
         items.add(createAllSettingsItem());
         this.items = items.toArray(new OsdSettingsItem[0]);
@@ -209,6 +211,17 @@ public class PlayerOsdSettingsAdapter extends OsdSettingsAdapter {
                 position -> listener.onSearchAgain());
     }
 
+    private OsdSettingsItem createFilmDetailsItem() {
+        final Drawable icon = getDrawable(R.drawable.ic_info_card_24dp);
+        return new SimpleOsdSettingsItem(context.getString(R.string.osd_film_details), icon,
+                position -> listener.onShowFilmDetails());
+    }
+
+    private OsdSettingsItem createLookItem() {
+        return new SimpleOsdSettingsItem(context.getString(R.string.osd_look), getDrawable(R.drawable.ic_palette_24dp),
+                position -> listener.onOpenLook());
+    }
+
     private OsdSettingsItem createCopyLinkItem() {
         final Drawable icon = getDrawable(R.drawable.ic_content_copy_24dp);
         return new SimpleOsdSettingsItem(context.getString(R.string.copy_link), icon,
@@ -271,6 +284,8 @@ public class PlayerOsdSettingsAdapter extends OsdSettingsAdapter {
 
         void onShowInfoCard();
 
+        void onShowFilmDetails();
+
         void onSearchAgain();
 
         void onCopyLink();
@@ -284,6 +299,8 @@ public class PlayerOsdSettingsAdapter extends OsdSettingsAdapter {
         void onSubtitleDelayChange(int delayMs);
 
         void onOpenSubtitleSettings();
+
+        void onOpenLook();
 
         void onOpenAllSettings();
 

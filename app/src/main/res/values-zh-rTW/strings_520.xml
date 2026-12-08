@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_start_place">影片有儲存的位置時</string>
+    <string name="start_place_resume">繼續播放</string>
+    <string name="start_place_ask">每次詢問</string>
+    <string name="home_chip_online">線上</string>
+    <string name="home_chip_here">本裝置</string>
+    <string name="pref_home_shelves">區塊橫排</string>
+    <string name="pref_home_shelves_summary">在藝廊和卡片中，每個區塊像電視上那樣橫向捲動</string>
+    <string name="pref_home_switches">區塊開關</string>
+    <string name="pref_home_switches_summary">主畫面頂端的線上、本裝置、最愛和資料夾，各自輕觸即可顯示或隱藏</string>
+    <string name="osd_film_details">影片詳細資料</string>
+    <string name="film_up_next">接下來：%s</string>
+    <string name="film_play_next">播放下一個</string>
+    <string name="video_resize_own">自訂，%s</string>
+    <string name="video_resize_set_own">自訂比例…</string>
+    <string name="video_resize_own_invalid">輸入比例，例如 21:9 或 1.85</string>
+    <string name="video_resize_hold_remove">長按可刪除</string>
+    <string name="video_resize_remove_own">刪除</string>
+    <string name="video_resize_zoom">縮放</string>
+    <string name="video_resize_zoom_detail">雙指撥動，或遙控器上下鍵；雙指拖曳或左右鍵可移動畫面</string>
+    <string name="pref_rewind_after_pause">長時間暫停後稍微倒退</string>
+    <string name="rewind_off">關閉</string>
+    <string name="pref_still_watching">播放下一集前詢問</string>
+    <string name="pref_still_watching_summary">連續播放三集且未按任何鍵後</string>
+    <string name="still_watching_title">還在看嗎？</string>
+    <string name="still_watching_go_on">播放下一集</string>
+    <string name="still_watching_stop">停止</string>
+    <string name="pref_even_volume">音量平衡</string>
+    <string name="pref_even_volume_summary">小聲的對白調大、吵鬧的場景調小，適用於 Media3 引擎</string>
+    <string name="anilist_open">開啟 AniList</string>
+    <string name="anilist_connect">連結</string>
+    <string name="anilist_paste_hint">在此貼上代碼</string>
+    <string name="anilist_phone_steps">開啟 AniList，登入並允許 Just Player Pro。AniList 會顯示一段長代碼：複製後回到這裡貼上。</string>
+    <string name="anilist_tv_steps">AniList 沒有可在電視上輸入的代碼。請在手機或電腦上從 設定、線上資訊、用手機設定 開啟頁面，使用其中的 AniList 部分。</string>
+    <string name="anilist_setup_note">開啟 AniList，允許 Just Player Pro，複製顯示的長代碼並貼到這裡。</string>
+    <string name="anilist_bad_token">代碼未被接受。請複製 AniList 顯示的完整代碼後再試一次。</string>
+    <string name="anilist_connected_as">已連線為 %1$s</string>
+    <string name="osd_look">外觀和資訊卡</string>
+    <string name="pref_title_logo">標題標誌</string>
+    <string name="pref_title_logo_summary">辨識出作品時，在頂部列顯示作品自己的標題字樣</string>
+</resources>

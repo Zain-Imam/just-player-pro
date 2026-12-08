@@ -37,6 +37,10 @@ public class TrackingLogin extends Activity {
     }
 
     public static void start(final Activity activity, final String service, final Done done) {
+        if (Tracking.ANILIST.equals(service)) {
+            aniList(activity, done);
+            return;
+        }
         if (Utils.isTvBox(activity) || Tracking.TRAKT.equals(service)) {
             withCode(activity, service, done);
             return;
@@ -57,17 +61,120 @@ public class TrackingLogin extends Activity {
     public static void signOut(final Context context, final String service) {
         if (Tracking.SIMKL.equals(service)) {
             Simkl.signOut(context);
+        } else if (Tracking.ANILIST.equals(service)) {
+            AniList.signOut(context);
         } else {
             Trakt.signOut(context);
         }
     }
 
     public static boolean available(final String service) {
-        return Tracking.SIMKL.equals(service) ? Simkl.INSTANCE.available() : Trakt.INSTANCE.available();
+        return service(service).available();
     }
 
     public static boolean connected(final Context context, final String service) {
-        return Tracking.SIMKL.equals(service) ? Simkl.INSTANCE.connected(context) : Trakt.INSTANCE.connected(context);
+        return service(service).connected(context);
+    }
+
+    private static Tracking.Service service(final String name) {
+        return Tracking.SIMKL.equals(name) ? Simkl.INSTANCE
+                : Tracking.ANILIST.equals(name) ? AniList.INSTANCE : Trakt.INSTANCE;
+    }
+
+    // for the phone setup page, which signs a TV in
+    public static String aniListPage() {
+        return AniList.authorizeUrl().toString();
+    }
+
+    // the setup page's Test button: whose code it is, without signing in
+    public static String checkAniList(final String pasted) throws Exception {
+        return AniList.check(AniList.cleanToken(pasted));
+    }
+
+    @Nullable
+    public static String aniListUser(final Context context) {
+        return AniList.INSTANCE.connected(context)
+                ? Tracking.prefs(context).getString(Tracking.ANILIST + ".user", "AniList") : null;
+    }
+
+    public static String signInAniList(final Context context, final String pasted) throws Exception {
+        final String user = AniList.signIn(context, pasted);
+        Tracking.refresh(context, true, null);
+        return user;
+    }
+
+    // AniList shows a token on its own page; on a phone it is pasted here, on a TV through
+    // the phone setup page, as AniList has no code to type on the TV
+    private static void aniList(final Activity activity, final Done done) {
+        final android.widget.EditText input = new android.widget.EditText(activity);
+        input.setSingleLine(true);
+        input.setHint(R.string.anilist_paste_hint);
+        final int pad = Math.round(20 * activity.getResources().getDisplayMetrics().density);
+        final android.widget.FrameLayout box = new android.widget.FrameLayout(activity);
+        box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(input);
+        final boolean tv = Utils.isTvBox(activity);
+        final AlertDialog.Builder builder = new AlertDialog.Builder(activity)
+                .setTitle(Tracking.ANILIST)
+                .setMessage(tv ? R.string.anilist_tv_steps : R.string.anilist_phone_steps)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(tv ? android.R.string.ok : R.string.anilist_connect, null);
+        if (!tv) {
+            builder.setView(box).setNeutralButton(R.string.anilist_open, null);
+        }
+        final AlertDialog dialog = builder.create();
+        dialog.setOnShowListener(shown -> {
+            final android.widget.Button open = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+            if (open != null) {
+                open.setOnClickListener(view -> {
+                    try {
+                        activity.startActivity(new Intent(Intent.ACTION_VIEW, AniList.authorizeUrl()));
+                    } catch (ActivityNotFoundException e) {
+                        Toast.makeText(activity, AniList.authorizeUrl().toString(), Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+                if (tv) {
+                    dialog.dismiss();
+                    return;
+                }
+                final String pasted = input.getText().toString();
+                final Context app = activity.getApplicationContext();
+                new Thread(() -> {
+                    String user = null;
+                    try {
+                        user = signInAniList(app, pasted);
+                    } catch (Exception e) {
+                        Utils.log("AniList sign-in failed: " + e);
+                    }
+                    final String name = user;
+                    activity.runOnUiThread(() -> {
+                        if (name == null) {
+                            Toast.makeText(activity, R.string.anilist_bad_token, Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        Toast.makeText(activity, activity.getString(R.string.tracking_connected_toast,
+                                Tracking.ANILIST), Toast.LENGTH_LONG).show();
+                        dialog.dismiss();
+                        done.done();
+                    });
+                }, "anilist sign-in").start();
+            });
+        });
+        dialog.show();
+        // back from the browser with the token copied: it is filled in already
+        input.post(() -> {
+            final android.content.ClipboardManager clipboard =
+                    (android.content.ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard != null && clipboard.hasPrimaryClip() && clipboard.getPrimaryClip() != null
+                    && clipboard.getPrimaryClip().getItemCount() > 0) {
+                final CharSequence copied = clipboard.getPrimaryClip().getItemAt(0).getText();
+                if (copied != null && AniList.cleanToken(copied.toString()) != null) {
+                    input.setText(copied);
+                }
+            }
+        });
     }
 
     // the browser came back with a code
@@ -228,7 +335,7 @@ public class TrackingLogin extends Activity {
                     for (int i = 0; i < marked.length(); i++) {
                         keys.add(marked.optString(i));
                     }
-                    Tracking.history(activity, keys, true);
+                    Tracking.history(activity, keys, true, service);
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();

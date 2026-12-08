@@ -60,8 +60,12 @@ public final class PlayerStyle {
     @Nullable
     private final Frost frost;
 
+    // where the accent is read: the screen's own, or a preview's
+    private Context colours;
+
     private PlayerStyle(final Activity activity, final boolean glass, final Palette palette) {
         this.activity = activity;
+        this.colours = activity;
         this.glass = glass;
         this.palette = palette;
         this.frost = glass ? new Frost() : null;
@@ -83,6 +87,25 @@ public final class PlayerStyle {
             default:
                 return null;
         }
+    }
+
+    // a style and colour not yet applied, for the look panel's preview; null means Classic
+    @Nullable
+    public static PlayerStyle preview(@NonNull final Activity activity, @NonNull final Context themed,
+                                      final String key) {
+        final PlayerStyle style;
+        switch (key) {
+            case GLASS:
+                style = new PlayerStyle(activity, true, Palette.glass(themed));
+                break;
+            case MATERIAL:
+                style = new PlayerStyle(activity, false, Palette.material(themed));
+                break;
+            default:
+                return null;
+        }
+        style.colours = themed;
+        return style;
     }
 
     // the style of the player a panel or card belongs to; null means Classic
@@ -475,7 +498,7 @@ public final class PlayerStyle {
     }
 
     private int focusColour() {
-        return glass ? Accent.color(activity) : palette.primary;
+        return glass ? Accent.color(colours) : palette.primary;
     }
 
     // a fill per state: a drawable repaints only through its last holder
@@ -657,7 +680,7 @@ public final class PlayerStyle {
         }
         final TextView action = bar.findViewById(com.google.android.material.R.id.snackbar_action);
         if (action != null) {
-            action.setTextColor(glass ? Accent.color(activity) : palette.inversePrimary);
+            action.setTextColor(glass ? Accent.color(colours) : palette.inversePrimary);
         }
     }
 
@@ -693,7 +716,7 @@ public final class PlayerStyle {
         for (final int id : new int[]{android.R.id.button1, android.R.id.button2, android.R.id.button3}) {
             final View button = dialog.findViewById(id);
             if (button instanceof Button) {
-                ((Button) button).setTextColor(highlight(Accent.color(activity)));
+                ((Button) button).setTextColor(highlight(Accent.color(colours)));
                 dressRow(button);
             }
         }

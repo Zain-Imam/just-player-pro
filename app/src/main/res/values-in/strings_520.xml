@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_start_place">Saat film punya posisi tersimpan</string>
+    <string name="start_place_resume">Lanjutkan</string>
+    <string name="start_place_ask">Tanya setiap kali</string>
+    <string name="home_chip_online">Online</string>
+    <string name="home_chip_here">Di perangkat ini</string>
+    <string name="pref_home_shelves">Bagian sebagai baris</string>
+    <string name="pref_home_shelves_summary">Di Galeri dan Kartu, tiap bagian bergulir ke samping, seperti di TV</string>
+    <string name="pref_home_switches">Sakelar bagian</string>
+    <string name="pref_home_switches_summary">Online, Di perangkat ini, Favorit dan Folder di atas Beranda, masing-masing ditampilkan atau disembunyikan dengan sekali ketuk</string>
+    <string name="osd_film_details">Detail film</string>
+    <string name="film_up_next">Berikutnya: %s</string>
+    <string name="film_play_next">Putar berikutnya</string>
+    <string name="video_resize_own">Milik Anda, %s</string>
+    <string name="video_resize_set_own">Bentuk Anda sendiri…</string>
+    <string name="video_resize_own_invalid">Ketik bentuk seperti 21:9 atau 1.85</string>
+    <string name="video_resize_hold_remove">Tahan untuk menghapus</string>
+    <string name="video_resize_remove_own">Hapus</string>
+    <string name="video_resize_zoom">Zoom</string>
+    <string name="video_resize_zoom_detail">Cubit, atau atas dan bawah di remote; seret dengan dua jari, atau kiri dan kanan, untuk menggeser gambar</string>
+    <string name="pref_rewind_after_pause">Mundur sedikit setelah jeda lama</string>
+    <string name="rewind_off">Mati</string>
+    <string name="pref_still_watching">Tanya sebelum episode berikutnya</string>
+    <string name="pref_still_watching_summary">Setelah tiga berturut-turut tanpa menekan apa pun</string>
+    <string name="still_watching_title">Masih menonton?</string>
+    <string name="still_watching_go_on">Putar berikutnya</string>
+    <string name="still_watching_stop">Berhenti</string>
+    <string name="pref_even_volume">Volume rata</string>
+    <string name="pref_even_volume_summary">Suara pelan lebih keras dan adegan keras lebih pelan, di mesin Media3</string>
+    <string name="anilist_open">Buka AniList</string>
+    <string name="anilist_connect">Hubungkan</string>
+    <string name="anilist_paste_hint">Tempel kode di sini</string>
+    <string name="anilist_phone_steps">Buka AniList, masuk, dan izinkan Just Player Pro. AniList lalu menampilkan kode panjang: salin, kembali ke sini, dan tempel.</string>
+    <string name="anilist_tv_steps">AniList tidak punya kode untuk diketik di TV. Di ponsel atau komputer, buka halaman dari Setelan, Info online, Siapkan dari ponsel, dan gunakan bagian AniList-nya.</string>
+    <string name="anilist_setup_note">Buka AniList, izinkan Just Player Pro, salin kode panjangnya, dan tempel di sini.</string>
+    <string name="anilist_bad_token">Kode itu tidak diterima. Salin seluruh kode yang ditampilkan AniList dan coba lagi.</string>
+    <string name="anilist_connected_as">Terhubung sebagai %1$s</string>
+    <string name="osd_look">Tampilan dan kartu info</string>
+    <string name="pref_title_logo">Logo judul</string>
+    <string name="pref_title_logo_summary">Tulisan khas film atau serial di bilah atas, bila dikenali</string>
+</resources>

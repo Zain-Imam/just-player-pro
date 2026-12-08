@@ -533,7 +533,7 @@ Add-on 1 sudah disetel ke add-on resmi OpenSubtitles, yang langsung berfungsi. S
     <string name="tracking_send_question">Kirim %1$d video yang Anda tandai sudah ditonton ke %2$s?</string>
     <string name="tracking_send" formatted="false">Kirim</string>
     <string name="watched_auto" formatted="false">Tandai sudah ditonton saat selesai</string>
-    <string name="watched_auto_desc" formatted="false">Juga memberi tahu Simkl sejauh mana Anda menonton, bila terhubung</string>
+    <string name="watched_auto_desc" formatted="false">Juga memberi tahu Simkl dan AniList sejauh mana Anda menonton, saat terhubung</string>
     <string name="film_mark_watched" formatted="false">Tandai sudah ditonton</string>
     <string name="film_watched" formatted="false">Sudah ditonton</string>
     <string name="film_watched_on">Ditonton di %1$s</string>

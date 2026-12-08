@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">نوار کنترل پایین</string>
+    <string name="controls_bar_open">همیشه باز</string>
+    <string name="controls_bar_remember">به خاطر سپردن حالت نوار</string>
+    <string name="controls_bar_closed">شروع با نوار بسته</string>
+    <string name="controls_bar_show">نمایش دکمه‌های پایین</string>
+    <string name="controls_bar_hide">پنهان کردن دکمه‌های پایین</string>
+    <string name="controls_name_shuffle">پخش تصادفی</string>
+</resources>

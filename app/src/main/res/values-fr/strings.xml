@@ -536,7 +536,7 @@ L\'addon 1 est réglé sur l\'addon officiel OpenSubtitles, qui fonctionne tel q
     <string name="tracking_send_question">Envoyer à %2$s les %1$d vidéos marquées comme vues ?</string>
     <string name="tracking_send" formatted="false">Envoyer</string>
     <string name="watched_auto" formatted="false">Marquer comme vu à la fin</string>
-    <string name="watched_auto_desc" formatted="false">Indique aussi à Simkl où vous en êtes, s\'il est connecté</string>
+    <string name="watched_auto_desc" formatted="false">Indique aussi à Simkl et AniList où vous en êtes, une fois connectés</string>
     <string name="film_mark_watched" formatted="false">Marquer comme vu</string>
     <string name="film_watched" formatted="false">Vu</string>
     <string name="film_watched_on">Vu sur %1$s</string>

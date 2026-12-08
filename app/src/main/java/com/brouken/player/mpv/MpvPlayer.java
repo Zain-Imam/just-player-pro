@@ -102,7 +102,7 @@ public final class MpvPlayer extends BasePlayer
 
     private boolean fileOpened;
 
-    private boolean released;
+    private volatile boolean released;
 
     // mpv events come on mpv's thread; drop any that reach main after release
     private void onMain(final Runnable task) {
@@ -112,6 +112,42 @@ public final class MpvPlayer extends BasePlayer
             }
         });
     }
+
+    private interface MpvTask {
+        void run(MPVLib lib);
+    }
+
+    // a call into mpv waits while mpv is busy opening or reading a stream, up to seconds on a
+    // slow TV, and a TV kills an app whose screen stays stuck; reads and sub-add go here instead.
+    // release() queues destroy behind these, so none touches a closed mpv
+    private final java.util.concurrent.ExecutorService worker =
+            java.util.concurrent.Executors.newSingleThreadExecutor(runnable -> {
+                final Thread thread = new Thread(runnable, "mpv-calls");
+                thread.setDaemon(true);
+                return thread;
+            });
+
+    private void onWorker(final MpvTask task) {
+        final MPVLib lib = mpv;
+        if (lib == null || released) {
+            return;
+        }
+        worker.execute(() -> {
+            if (released) {
+                return;
+            }
+            try {
+                task.run(lib);
+            } catch (Throwable e) {
+                Log.w(TAG, "mpv call failed", e);
+            }
+        });
+    }
+
+    // a new file makes answers about the old one stale
+    private int loadGeneration;
+    // between FILE_LOADED and its tracks arriving; ready waits for them, as with Media3
+    private boolean openingRead;
 
     private boolean renderedFirstFrame;
 
@@ -163,6 +199,7 @@ public final class MpvPlayer extends BasePlayer
         this.listeners = new ListenerSet<>(Looper.getMainLooper(), Clock.DEFAULT,
                 (listener, flags) -> listener.onEvents(this, new Player.Events(flags)));
         this.network = options.isNetwork();
+        this.streamHeaders = options.headers();
         this.maybeLive = options.isLive();
         this.patient = network && !maybeLive;
 
@@ -307,6 +344,9 @@ public final class MpvPlayer extends BasePlayer
 
     // one rebuild per burst of adds; one per add grows with the square of the count
     private final Runnable tracksChanged = this::updateTracks;
+    // a read already waiting will see the latest tracks, so another is not queued
+    private final java.util.concurrent.atomic.AtomicBoolean tracksQueued =
+            new java.util.concurrent.atomic.AtomicBoolean();
 
     private void addPendingSubtitles() {
         if (mpv == null || pendingSubtitles.isEmpty()) {
@@ -340,6 +380,7 @@ public final class MpvPlayer extends BasePlayer
                 ? ((com.brouken.player.ytdlp.WebVideo.Choice) item.localConfiguration.tag).mpvUrl()
                 : item.localConfiguration.uri.toString();
         fileOpened = false;
+        streamUri = android.net.Uri.parse(uri);
         handler.removeCallbacks(addNextSubtitle);
         addedSubtitles.clear();
         clearSeek();
@@ -359,17 +400,21 @@ public final class MpvPlayer extends BasePlayer
             fileOptions.addAll(((com.brouken.player.ytdlp.WebVideo.Choice) item.localConfiguration.tag)
                     .mpvOptions());
         }
-        if (!fileOptions.isEmpty()) {
-            mpv.command(new String[]{"loadfile", uri, "replace", "-1",
-                    android.text.TextUtils.join(",", fileOptions)});
-        } else {
-            mpv.command(new String[]{"loadfile", uri});
-        }
+        loadGeneration++;
+        openingRead = false;
+        cacheSpeed = -1;
+        // pause before loadfile, as the file starts playing once opened
+        final boolean pause = !playWhenReady;
+        final String[] loadfile = fileOptions.isEmpty() ? new String[]{"loadfile", uri}
+                : new String[]{"loadfile", uri, "replace", "-1",
+                android.text.TextUtils.join(",", fileOptions)};
+        onWorker(lib -> {
+            lib.setPropertyBoolean(PROP_PAUSE, pause);
+            lib.command(loadfile);
+        });
 
         pendingSubtitles.clear();
         pendingSubtitles.addAll(item.localConfiguration.subtitleConfigurations);
-
-        mpv.setPropertyBoolean(PROP_PAUSE, !playWhenReady);
     }
 
     @Override
@@ -420,9 +465,7 @@ public final class MpvPlayer extends BasePlayer
 
     @Override
     public void stop() {
-        if (mpv != null) {
-            mpv.command(new String[]{"stop"});
-        }
+        onWorker(lib -> lib.command(new String[]{"stop"}));
         setPlaybackState(Player.STATE_IDLE);
     }
 
@@ -441,11 +484,39 @@ public final class MpvPlayer extends BasePlayer
         if (mpv != null) {
             mpv.removeObserver(this);
             detachSurface();
-            mpv.destroy();
+            // destroy waits for mpv to stop, up to the network timeout on a stalled stream
+            final MPVLib closing = mpv;
             mpv = null;
+            // silent at once: destroy may wait behind another film's, and this one must not play on
+            final Thread hush = new Thread(() -> {
+                try {
+                    closing.setPropertyBoolean(PROP_PAUSE, true);
+                    closing.setPropertyBoolean("mute", true);
+                } catch (Throwable ignored) {
+                }
+            }, "mpv-hush");
+            hush.setDaemon(true);
+            hush.start();
+            // after any call still running on the worker
+            worker.execute(() -> TEARDOWN.execute(() -> {
+                try {
+                    closing.destroy();
+                } catch (Throwable e) {
+                    Log.w(TAG, "mpv did not close cleanly", e);
+                }
+            }));
         }
+        worker.shutdown();
         listeners.release();
     }
+
+    // one at a time, so a quick reopen never has two cores closing at once
+    private static final java.util.concurrent.ExecutorService TEARDOWN =
+            java.util.concurrent.Executors.newSingleThreadExecutor(runnable -> {
+                final Thread thread = new Thread(runnable, "mpv-teardown");
+                thread.setDaemon(true);
+                return thread;
+            });
 
     @Override
     protected void seekTo(int mediaItemIndex, long positionMs, int seekCommand,
@@ -493,6 +564,8 @@ public final class MpvPlayer extends BasePlayer
             openingAtMs = targetMs;
             return;
         }
+        // a newer seek wins over one still waiting for the tracks to be read
+        seekAfterOpenMs = C.TIME_UNSET;
         seekPending = true;
         seekTargetMs = targetMs;
         seekIssuedAtNs = System.nanoTime();
@@ -814,8 +887,11 @@ public final class MpvPlayer extends BasePlayer
                     if (value) {
                         holdLongerAfterStops();
                     }
-                    setPlaybackState(value || seekPending
-                            ? Player.STATE_BUFFERING : Player.STATE_READY);
+                    if (value || seekPending) {
+                        setPlaybackState(Player.STATE_BUFFERING);
+                    } else if (!openingRead) {
+                        setPlaybackState(Player.STATE_READY);
+                    }
                     break;
                 default:
                     break;
@@ -862,17 +938,33 @@ public final class MpvPlayer extends BasePlayer
                 if (pendingSubtitles.size() <= SUBTITLES_BEFORE_READY) {
                     addPendingSubtitles();
                 }
-                updateTracks();
-                updateVideoSize();
-                setPlaybackState(Player.STATE_READY);
-                if (seekAfterOpenMs != C.TIME_UNSET) {
-                    final long target = seekAfterOpenMs;
-                    seekAfterOpenMs = C.TIME_UNSET;
-                    sendSeek(target, keyframeSeeking ? "absolute+keyframes" : "absolute");
-                }
-                if (!pendingSubtitles.isEmpty()) {
-                    handler.post(addNextSubtitle);
-                }
+                // queued after the sub-adds, so the tracks include them
+                openingRead = true;
+                final int generation = loadGeneration;
+                onWorker(lib -> {
+                    final TrackRead read = readTracks(lib);
+                    final Integer width = lib.getPropertyInt(PROP_WIDTH);
+                    final Integer height = lib.getPropertyInt(PROP_HEIGHT);
+                    onMain(() -> {
+                        if (generation != loadGeneration) {
+                            return;
+                        }
+                        openingRead = false;
+                        publishTracks(read);
+                        applyVideoSize(width, height);
+                        if (playbackState != Player.STATE_ENDED && playbackState != Player.STATE_IDLE) {
+                            setPlaybackState(Player.STATE_READY);
+                        }
+                        if (seekAfterOpenMs != C.TIME_UNSET) {
+                            final long target = seekAfterOpenMs;
+                            seekAfterOpenMs = C.TIME_UNSET;
+                            sendSeek(target, keyframeSeeking ? "absolute+keyframes" : "absolute");
+                        }
+                        if (!pendingSubtitles.isEmpty()) {
+                            handler.post(addNextSubtitle);
+                        }
+                    });
+                });
             } else if (eventId == MPVLib.MpvEvent.MPV_EVENT_END_FILE) {
                 // END_FILE before FILE_LOADED: the file failed to open
                 if (!fileOpened) {
@@ -882,7 +974,7 @@ public final class MpvPlayer extends BasePlayer
                 }
             }
             if (eventId == MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART) {
-                if (!isBuffering && !seekPending) {
+                if (!isBuffering && !seekPending && !openingRead) {
                     setPlaybackState(Player.STATE_READY);
                 }
                 notifyFirstFrame();
@@ -993,11 +1085,19 @@ public final class MpvPlayer extends BasePlayer
     }
 
     private void updateVideoSize() {
-        if (mpv == null) {
-            return;
-        }
-        final Integer width = mpv.getPropertyInt(PROP_WIDTH);
-        final Integer height = mpv.getPropertyInt(PROP_HEIGHT);
+        final int generation = loadGeneration;
+        onWorker(lib -> {
+            final Integer width = lib.getPropertyInt(PROP_WIDTH);
+            final Integer height = lib.getPropertyInt(PROP_HEIGHT);
+            onMain(() -> {
+                if (generation == loadGeneration) {
+                    applyVideoSize(width, height);
+                }
+            });
+        });
+    }
+
+    private void applyVideoSize(@Nullable final Integer width, @Nullable final Integer height) {
         if (width == null || height == null || width <= 0 || height <= 0) {
             return;
         }
@@ -1014,19 +1114,43 @@ public final class MpvPlayer extends BasePlayer
 
     // PlayerView hides the video when it thinks no video track is selected
     private void updateTracks() {
-        if (mpv == null) {
+        if (!tracksQueued.compareAndSet(false, true)) {
             return;
         }
+        final int generation = loadGeneration;
+        if (mpv == null || released) {
+            tracksQueued.set(false);
+            return;
+        }
+        onWorker(reader -> {
+            tracksQueued.set(false);
+            final TrackRead read = readTracks(reader);
+            onMain(() -> {
+                if (generation == loadGeneration && read != null) {
+                    publishTracks(read);
+                }
+            });
+        });
+    }
+
+    private static final class TrackRead {
+        String gamma;
+        List<TrackInfo> found;
+    }
+
+    // on the worker only: every get waits while mpv is busy
+    @Nullable
+    private static TrackRead readTracks(final MPVLib mpv) {
         final Integer count = mpv.getPropertyInt("track-list/count");
         if (count == null || count <= 0) {
-            return;
+            return null;
         }
 
         final String gamma = mpv.getPropertyString("video-params/gamma");
 
-        final Integer currentVideo = currentTrackId("video", "vid");
-        final Integer currentAudio = currentTrackId("audio", "aid");
-        final Integer currentSub = currentTrackId("sub", "sid");
+        final Integer currentVideo = currentTrackId(mpv, "video", "vid");
+        final Integer currentAudio = currentTrackId(mpv, "audio", "aid");
+        final Integer currentSub = currentTrackId(mpv, "sub", "sid");
 
         final List<TrackInfo> found = new ArrayList<>();
         for (int i = 0; i < count; i++) {
@@ -1069,11 +1193,22 @@ public final class MpvPlayer extends BasePlayer
             found.add(info);
         }
 
-        ensureOneSelected(found, "video", "vid");
-        ensureOneSelected(found, "audio", "aid");
+        ensureOneSelected(mpv, found, "video", "vid");
+        ensureOneSelected(mpv, found, "audio", "aid");
 
+        final TrackRead read = new TrackRead();
+        read.gamma = gamma;
+        read.found = found;
+        return read;
+    }
+
+    private void publishTracks(@Nullable final TrackRead read) {
+        if (read == null) {
+            return;
+        }
+        final String gamma = read.gamma;
         final ImmutableList.Builder<Tracks.Group> groups = ImmutableList.builder();
-        for (final TrackInfo info : found) {
+        for (final TrackInfo info : read.found) {
             String mime = MpvCodecs.mimeFor(info.type, info.codec);
             if (mime == null) {
                 switch (info.type) {
@@ -1192,10 +1327,7 @@ public final class MpvPlayer extends BasePlayer
 
     @Nullable
     // vid/aid/sid read "auto" while the file is opening; current-tracks is what plays
-    private Integer currentTrackId(final String type, final String property) {
-        if (mpv == null) {
-            return null;
-        }
+    private static Integer currentTrackId(final MPVLib mpv, final String type, final String property) {
         final Integer current = mpv.getPropertyInt("current-tracks/" + type + "/id");
         if (current != null) {
             return current;
@@ -1204,11 +1336,8 @@ public final class MpvPlayer extends BasePlayer
     }
 
     // mpv may not report the playing track as selected yet
-    private void ensureOneSelected(final List<TrackInfo> found, final String type,
-                                   final String property) {
-        if (mpv == null) {
-            return;
-        }
+    private static void ensureOneSelected(final MPVLib mpv, final List<TrackInfo> found,
+                                          final String type, final String property) {
         TrackInfo first = null;
         for (final TrackInfo info : found) {
             if (!info.type.equals(type)) {
@@ -1266,9 +1395,7 @@ public final class MpvPlayer extends BasePlayer
 
         @Override
         public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int width, int height) {
-            if (mpv != null) {
-                mpv.setPropertyString("android-surface-size", width + "x" + height);
-            }
+            set("android-surface-size", width + "x" + height);
         }
 
         @Override
@@ -1393,9 +1520,8 @@ public final class MpvPlayer extends BasePlayer
 
     // a property, not an option: options set after start-up do not reach the playing file
     private void applyLoop() {
-        if (mpv != null) {
-            mpv.setPropertyString("loop-file", repeatMode == Player.REPEAT_MODE_OFF ? "no" : "inf");
-        }
+        final String loop = repeatMode == Player.REPEAT_MODE_OFF ? "no" : "inf";
+        onWorker(lib -> lib.setPropertyString("loop-file", loop));
     }
 
     @Override
@@ -1491,22 +1617,22 @@ public final class MpvPlayer extends BasePlayer
             final String mime = format.sampleMimeType == null ? "" : format.sampleMimeType;
             final int trackType = androidx.media3.common.MimeTypes.getTrackType(mime);
             if (trackType == C.TRACK_TYPE_AUDIO) {
-                mpv.setPropertyString("aid", id);
+                set("aid", id);
                 audioChosen = true;
             } else if (trackType == C.TRACK_TYPE_TEXT) {
-                mpv.setPropertyString("sid", id);
+                set("sid", id);
                 textChosen = true;
             } else if (trackType == C.TRACK_TYPE_VIDEO) {
-                mpv.setPropertyString("vid", id);
+                set("vid", id);
             }
         }
 
         // "off" comes as a disabled track type, not an override
         if (!textChosen && parameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)) {
-            mpv.setPropertyString("sid", "no");
+            set("sid", "no");
         }
         if (!audioChosen && parameters.disabledTrackTypes.contains(C.TRACK_TYPE_AUDIO)) {
-            mpv.setPropertyString("aid", "no");
+            set("aid", "no");
         }
     }
 
@@ -1530,8 +1656,17 @@ public final class MpvPlayer extends BasePlayer
     // Android's caption text size, which Media3 applies too
     private float subtitleCaptionScale = 1f;
 
+    // the Outline thickness setting; 1 is the border as before
+    private double subtitleOutlineScale = 1.0;
+
+    // takes effect with the next setSubtitleStyle
+    public void setSubtitleOutlineScale(final double scale) {
+        subtitleOutlineScale = Math.max(0.0, scale);
+    }
+
     private void setEdge(final String border, final String shadow) {
-        set("sub-border-size", border);
+        set("sub-border-size", subtitleOutlineScale == 1.0 ? border
+                : String.valueOf(Double.parseDouble(border) * subtitleOutlineScale));
         set("sub-shadow-offset", shadow);
     }
 
@@ -1565,12 +1700,12 @@ public final class MpvPlayer extends BasePlayer
         if (surfaceHolder != null) {
             final android.graphics.Rect frame = surfaceHolder.getSurfaceFrame();
             if (frame != null && frame.width() > 0 && frame.height() > 0) {
-                mpv.setPropertyString("android-surface-size",
-                        frame.width() + "x" + frame.height());
+                set("android-surface-size", frame.width() + "x" + frame.height());
             }
         }
+        // a redraw of the paused picture, after the new size
         if (playbackState == Player.STATE_READY && !playWhenReady) {
-            mpv.command(new String[]{"seek", "0", "relative+exact"});
+            onWorker(lib -> lib.command(new String[]{"seek", "0", "relative+exact"}));
         }
         applySubtitleScale();
     }
@@ -1700,6 +1835,11 @@ public final class MpvPlayer extends BasePlayer
         return videoZoom;
     }
 
+    public void setVideoPan(final double x, final double y) {
+        set("video-pan-x", String.valueOf(x));
+        set("video-pan-y", String.valueOf(y));
+    }
+
     // volume is a float property; integer writes are rejected
     // mpv's percent at the player's full volume: above 100 with Volume boost, so the sleep
     // timer's fade and the app's own volume keys work on top of the boost, as on Media3
@@ -1734,32 +1874,118 @@ public final class MpvPlayer extends BasePlayer
         subAdd(uri, title, language, "select");
     }
 
+    // mpv reads a web subtitle itself, holding up loading and the calling thread until the server
+    // answers; a slow subtitle host froze the player on TVs. It is fetched here first, with a time
+    // limit, and added once it is on the device
+    private static final java.util.concurrent.ExecutorService SUBTITLE_FETCH =
+            java.util.concurrent.Executors.newSingleThreadExecutor(runnable -> {
+                final Thread thread = new Thread(runnable, "mpv-subtitles");
+                thread.setDaemon(true);
+                return thread;
+            });
+    private static final long SUBTITLE_MAX_BYTES = 5L * 1024 * 1024;
+    // mpv used to fetch subtitles itself with the launching app's headers; keep sending them
+    private final java.util.Map<String, String> streamHeaders;
+    @Nullable
+    private volatile android.net.Uri streamUri;
+
+    private void fetchThenAdd(final android.net.Uri uri, @Nullable final String title,
+                              @Nullable final String language, final String flag) {
+        addedSubtitles.add(uri.toString());
+        final java.io.File folder = new java.io.File(context.getCacheDir(), "mpv-subtitles");
+        SUBTITLE_FETCH.execute(() -> {
+            java.io.File file = null;
+            try {
+                folder.mkdirs();
+                String name = uri.getLastPathSegment();
+                final String ext = name != null && name.lastIndexOf('.') > 0
+                        ? name.substring(name.lastIndexOf('.')).replaceAll("[^A-Za-z0-9.]", "") : ".srt";
+                file = new java.io.File(folder, Integer.toHexString(uri.toString().hashCode())
+                        + (ext.length() > 1 && ext.length() <= 6 ? ext : ".srt"));
+                final okhttp3.OkHttpClient client = com.brouken.player.online.Http.client().newBuilder()
+                        .callTimeout(8, java.util.concurrent.TimeUnit.SECONDS).build();
+                final okhttp3.Request.Builder request = new okhttp3.Request.Builder().url(uri.toString());
+                for (final java.util.Map.Entry<String, String> header : com.brouken.player.SubtitleConverter
+                        .headersFor(streamHeaders, streamUri, uri).entrySet()) {
+                    request.header(header.getKey(), header.getValue());
+                }
+                try (okhttp3.Response response = client.newCall(request.build()).execute()) {
+                    final okhttp3.ResponseBody body = response.body();
+                    if (!response.isSuccessful() || body == null || body.contentLength() > SUBTITLE_MAX_BYTES) {
+                        throw new java.io.IOException("HTTP " + response.code());
+                    }
+                    final byte[] bytes = body.bytes();
+                    if (bytes.length > SUBTITLE_MAX_BYTES) {
+                        throw new java.io.IOException("too large");
+                    }
+                    try (java.io.FileOutputStream out = new java.io.FileOutputStream(file)) {
+                        out.write(bytes);
+                    }
+                }
+            } catch (Throwable e) {
+                Log.w(TAG, "subtitle not fetched: " + e);
+                file = null;
+            }
+            final java.io.File fetched = file;
+            handler.post(() -> {
+                if (released || mpv == null) {
+                    return;
+                }
+                if (fetched == null) {
+                    final Runnable listener = subtitleFailureListener;
+                    if (listener != null) {
+                        listener.run();
+                    }
+                    return;
+                }
+                // named as the link was, so the picker shows the same name either way
+                final String shown = title != null && !title.trim().isEmpty() ? title
+                        : uri.getLastPathSegment();
+                subAdd(android.net.Uri.fromFile(fetched), shown, language, flag);
+            });
+        });
+    }
+
     // sub-add returns nothing; a failure shows as an unchanged track count
     private void subAdd(final android.net.Uri uri, @Nullable final String title,
                         @Nullable final String language, final String flag) {
         if (mpv == null) {
             return;
         }
+        final String scheme = uri.getScheme();
+        // a VobSub .idx needs its .sub beside it, so picture subtitles stay links
+        if (("http".equals(scheme) || "https".equals(scheme))
+                && !com.brouken.player.PictureSubtitles.isPictureName(String.valueOf(uri.getLastPathSegment()))) {
+            fetchThenAdd(uri, title, language, flag);
+            return;
+        }
         addedSubtitles.add(uri.toString());
-        final Integer before = mpv.getPropertyInt("track-list/count");
         final String name = title == null ? "" : title.trim();
         final String lang = language == null ? "" : language.trim();
+        final String[] command;
         if (name.isEmpty() && lang.isEmpty()) {
-            mpv.command(new String[]{"sub-add", uri.toString(), flag});
+            command = new String[]{"sub-add", uri.toString(), flag};
         } else if (lang.isEmpty()) {
-            mpv.command(new String[]{"sub-add", uri.toString(), flag, name});
+            command = new String[]{"sub-add", uri.toString(), flag, name};
         } else {
             // lang is positional after title, so a title is required
-            mpv.command(new String[]{"sub-add", uri.toString(), flag,
-                    name.isEmpty() ? lang : name, lang});
+            command = new String[]{"sub-add", uri.toString(), flag,
+                    name.isEmpty() ? lang : name, lang};
         }
-        final Integer after = mpv.getPropertyInt("track-list/count");
-        if (before != null && after != null && after <= before) {
-            final Runnable listener = subtitleFailureListener;
-            if (listener != null) {
-                handler.post(listener);
+        // mpv reads the whole file before sub-add returns
+        onWorker(lib -> {
+            final Integer before = lib.getPropertyInt("track-list/count");
+            lib.command(command);
+            final Integer after = lib.getPropertyInt("track-list/count");
+            if (before != null && after != null && after <= before) {
+                onMain(() -> {
+                    final Runnable listener = subtitleFailureListener;
+                    if (listener != null) {
+                        listener.run();
+                    }
+                });
             }
-        }
+        });
     }
 
     @Nullable
@@ -1776,16 +2002,24 @@ public final class MpvPlayer extends BasePlayer
     }
 
     // mpv's cache-speed; -1 when nothing is coming in (local files)
+    // the last reading, a moment old; asking mpv on the main thread could hold the screen
     public long cacheSpeedBytesPerSecond() {
         if (mpv == null) {
             return -1;
         }
-        final Double speed = mpv.getPropertyDouble("cache-speed");
-        if (speed == null || speed <= 0) {
-            return -1;
+        if (speedQueued.compareAndSet(false, true)) {
+            onWorker(lib -> {
+                speedQueued.set(false);
+                final Double speed = lib.getPropertyDouble("cache-speed");
+                cacheSpeed = speed == null || speed <= 0 ? -1 : (long) (double) speed;
+            });
         }
-        return (long) (double) speed;
+        return cacheSpeed;
     }
+
+    private volatile long cacheSpeed = -1;
+    private final java.util.concurrent.atomic.AtomicBoolean speedQueued =
+            new java.util.concurrent.atomic.AtomicBoolean();
 
     // positive delays the audio, same sign as Media3
     public void setAudioDelayMs(final int delayMs) {
@@ -1841,14 +2075,17 @@ public final class MpvPlayer extends BasePlayer
         if (mpv == null) {
             return;
         }
-        mpv.setPropertyString(property, value);
-        if (BuildConfig.DEBUG) {
-            final String readBack = mpv.getPropertyString(property);
-            if (readBack == null || !readBack.equals(value)) {
-                android.util.Log.d("JustPlayer", "mpv " + property + " = " + value
-                        + " -> " + readBack);
+        // in order with the other calls on the worker
+        onWorker(lib -> {
+            lib.setPropertyString(property, value);
+            if (BuildConfig.DEBUG) {
+                final String readBack = lib.getPropertyString(property);
+                if (readBack == null || !readBack.equals(value)) {
+                    android.util.Log.d("JustPlayer", "mpv " + property + " = " + value
+                            + " -> " + readBack);
+                }
             }
-        }
+        });
     }
 
     public void selectTrack(final String type, final int id) {

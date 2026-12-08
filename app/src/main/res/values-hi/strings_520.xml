@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_start_place">जब फ़िल्म का कोई सहेजा हुआ स्थान हो</string>
+    <string name="start_place_resume">फिर से चलाएँ</string>
+    <string name="start_place_ask">हर बार पूछें</string>
+    <string name="home_chip_online">ऑनलाइन</string>
+    <string name="home_chip_here">इस डिवाइस पर</string>
+    <string name="pref_home_shelves">सेक्शन पंक्तियों में</string>
+    <string name="pref_home_shelves_summary">गैलरी और कार्ड में हर सेक्शन टीवी की तरह बगल में स्क्रॉल होता है</string>
+    <string name="pref_home_switches">सेक्शन स्विच</string>
+    <string name="pref_home_switches_summary">ऑनलाइन, इस डिवाइस पर, पसंदीदा और फ़ोल्डर होम के ऊपर, हर एक एक टैप से दिखे या छिपे</string>
+    <string name="osd_film_details">फ़िल्म की जानकारी</string>
+    <string name="film_up_next">आगे: %s</string>
+    <string name="film_play_next">अगला चलाएँ</string>
+    <string name="video_resize_own">आपका अपना, %s</string>
+    <string name="video_resize_set_own">आपका अपना आकार…</string>
+    <string name="video_resize_own_invalid">21:9 या 1.85 जैसा आकार लिखें</string>
+    <string name="video_resize_hold_remove">हटाने के लिए दबाकर रखें</string>
+    <string name="video_resize_remove_own">हटाएँ</string>
+    <string name="video_resize_zoom">ज़ूम</string>
+    <string name="video_resize_zoom_detail">पिंच करें, या रिमोट पर ऊपर और नीचे; तस्वीर खिसकाने के लिए दो उँगलियों से खींचें, या बाएँ और दाएँ</string>
+    <string name="pref_rewind_after_pause">लंबे विराम के बाद थोड़ा पीछे जाएँ</string>
+    <string name="rewind_off">बंद</string>
+    <string name="pref_still_watching">अगले एपिसोड से पहले पूछें</string>
+    <string name="pref_still_watching_summary">बिना कुछ दबाए लगातार तीन के बाद</string>
+    <string name="still_watching_title">अभी भी देख रहे हैं?</string>
+    <string name="still_watching_go_on">अगला चलाएँ</string>
+    <string name="still_watching_stop">रोकें</string>
+    <string name="pref_even_volume">संतुलित आवाज़</string>
+    <string name="pref_even_volume_summary">धीमी आवाज़ें तेज़ और तेज़ दृश्य धीमे, Media3 इंजन पर</string>
+    <string name="anilist_open">AniList खोलें</string>
+    <string name="anilist_connect">जोड़ें</string>
+    <string name="anilist_paste_hint">कोड यहाँ पेस्ट करें</string>
+    <string name="anilist_phone_steps">AniList खोलें, साइन इन करें और Just Player Pro को अनुमति दें। AniList एक लंबा कोड दिखाएगा: उसे कॉपी करें, यहाँ लौटें और पेस्ट करें।</string>
+    <string name="anilist_tv_steps">AniList में टीवी पर टाइप करने वाला कोड नहीं है। अपने फ़ोन या कंप्यूटर पर सेटिंग्स, ऑनलाइन जानकारी, फ़ोन से सेट अप करें वाला पेज खोलें और उसका AniList हिस्सा इस्तेमाल करें।</string>
+    <string name="anilist_setup_note">AniList खोलें, Just Player Pro को अनुमति दें, दिखाया गया लंबा कोड कॉपी करें और यहाँ पेस्ट करें।</string>
+    <string name="anilist_bad_token">वह कोड स्वीकार नहीं हुआ। AniList का दिखाया पूरा कोड कॉपी करें और फिर कोशिश करें।</string>
+    <string name="anilist_connected_as">%1$s के रूप में जुड़ा है</string>
+    <string name="osd_look">रूप और जानकारी कार्ड</string>
+    <string name="pref_title_logo">शीर्षक लोगो</string>
+    <string name="pref_title_logo_summary">फ़िल्म या शो का अपना लिखा नाम ऊपर की पट्टी में, जब पता हो</string>
+</resources>

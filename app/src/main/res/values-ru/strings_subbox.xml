@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">Подложка под текстом</string>
+    <string name="subbox_box_color">Цвет подложки</string>
+    <string name="subbox_color_black">Чёрный</string>
+    <string name="subbox_color_grey">Тёмно-серый</string>
+    <string name="subbox_color_navy">Тёмно-синий</string>
+    <string name="subbox_color_white">Белый</string>
+    <string name="subbox_color_yellow">Жёлтый</string>
+    <string name="subbox_see_through">Прозрачность подложки</string>
+    <string name="subbox_radius">Скруглённые углы</string>
+    <string name="subbox_radius_detail">Только Media3. В mpv углы подложки прямые.</string>
+    <string name="subbox_outline">Толщина обводки</string>
+    <string name="subbox_outline_off">Выкл.</string>
+    <string name="subbox_text_see_through">Прозрачность текста</string>
+    <string name="subbox_percent">%1$d %%</string>
+</resources>

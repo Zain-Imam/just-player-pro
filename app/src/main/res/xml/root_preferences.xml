@@ -72,6 +72,12 @@
             app:title="@string/set_battery"
             app:useSimpleSummaryProvider="true" />
 
+        <SwitchPreferenceCompat
+            app:key="titleLogo"
+            app:defaultValue="true"
+            app:summary="@string/pref_title_logo_summary"
+            app:title="@string/pref_title_logo" />
+
     </PreferenceScreen>
 
     <PreferenceScreen
@@ -98,6 +104,18 @@
             app:title="@string/pref_home_layout"
             app:useSimpleSummaryProvider="true" />
 
+        <SwitchPreferenceCompat
+            app:key="homeShelves"
+            app:defaultValue="false"
+            app:summary="@string/pref_home_shelves_summary"
+            app:title="@string/pref_home_shelves" />
+
+        <SwitchPreferenceCompat
+            app:key="homeSwitches"
+            app:defaultValue="true"
+            app:summary="@string/pref_home_switches_summary"
+            app:title="@string/pref_home_switches" />
+
         <com.brouken.player.PictureListPreference
             app:key="folderLook"
             app:choiceDescriptions="@array/folder_look_descriptions"
@@ -117,7 +135,7 @@
         <SeekBarPreference
             app:key="recentCount"
             app:defaultValue="10"
-            android:max="30"
+            android:max="50"
             app:min="1"
             app:seekBarIncrement="1"
             app:showSeekBarValue="true"
@@ -195,10 +213,33 @@
                 app:summary="@string/pref_ask_resume_on"
                 app:title="@string/pref_ask_resume" />
 
+            <ListPreference
+                app:key="startPlace"
+                app:defaultValue="resume"
+                app:entries="@array/start_place_entries"
+                app:entryValues="@array/start_place_values"
+                app:title="@string/pref_start_place"
+                app:useSimpleSummaryProvider="true" />
+
             <SwitchPreferenceCompat
                 app:key="autoPlayNext"
                 app:defaultValue="false"
                 app:title="@string/pref_auto_next" />
+
+            <SwitchPreferenceCompat
+                app:key="askStillWatching"
+                app:defaultValue="false"
+                app:dependency="autoPlayNext"
+                app:summary="@string/pref_still_watching_summary"
+                app:title="@string/pref_still_watching" />
+
+            <ListPreference
+                app:key="rewindAfterPause"
+                app:defaultValue="0"
+                app:entries="@array/rewind_after_pause_entries"
+                app:entryValues="@array/rewind_after_pause_values"
+                app:title="@string/pref_rewind_after_pause"
+                app:useSimpleSummaryProvider="true" />
 
         </PreferenceCategory>
 
@@ -283,6 +324,12 @@
             app:title="@string/pref_volume_boost" />
 
         <SwitchPreferenceCompat
+            app:key="evenVolume"
+            app:defaultValue="false"
+            app:summary="@string/pref_even_volume_summary"
+            app:title="@string/pref_even_volume" />
+
+        <SwitchPreferenceCompat
             app:key="volumeKeysPlayerOnly"
             app:defaultValue="false"
             app:title="@string/pref_volume_keys" />
@@ -362,6 +409,58 @@
             app:entryValues="@array/subtitle_color_values"
             app:title="@string/subtitle_color_title"
             app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            app:key="subtitleBox"
+            app:defaultValue="false"
+            app:title="@string/subbox_box" />
+
+        <ListPreference
+            app:key="subtitleBoxColor"
+            app:defaultValue="black"
+            app:dependency="subtitleBox"
+            app:entries="@array/subtitle_box_color_entries"
+            app:entryValues="@array/subtitle_box_color_values"
+            app:title="@string/subbox_box_color"
+            app:useSimpleSummaryProvider="true" />
+
+        <SeekBarPreference
+            app:key="subtitleBoxSeeThrough"
+            app:defaultValue="35"
+            android:max="100"
+            app:min="0"
+            app:dependency="subtitleBox"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:title="@string/subbox_see_through" />
+
+        <SeekBarPreference
+            app:key="subtitleBoxRadius"
+            app:defaultValue="8"
+            android:max="16"
+            app:min="0"
+            app:dependency="subtitleBox"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true"
+            app:summary="@string/subbox_radius_detail"
+            app:title="@string/subbox_radius" />
+
+        <ListPreference
+            app:key="subtitleOutline"
+            app:defaultValue="2"
+            app:entries="@array/subtitle_outline_values"
+            app:entryValues="@array/subtitle_outline_values"
+            app:title="@string/subbox_outline"
+            app:useSimpleSummaryProvider="true" />
+
+        <SeekBarPreference
+            app:key="subtitleTextSeeThrough"
+            app:defaultValue="0"
+            android:max="70"
+            app:min="0"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:title="@string/subbox_text_see_through" />
 
         <SwitchPreferenceCompat
             app:key="subtitleCustomFontEnabled"
@@ -585,6 +684,11 @@
                 app:key="trackingSimkl"
                 app:persistent="false"
                 app:title="Simkl" />
+
+            <Preference
+                app:key="trackingAniList"
+                app:persistent="false"
+                app:title="@string/anilist_title" />
 
             <SwitchPreferenceCompat
                 app:defaultValue="true"

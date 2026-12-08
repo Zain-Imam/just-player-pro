@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_chip_audio">Ses</string>
+    <string name="home_audio_permission">Ses dosyalarının Ana sayfada görünmesi için müzik ve ses erişimi gerekir</string>
+    <string name="home_audio_one">1 ses dosyası</string>
+    <string name="home_audio_many">%1$d ses dosyası</string>
+    <string name="home_files_many">%1$d dosya</string>
+</resources>

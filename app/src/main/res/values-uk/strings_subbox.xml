@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">Підкладка під текстом</string>
+    <string name="subbox_box_color">Колір підкладки</string>
+    <string name="subbox_color_black">Чорний</string>
+    <string name="subbox_color_grey">Темно-сірий</string>
+    <string name="subbox_color_navy">Темно-синій</string>
+    <string name="subbox_color_white">Білий</string>
+    <string name="subbox_color_yellow">Жовтий</string>
+    <string name="subbox_see_through">Прозорість підкладки</string>
+    <string name="subbox_radius">Заокруглені кути</string>
+    <string name="subbox_radius_detail">Лише Media3. У mpv кути підкладки прямі.</string>
+    <string name="subbox_outline">Товщина обведення</string>
+    <string name="subbox_outline_off">Вимк.</string>
+    <string name="subbox_text_see_through">Прозорість тексту</string>
+    <string name="subbox_percent">%1$d %%</string>
+</resources>

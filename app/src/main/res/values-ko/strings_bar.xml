@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">하단 컨트롤 바</string>
+    <string name="controls_bar_open">항상 열기</string>
+    <string name="controls_bar_remember">열림 또는 닫힘 상태 기억</string>
+    <string name="controls_bar_closed">닫힌 상태로 시작</string>
+    <string name="controls_bar_show">하단 버튼 표시</string>
+    <string name="controls_bar_hide">하단 버튼 숨기기</string>
+    <string name="controls_name_shuffle">셔플</string>
+</resources>

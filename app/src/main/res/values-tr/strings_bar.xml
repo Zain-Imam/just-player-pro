@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">Alt denetim çubuğu</string>
+    <string name="controls_bar_open">Her zaman açık</string>
+    <string name="controls_bar_remember">Açık veya kapalı durumunu hatırla</string>
+    <string name="controls_bar_closed">Kapalı başlat</string>
+    <string name="controls_bar_show">Alt düğmeleri göster</string>
+    <string name="controls_bar_hide">Alt düğmeleri gizle</string>
+    <string name="controls_name_shuffle">Karışık çal</string>
+</resources>

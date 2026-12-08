@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">Нижняя панель управления</string>
+    <string name="controls_bar_open">Всегда открыта</string>
+    <string name="controls_bar_remember">Запоминать состояние панели</string>
+    <string name="controls_bar_closed">Начинать со свёрнутой панели</string>
+    <string name="controls_bar_show">Показать нижние кнопки</string>
+    <string name="controls_bar_hide">Скрыть нижние кнопки</string>
+    <string name="controls_name_shuffle">Случайный порядок</string>
+</resources>

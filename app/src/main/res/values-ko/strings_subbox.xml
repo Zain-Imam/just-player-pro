@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">텍스트 뒤 상자</string>
+    <string name="subbox_box_color">상자 색상</string>
+    <string name="subbox_color_black">검정</string>
+    <string name="subbox_color_grey">진회색</string>
+    <string name="subbox_color_navy">네이비</string>
+    <string name="subbox_color_white">흰색</string>
+    <string name="subbox_color_yellow">노랑</string>
+    <string name="subbox_see_through">상자 투명도</string>
+    <string name="subbox_radius">둥근 모서리</string>
+    <string name="subbox_radius_detail">Media3 전용. mpv는 각진 상자로 그립니다.</string>
+    <string name="subbox_outline">외곽선 두께</string>
+    <string name="subbox_outline_off">끔</string>
+    <string name="subbox_text_see_through">텍스트 투명도</string>
+    <string name="subbox_percent">%1$d%%</string>
+</resources>

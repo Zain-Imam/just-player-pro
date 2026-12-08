@@ -52,6 +52,7 @@ public class HomeActivity extends AppCompatActivity {
     private boolean picking;
 
     private static final int REQUEST_PERMISSION = 1;
+    private static final int REQUEST_AUDIO = 2;
 
     private static final int TYPE_HEADER = 0;
     private static final int TYPE_FOLDER = 1;
@@ -59,6 +60,18 @@ public class HomeActivity extends AppCompatActivity {
     private static final int TYPE_FOLDER_TILE = 3;
     private static final int TYPE_VIDEO_TILE = 4;
     private static final int TYPE_POSTER_TILE = 5;
+    private static final int TYPE_SHELF = 6;
+    private static final int TYPE_CHIPS = 7;
+
+    static final String PREF_SHOW_ONLINE = "homeShowOnline";
+    static final String PREF_SHOW_HERE = "recentHere";
+    static final String PREF_SHOW_FAVOURITES = "homeShowFavourites";
+    static final String PREF_SHOW_FOLDERS = "homeShowFolders";
+    static final String PREF_SHOW_AUDIO = "homeShowAudio";
+    private static final String[] CHIP_KEYS = {PREF_SHOW_ONLINE, PREF_SHOW_HERE, PREF_SHOW_AUDIO,
+            PREF_SHOW_FAVOURITES, PREF_SHOW_FOLDERS};
+    static final String PREF_SHELVES = "homeShelves";
+    static final String PREF_SWITCHES = "homeSwitches";
 
     static final String LAYOUT_WALL = "wall";
     static final String LAYOUT_CARDS = "cards";
@@ -149,7 +162,7 @@ public class HomeActivity extends AppCompatActivity {
 
         appliedLayout = preferences.getString("homeLayout", LAYOUT_CARDS);
         applyLayout();
-        adapter = new Adapter();
+        adapter = new Adapter(rows, false);
         list.setAdapter(adapter);
 
         upButton.setOnClickListener(view -> goUp());
@@ -380,6 +393,35 @@ public class HomeActivity extends AppCompatActivity {
         return checkSelfPermission(storagePermission()) == PackageManager.PERMISSION_GRANTED;
     }
 
+    private boolean audioShown() {
+        return preferences.getBoolean(PREF_SHOW_AUDIO, false);
+    }
+
+    // from Android 13 sound files have a permission of their own; before, storage covers them
+    private boolean hasAudioPermission() {
+        return Build.VERSION.SDK_INT < 33
+                || checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void toggleAudio(final boolean show) {
+        preferences.edit().putBoolean(PREF_SHOW_AUDIO, show).apply();
+        focusChip = PREF_SHOW_AUDIO;
+        if (!show) {
+            everything.removeIf(video -> video.audio);
+            render();
+            return;
+        }
+        render();
+        if (!hasAudioPermission()) {
+            permissionPending = true;
+            requestPermissions(new String[]{Manifest.permission.READ_MEDIA_AUDIO}, REQUEST_AUDIO);
+            return;
+        }
+        if (hasStoragePermission()) {
+            scan();
+        }
+    }
+
     private void requestStorage() {
         if (Build.VERSION.SDK_INT < 23) {
             scan();
@@ -393,6 +435,20 @@ public class HomeActivity extends AppCompatActivity {
     public void onRequestPermissionsResult(final int requestCode, @NonNull final String[] permissions,
                                            @NonNull final int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == REQUEST_AUDIO) {
+            permissionPending = false;
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
+                if (hasStoragePermission()) {
+                    scan();
+                }
+            } else {
+                preferences.edit().putBoolean(PREF_SHOW_AUDIO, false).apply();
+                focusChip = PREF_SHOW_AUDIO;
+                render();
+                Toast.makeText(this, R.string.home_audio_permission, Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
         if (requestCode != REQUEST_PERMISSION) {
             return;
         }
@@ -424,16 +480,26 @@ public class HomeActivity extends AppCompatActivity {
             loadingView.setVisibility(View.VISIBLE);
         }
         worker.execute(Background.safely(() -> {
-            final List<Library.Video> found = Library.videos(this);
+            final List<Library.Video> found = Library.videos(this, audioShown() && hasAudioPermission());
             main.post(() -> {
                 if (isFinishing() || isDestroyed()) {
                     return;
                 }
                 everything.clear();
                 everything.addAll(found);
+                // switched off while this scan ran
+                if (!audioShown()) {
+                    everything.removeIf(video -> video.audio);
+                }
                 final boolean first = !scanned;
                 scanned = true;
                 loadingView.setVisibility(View.GONE);
+                // a remote keeps its place on the switch that started this scan
+                final View focused = getCurrentFocus();
+                if (focused != null && focusChip == null
+                        && java.util.Arrays.asList(CHIP_KEYS).contains(focused.getTag())) {
+                    focusChip = (String) focused.getTag();
+                }
                 render();
                 // a remote needs a focused row; never steal it from the search field
                 if (first && query == null) {
@@ -545,17 +611,19 @@ public class HomeActivity extends AppCompatActivity {
 
         adapter.notifyDataSetChanged();
         ticksByFilm();
-        if (wall && folderId == null && !rows.isEmpty()) {
+        // the switches row alone is not something to show: a new user still gets the help text
+        final boolean onlySwitches = rows.size() == 1 && rows.get(0).type == TYPE_CHIPS;
+        final boolean nothing = rows.isEmpty() || onlySwitches;
+        if (wall && folderId == null && !nothing) {
             hintWallOnce();
         }
         setTitleText();
         upButton.setVisibility(folderId != null ? View.VISIBLE : View.GONE);
         viewButton.setVisibility(folderId != null && !picking ? View.VISIBLE : View.GONE);
 
-        final boolean empty = rows.isEmpty();
-        list.setVisibility(empty ? View.GONE : View.VISIBLE);
-        emptyView.setVisibility(empty && scanned ? View.VISIBLE : View.GONE);
-        if (empty && scanned) {
+        list.setVisibility(rows.isEmpty() ? View.GONE : View.VISIBLE);
+        emptyView.setVisibility(nothing && scanned ? View.VISIBLE : View.GONE);
+        if (nothing && scanned) {
             emptyView.setText(searching
                     ? R.string.home_empty_results
                     : (folderId != null ? R.string.home_empty_folder : R.string.home_empty_none));
@@ -586,15 +654,19 @@ public class HomeActivity extends AppCompatActivity {
 
     private void renderRoot() {
         // no history while picking: entries may be network addresses
-        final List<History.Entry> recent = picking
+        final List<History.Entry> recent = picking || !preferences.getBoolean(PREF_SHOW_ONLINE, true)
                 ? java.util.Collections.<History.Entry>emptyList()
                 : History.load(preferences);
         final boolean posters = preferences.getBoolean("recentPosters", false);
-        final int limit = Math.max(1, Math.min(30, preferences.getInt("recentCount", 10)));
+        final int limit = Math.max(1, Math.min(History.MAX_RECENT, preferences.getInt("recentCount", 10)));
         final List<History.Entry> pinnedRecent = new ArrayList<>();
         final List<History.Entry> newest = new ArrayList<>();
+        final boolean audio = audioShown();
         for (final History.Entry entry : recent) {
             if (!entry.played) {
+                continue;
+            }
+            if (!audio && Library.isAudio(entry.uri, entry.type)) {
                 continue;
             }
             if (entry.pinned) {
@@ -603,7 +675,7 @@ public class HomeActivity extends AppCompatActivity {
                 newest.add(entry);
             }
         }
-        final List<Row> here = picking || !preferences.getBoolean("recentHere", true)
+        final List<Row> here = picking || !preferences.getBoolean(PREF_SHOW_HERE, true)
                 ? java.util.Collections.<Row>emptyList() : playedHere();
         // two lists, so each says which it is
         if (!pinnedRecent.isEmpty() || !newest.isEmpty()) {
@@ -624,11 +696,17 @@ public class HomeActivity extends AppCompatActivity {
         final List<Library.Folder> folders = Library.folders(everything);
         Sort.apply(folders, Sort.folders(preferences), Sort.foldersReversed(preferences));
 
+        // with Favourites hidden its folders stay in Folders, in their usual order
+        final boolean favourites = picking || preferences.getBoolean(PREF_SHOW_FAVOURITES, true);
+        final boolean showFolders = picking || preferences.getBoolean(PREF_SHOW_FOLDERS, true);
         final Set<String> pinned = Pinned.load(preferences);
         final List<Library.Folder> top = new ArrayList<>();
         final List<Library.Folder> rest = new ArrayList<>();
         for (final Library.Folder folder : folders) {
-            (pinned.contains(folder.id) ? top : rest).add(folder);
+            (favourites && pinned.contains(folder.id) ? top : rest).add(folder);
+        }
+        if (!showFolders) {
+            rest.clear();
         }
 
         if (!top.isEmpty()) {
@@ -640,12 +718,49 @@ public class HomeActivity extends AppCompatActivity {
         if (!rest.isEmpty()) {
             rows.add(Row.header(getString(R.string.home_section_folders)));
             for (final Library.Folder folder : rest) {
-                rows.add(Row.folder(folder, false));
+                rows.add(Row.folder(folder, pinned.contains(folder.id)));
             }
+        }
+
+        if (wall && !picking && preferences.getBoolean(PREF_SHELVES, false)) {
+            intoShelves();
+        }
+        if (!picking && preferences.getBoolean(PREF_SWITCHES, true)) {
+            rows.add(0, Row.chips());
         }
     }
 
-    private static final int RECENT_HERE = 10;
+    private void intoShelves() {
+        final List<Row> grouped = new ArrayList<>();
+        List<Row> shelf = null;
+        for (final Row row : rows) {
+            if (row.type == TYPE_HEADER) {
+                grouped.add(row);
+                shelf = null;
+                continue;
+            }
+            if (shelf == null) {
+                shelf = new ArrayList<>();
+                grouped.add(Row.shelf(shelf));
+            }
+            shelf.add(row);
+        }
+        rows.clear();
+        rows.addAll(grouped);
+    }
+
+    private int shelfTileWidth(final Row row) {
+        final int inner = list.getWidth() - list.getPaddingStart() - list.getPaddingEnd();
+        final int span = row.recent || row.local || row.type == TYPE_FOLDER || cards
+                ? wallColumns() : postersPerRow();
+        final int width = inner > 0 ? inner * span / wallSpans()
+                : getResources().getDisplayMetrics().widthPixels / postersPerRow();
+        return Math.max(dp(80), width);
+    }
+
+    private int recentHereLimit() {
+        return Math.max(1, Math.min(History.MAX_RECENT, preferences.getInt("recentCount", 10)));
+    }
 
     // films played on this device, newest first; only those still in the library, so a deleted file never shows
     private List<Row> playedHere() {
@@ -701,7 +816,7 @@ public class HomeActivity extends AppCompatActivity {
                     pins.contains(played.link), poster);
             row.episode = film != null && film.isSeries ? film.episodeCode() : null;
             here.add(row);
-            if (here.size() >= RECENT_HERE) {
+            if (here.size() >= recentHereLimit()) {
                 break;
             }
         }
@@ -753,9 +868,12 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private String folderMeta(final Library.Folder folder) {
-        final String count = folder.count == 1
-                ? getString(R.string.home_videos_one)
-                : getString(R.string.home_videos_many, folder.count);
+        final boolean one = folder.count == 1;
+        final String count = folder.audioCount == 0
+                ? (one ? getString(R.string.home_videos_one) : getString(R.string.home_videos_many, folder.count))
+                : folder.audioCount == folder.count
+                ? (one ? getString(R.string.home_audio_one) : getString(R.string.home_audio_many, folder.count))
+                : getString(R.string.home_files_many, folder.count);
         return folder.size > 0 ? count + "  ·  " + com.brouken.player.home.Readable.size(this, folder.size) : count;
     }
 
@@ -796,18 +914,23 @@ public class HomeActivity extends AppCompatActivity {
             int at = openedFolderRow;
             if (at < 0 || at >= rows.size() || rows.get(at).folder == null
                     || !rows.get(at).folder.id.equals(openedFolderId)) {
-                at = -1;
-                for (int i = 0; i < rows.size() && openedFolderId != null; i++) {
-                    if (rows.get(i).folder != null && rows.get(i).folder.id.equals(openedFolderId)) {
-                        at = i;
-                        break;
-                    }
-                }
+                at = rowOfFolder(openedFolderId);
             }
+            final int inner = at >= 0 ? placeInShelf(rows.get(at), openedFolderId) : -1;
             topListState = null;
             openedFolderId = null;
             openedFolderRow = -1;
             Panels.focusRow(list, Math.max(0, at));
+            // a folder in a sideways row: its own card, not the row's first
+            if (inner > 0) {
+                final int shelfAt = at;
+                list.postDelayed(() -> {
+                    final RecyclerView.ViewHolder holder = list.findViewHolderForAdapterPosition(shelfAt);
+                    if (holder instanceof ShelfHolder) {
+                        Panels.focusRow(((ShelfHolder) holder).shelf, inner);
+                    }
+                }, 100);
+            }
             return;
         }
         finish();
@@ -850,10 +973,10 @@ public class HomeActivity extends AppCompatActivity {
         final View content = getLayoutInflater().inflate(R.layout.recent_menu, null);
         final History.Entry entry = History.find(preferences, uri);
         final android.widget.ImageView poster = content.findViewById(R.id.recent_menu_poster);
-        com.brouken.player.home.Frames.placeholder(this, poster, R.drawable.ic_movie_24dp);
+        com.brouken.player.home.Frames.placeholder(this, poster, row.icon());
         if (entry != null && entry.poster != null) {
             com.brouken.player.online.Posters.load(poster,
-                    com.brouken.player.online.Posters.url(entry.poster), R.drawable.ic_movie_24dp);
+                    com.brouken.player.online.Posters.url(entry.poster), row.icon());
         }
         ((TextView) content.findViewById(R.id.recent_menu_title)).setText(row.text);
         final TextView file = content.findViewById(R.id.recent_menu_file);
@@ -864,9 +987,9 @@ public class HomeActivity extends AppCompatActivity {
         if (row.local) {
             file.setVisibility(View.GONE);
             if (row.poster == null) {
-                frames.into(this, poster, uri, R.drawable.ic_movie_24dp);
+                frames.into(this, poster, uri, row.icon());
             } else {
-                com.brouken.player.online.Posters.load(poster, row.poster, R.drawable.ic_movie_24dp);
+                com.brouken.player.online.Posters.load(poster, row.poster, row.icon());
             }
         }
         pinItem.setText(row.pinned ? R.string.recent_unpin : R.string.recent_pin);
@@ -877,7 +1000,7 @@ public class HomeActivity extends AppCompatActivity {
                     : History.setPinned(preferences, uri, !row.pinned);
             if (!done) {
                 Toast.makeText(this, getString(R.string.recent_pins_full,
-                        row.local ? Prefs.MAX_PINS_HERE : History.maxPins(preferences)), Toast.LENGTH_LONG).show();
+                        History.maxPins(preferences)), Toast.LENGTH_LONG).show();
                 return;
             }
             render();
@@ -971,13 +1094,44 @@ public class HomeActivity extends AppCompatActivity {
         focusPinFor = folder.id;
         render();
         // the folder has moved; an off-screen row has no view to take focus
-        for (int index = 0; index < rows.size(); index++) {
-            final Row row = rows.get(index);
-            if (row.folder != null && folder.id.equals(row.folder.id)) {
-                bringIntoView(index);
-                break;
+        final int index = rowOfFolder(folder.id);
+        if (index >= 0) {
+            bringIntoView(index);
+        }
+    }
+
+    private static int placeInShelf(final Row row, @Nullable final String id) {
+        if (row.shelf == null || id == null) {
+            return -1;
+        }
+        for (int i = 0; i < row.shelf.size(); i++) {
+            final Row inside = row.shelf.get(i);
+            if (inside.folder != null && id.equals(inside.folder.id)) {
+                return i;
             }
         }
+        return -1;
+    }
+
+    // the list row holding a folder: its own, or the sideways row it sits in
+    private int rowOfFolder(@Nullable final String id) {
+        if (id == null) {
+            return -1;
+        }
+        for (int i = 0; i < rows.size(); i++) {
+            final Row row = rows.get(i);
+            if (row.folder != null && id.equals(row.folder.id)) {
+                return i;
+            }
+            if (row.shelf != null) {
+                for (final Row inside : row.shelf) {
+                    if (inside.folder != null && id.equals(inside.folder.id)) {
+                        return i;
+                    }
+                }
+            }
+        }
+        return -1;
     }
 
     private void bringIntoView(final int index) {
@@ -1196,10 +1350,30 @@ public class HomeActivity extends AppCompatActivity {
             this.recent = recent;
             this.poster = poster;
             this.postersShown = postersShown;
+            this.audio = uri != null && Library.isAudio(uri, mediaType);
         }
+
+        final boolean audio;
+
+        int icon() {
+            return audio ? R.drawable.ic_audio_track_24dp : R.drawable.ic_movie_24dp;
+        }
+
+        @Nullable
+        List<Row> shelf;
 
         static Row header(final String text) {
             return new Row(TYPE_HEADER, text, null, null, false, null, null);
+        }
+
+        static Row shelf(final List<Row> items) {
+            final Row row = new Row(TYPE_SHELF, "", null, null, false, null, null);
+            row.shelf = items;
+            return row;
+        }
+
+        static Row chips() {
+            return new Row(TYPE_CHIPS, "", null, null, false, null, null);
         }
 
         static Row folder(final Library.Folder folder, final boolean pinned) {
@@ -1232,13 +1406,21 @@ public class HomeActivity extends AppCompatActivity {
 
     private final class Adapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
+        private final List<Row> items;
+        private final boolean inShelf;
+
+        Adapter(final List<Row> items, final boolean inShelf) {
+            this.items = items;
+            this.inShelf = inShelf;
+        }
+
         @Override
         public int getItemViewType(final int position) {
-            final int type = rows.get(position).type;
-            if (!wall || type == TYPE_HEADER) {
+            final int type = items.get(position).type;
+            if (!wall || type == TYPE_HEADER || type == TYPE_SHELF || type == TYPE_CHIPS) {
                 return type;
             }
-            if (rows.get(position).recent || rows.get(position).local
+            if (items.get(position).recent || items.get(position).local
                     || cards && type == TYPE_VIDEO) {
                 return TYPE_POSTER_TILE;
             }
@@ -1251,6 +1433,10 @@ public class HomeActivity extends AppCompatActivity {
                                                           final int viewType) {
             final LayoutInflater inflater = LayoutInflater.from(parent.getContext());
             switch (viewType) {
+                case TYPE_SHELF:
+                    return new ShelfHolder(parent.getContext());
+                case TYPE_CHIPS:
+                    return new ChipsHolder(parent.getContext());
                 case TYPE_HEADER:
                     final View header = inflater.inflate(R.layout.home_item_header, parent, false);
                     if (wall) {
@@ -1280,7 +1466,22 @@ public class HomeActivity extends AppCompatActivity {
         @Override
         public void onBindViewHolder(@NonNull final RecyclerView.ViewHolder holder,
                                      final int position) {
-            final Row row = rows.get(position);
+            final Row row = items.get(position);
+            if (inShelf) {
+                final ViewGroup.LayoutParams params = holder.itemView.getLayoutParams();
+                if (params != null) {
+                    params.width = shelfTileWidth(row);
+                    holder.itemView.setLayoutParams(params);
+                }
+            }
+            if (holder instanceof ShelfHolder) {
+                ((ShelfHolder) holder).bind(row);
+                return;
+            }
+            if (holder instanceof ChipsHolder) {
+                ((ChipsHolder) holder).bind();
+                return;
+            }
             if (holder instanceof HeaderHolder) {
                 ((HeaderHolder) holder).text.setText(row.text);
             } else if (holder instanceof FolderHolder) {
@@ -1298,9 +1499,176 @@ public class HomeActivity extends AppCompatActivity {
 
         @Override
         public int getItemCount() {
-            return rows.size();
+            return items.size();
         }
     }
+
+    private final class ShelfHolder extends RecyclerView.ViewHolder {
+        final RecyclerView shelf;
+
+        ShelfHolder(final android.content.Context context) {
+            super(new RecyclerView(context));
+            shelf = (RecyclerView) itemView;
+            shelf.setLayoutParams(new RecyclerView.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            shelf.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false));
+            shelf.setClipToPadding(false);
+            shelf.setItemAnimator(null);
+            // the cards take focus, not the row around them
+            shelf.setFocusable(false);
+        }
+
+        void bind(final Row row) {
+            shelf.setAdapter(new Adapter(row.shelf == null
+                    ? java.util.Collections.<Row>emptyList() : row.shelf, true));
+        }
+    }
+
+    private final class ChipsHolder extends RecyclerView.ViewHolder {
+        final android.widget.LinearLayout strip;
+
+        ChipsHolder(final android.content.Context context) {
+            super(new android.widget.HorizontalScrollView(context));
+            final android.widget.HorizontalScrollView scroll = (android.widget.HorizontalScrollView) itemView;
+            scroll.setLayoutParams(new RecyclerView.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            scroll.setHorizontalScrollBarEnabled(false);
+            scroll.setFocusable(false);
+            strip = new android.widget.LinearLayout(context);
+            strip.setPaddingRelative(dp(wall ? 4 : 12), dp(8), dp(12), dp(4));
+            scroll.addView(strip);
+        }
+
+        void bind() {
+            strip.removeAllViews();
+            chip(R.string.home_chip_online, PREF_SHOW_ONLINE);
+            chip(R.string.home_chip_here, PREF_SHOW_HERE);
+            chip(R.string.home_chip_audio, PREF_SHOW_AUDIO);
+            chip(R.string.home_section_pinned, PREF_SHOW_FAVOURITES);
+            chip(R.string.home_section_folders, PREF_SHOW_FOLDERS);
+        }
+
+        private void chip(final int label, final String key) {
+            final boolean on = PREF_SHOW_AUDIO.equals(key) ? audioShown() : preferences.getBoolean(key, true);
+            final TextView chip = new TextView(strip.getContext());
+            chip.setText(label);
+            chip.setTextSize(14);
+            chip.setFocusable(true);
+            chip.setClickable(true);
+            chip.setGravity(android.view.Gravity.CENTER);
+            chip.setMinHeight(dp(36));
+            chip.setPaddingRelative(dp(14), 0, dp(14), 0);
+            final int accent = Accent.color(HomeActivity.this);
+            final int onAccent = androidx.core.graphics.ColorUtils.calculateLuminance(accent) > 0.4
+                    ? 0xFF1E1E1E : 0xFFFFFFFF;
+            final android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+            shape.setCornerRadius(dp(18));
+            if (on) {
+                shape.setColor(accent);
+                chip.setTextColor(onAccent);
+            } else {
+                shape.setColor(android.graphics.Color.TRANSPARENT);
+                shape.setStroke(dp(1), textSecondary());
+                chip.setTextColor(textSecondary());
+            }
+            final android.graphics.drawable.GradientDrawable focus = new android.graphics.drawable.GradientDrawable();
+            focus.setCornerRadius(dp(18));
+            focus.setColor(on ? accent : android.graphics.Color.TRANSPARENT);
+            focus.setStroke(dp(3), Utils.isTvBox(HomeActivity.this) ? android.graphics.Color.WHITE : accent);
+            final android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
+            states.addState(new int[]{android.R.attr.state_focused}, focus);
+            states.addState(new int[]{}, shape);
+            chip.setBackground(states);
+            chip.setContentDescription(getString(label));
+            chip.setSelected(on);
+            // found again after a rescan redraws the row
+            chip.setTag(key);
+            chip.setOnClickListener(view -> {
+                if (PREF_SHOW_AUDIO.equals(key)) {
+                    toggleAudio(!on);
+                    return;
+                }
+                preferences.edit().putBoolean(key, !on).apply();
+                focusChip = key;
+                render();
+            });
+            final android.widget.LinearLayout.LayoutParams params = new android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.setMarginEnd(dp(8));
+            strip.addView(chip, params);
+            if (key.equals(focusChip)) {
+                focusChip = null;
+                chip.post(chip::requestFocus);
+            }
+        }
+    }
+
+    // Keep vertical D-pad navigation between sections and the toolbar.
+    @Override
+    public boolean dispatchKeyEvent(final android.view.KeyEvent event) {
+        if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && list != null
+                && (event.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_UP
+                || event.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_DOWN)) {
+            final View focused = getCurrentFocus();
+            if (focused != null && focused != list && isInside(focused, list)) {
+                final boolean up = event.getKeyCode() == android.view.KeyEvent.KEYCODE_DPAD_UP;
+                final View next = straightAcross(focused, up);
+                if (next != null) {
+                    next.requestFocus();
+                    return true;
+                }
+                if (up && !list.canScrollVertically(-1)) {
+                    searchButton.requestFocus();
+                    return true;
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private static boolean isInside(final View view, final View parent) {
+        for (android.view.ViewParent at = view.getParent(); at != null; at = at.getParent()) {
+            if (at == parent) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // the nearest row on screen above or below, then the item closest to straight over or under;
+    // null when that row is off screen, so the list scrolls to it as before
+    @Nullable
+    private View straightAcross(final View focused, final boolean up) {
+        final android.graphics.Rect from = new android.graphics.Rect();
+        focused.getGlobalVisibleRect(from);
+        final java.util.ArrayList<View> candidates = new java.util.ArrayList<>();
+        list.addFocusables(candidates, up ? View.FOCUS_UP : View.FOCUS_DOWN);
+        View best = null;
+        int bestRow = Integer.MAX_VALUE;
+        int bestSide = Integer.MAX_VALUE;
+        final android.graphics.Rect at = new android.graphics.Rect();
+        for (final View candidate : candidates) {
+            if (candidate == focused || isInside(focused, candidate) || !candidate.getGlobalVisibleRect(at)
+                    || at.height() < candidate.getHeight() / 2) {
+                continue;
+            }
+            final int row = up ? from.top - at.bottom : at.top - from.bottom;
+            if (row < -dp(2)) {
+                continue;
+            }
+            final int side = Math.abs(at.centerX() - from.centerX());
+            if (row < bestRow - dp(8) || (Math.abs(row - bestRow) <= dp(8) && side < bestSide)) {
+                best = candidate;
+                bestRow = row;
+                bestSide = side;
+            }
+        }
+        return best;
+    }
+
+    // a tapped switch keeps the focus once the list is rebuilt
+    @Nullable
+    private String focusChip;
 
     private static final class HeaderHolder extends RecyclerView.ViewHolder {
         final TextView text;
@@ -1406,21 +1774,21 @@ public class HomeActivity extends AppCompatActivity {
             if (!row.postersShown) {
                 shapeIcon(28, 28, 0, 0, 0, 0);
                 com.brouken.player.home.Frames.placeholder(
-                        HomeActivity.this, icon, R.drawable.ic_movie_24dp);
+                        HomeActivity.this, icon, row.icon());
                 return;
             }
             if (row.poster == null) {
                 // the 24dp icon 2dp in from the left, as in a folder's 28dp square
                 shapeIcon(40, 60, 2, 18, 14, 18);
                 com.brouken.player.home.Frames.placeholder(
-                        HomeActivity.this, icon, R.drawable.ic_movie_24dp);
+                        HomeActivity.this, icon, row.icon());
                 return;
             }
             shapeIcon(40, 60, 0, 0, 0, 0);
             icon.setClipToOutline(true);
             com.brouken.player.home.Frames.placeholder(
-                    HomeActivity.this, icon, R.drawable.ic_movie_24dp);
-            com.brouken.player.online.Posters.load(icon, row.poster, R.drawable.ic_movie_24dp);
+                    HomeActivity.this, icon, row.icon());
+            com.brouken.player.online.Posters.load(icon, row.poster, row.icon());
         }
 
         private void shapeIcon(final int widthDp, final int heightDp, final int left,
@@ -1452,11 +1820,11 @@ public class HomeActivity extends AppCompatActivity {
                 } else {
                     shapeIcon(64, 36, 0, 0, 0, 0);
                     if (row.uri != null && !History.isNetworkUri(row.uri)) {
-                        frames.into(HomeActivity.this, icon, row.uri, R.drawable.ic_movie_24dp);
+                        frames.into(HomeActivity.this, icon, row.uri, row.icon());
                     } else {
                         icon.setTag(null);
                         com.brouken.player.home.Frames.placeholder(
-                                HomeActivity.this, icon, R.drawable.ic_movie_24dp);
+                                HomeActivity.this, icon, row.icon());
                     }
                 }
             }
@@ -1568,7 +1936,8 @@ public class HomeActivity extends AppCompatActivity {
         grid.setSpanSizeLookup(new androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup() {
             @Override
             public int getSpanSize(final int position) {
-                if (position >= rows.size() || rows.get(position).type == TYPE_HEADER) {
+                if (position >= rows.size() || rows.get(position).type == TYPE_HEADER
+                        || rows.get(position).type == TYPE_SHELF || rows.get(position).type == TYPE_CHIPS) {
                     return grid.getSpanCount();
                 }
                 // folders, films on this device and, in Cards, a folder's videos line up with Recent's cards
@@ -1787,13 +2156,13 @@ public class HomeActivity extends AppCompatActivity {
             if (row.local && row.poster == null) {
                 // a poster still loading for a recycled card must not land on this one
                 com.brouken.player.online.Posters.forget(image);
-                frames.into(HomeActivity.this, image, row.uri, R.drawable.ic_movie_24dp, true);
+                frames.into(HomeActivity.this, image, row.uri, row.icon(), true);
             } else {
                 // nor a frame
                 image.setTag(null);
                 com.brouken.player.home.Frames.placeholder(
-                        HomeActivity.this, image, R.drawable.ic_movie_24dp);
-                com.brouken.player.online.Posters.load(image, row.poster, R.drawable.ic_movie_24dp);
+                        HomeActivity.this, image, row.icon());
+                com.brouken.player.online.Posters.load(image, row.poster, row.icon());
             }
             progress.setVisibility(row.progress >= 0 ? View.VISIBLE : View.GONE);
             progress.setProgress(Math.max(0, row.progress));
@@ -1838,10 +2207,10 @@ public class HomeActivity extends AppCompatActivity {
             watched.setVisibility(watched(row) ? View.VISIBLE : View.GONE);
             com.brouken.player.online.Posters.forget(image);
             if (row.uri != null && !History.isNetworkUri(row.uri)) {
-                frames.into(HomeActivity.this, image, row.uri, R.drawable.ic_movie_24dp, true);
+                frames.into(HomeActivity.this, image, row.uri, row.icon(), true);
             } else {
                 image.setTag(null);
-                com.brouken.player.home.Frames.placeholder(HomeActivity.this, image, R.drawable.ic_movie_24dp);
+                com.brouken.player.home.Frames.placeholder(HomeActivity.this, image, row.icon());
             }
             progress.setVisibility(row.progress >= 0 ? View.VISIBLE : View.GONE);
             progress.setProgress(Math.max(0, row.progress));
@@ -1877,7 +2246,7 @@ public class HomeActivity extends AppCompatActivity {
             name.setText(row.text);
 
             if (row.uri != null && !History.isNetworkUri(row.uri)) {
-                frames.into(HomeActivity.this, image, row.uri, R.drawable.ic_movie_24dp);
+                frames.into(HomeActivity.this, image, row.uri, row.icon());
             } else {
                 final int accent = Accent.color(HomeActivity.this);
                 image.setBackground(new android.graphics.drawable.GradientDrawable(
@@ -1885,7 +2254,7 @@ public class HomeActivity extends AppCompatActivity {
                         new int[]{androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 0x59),
                                 androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 0x1F)}));
                 image.setScaleType(android.widget.ImageView.ScaleType.CENTER);
-                image.setImageResource(R.drawable.ic_movie_24dp);
+                image.setImageResource(row.icon());
                 image.setImageTintList(android.content.res.ColorStateList.valueOf(
                         AppTheme.isNight(HomeActivity.this) ? 0xB3FFFFFF : 0xB3000000));
                 image.setAlpha(1f);

@@ -43,8 +43,11 @@ final class History {
 
     // half as many as Recent shows, and never fewer than the three there always were
     static int maxPins(final int recentCount) {
-        return Math.max(3, Math.max(1, Math.min(30, recentCount)) / 2);
+        return Math.max(3, Math.max(1, Math.min(MAX_RECENT, recentCount)) / 2);
     }
+
+    // the most Recent can show; the setting goes up to this
+    static final int MAX_RECENT = 50;
 
     private static final int MAX_ENTRIES = 100;
 
@@ -374,6 +377,63 @@ final class History {
         } catch (JSONException e) {
             return "";
         }
+    }
+
+    // an app like TorBox makes a new link for each play; the file name it sends ties them together,
+    // so the older entries fold into this one and their links are returned for the saved place
+    static List<String> mergeSameName(final SharedPreferences preferences, @Nullable final Uri uri,
+                                      @Nullable final String name) {
+        final List<String> merged = new ArrayList<>();
+        if (uri == null || name == null || !FilmKey.identifies(name) || !isWeb(uri) || !hasFileEnding(name)) {
+            return merged;
+        }
+        final String wanted = name.trim();
+        final List<Entry> entries = load(preferences);
+        int current = -1;
+        for (int i = 0; i < entries.size(); i++) {
+            if (uri.toString().equals(entries.get(i).uri.toString())) {
+                current = i;
+                break;
+            }
+        }
+        if (current < 0) {
+            return merged;
+        }
+        Entry kept = entries.get(current);
+        for (int i = entries.size() - 1; i >= 0; i--) {
+            final Entry other = entries.get(i);
+            if (i == current || other.nameKind == NAME_RAW || other.name == null
+                    || !wanted.equalsIgnoreCase(other.name.trim()) || samePlace(other.uri, uri)
+                    || !isWeb(other.uri)) {
+                continue;
+            }
+            merged.add(other.uri.toString());
+            kept = new Entry(kept.uri, kept.name, kept.type, kept.time, kept.played || other.played,
+                    kept.nameKind, kept.poster != null ? kept.poster : other.poster,
+                    kept.title != null ? kept.title : other.title, kept.pinned || other.pinned);
+            entries.remove(i);
+            if (i < current) {
+                current--;
+            }
+        }
+        if (!merged.isEmpty()) {
+            entries.set(current, kept);
+            save(preferences, entries);
+        }
+        return merged;
+    }
+
+    // only links fold together: a file on the device keeps its own entry
+    private static boolean isWeb(final Uri uri) {
+        final String scheme = uri.getScheme();
+        return "http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme);
+    }
+
+    // a real file name ("Film.2023.mkv"), not a title with dots in it ("S.W.A.T. S01E02")
+    private static boolean hasFileEnding(final String name) {
+        final String trimmed = name.trim();
+        final String ending = trimmed.substring(trimmed.lastIndexOf('.') + 1);
+        return ending.matches("[A-Za-z0-9]{2,4}");
     }
 
     static void rename(final SharedPreferences preferences, @Nullable final Uri uri,

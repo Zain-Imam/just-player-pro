@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_chip_audio">Âm thanh</string>
+    <string name="home_audio_permission">Tệp âm thanh cần quyền truy cập nhạc và âm thanh để hiện trên Trang chủ</string>
+    <string name="home_audio_one">1 tệp âm thanh</string>
+    <string name="home_audio_many">%1$d tệp âm thanh</string>
+    <string name="home_files_many">%1$d tệp</string>
+</resources>

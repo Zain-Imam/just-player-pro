@@ -55,21 +55,10 @@
 
       </LinearLayout>
 
-      <!-- scrolls because the buttons do not fit in portrait -->
-      <HorizontalScrollView
-          android:id="@+id/basic_controls_scroll"
+      <LinearLayout android:id="@+id/exo_basic_controls"
           android:layout_width="0dp"
           android:layout_height="match_parent"
           android:layout_weight="1"
-          android:fillViewport="true"
-          android:scrollbars="none"
-          android:requiresFadingEdge="horizontal"
-          android:fadingEdgeLength="24dp"
-          android:layoutDirection="ltr">
-
-      <LinearLayout android:id="@+id/exo_basic_controls"
-          android:layout_width="wrap_content"
-          android:layout_height="match_parent"
           android:gravity="end|center_vertical"
           android:layoutDirection="ltr">
 
@@ -90,6 +79,11 @@
             android:src="@drawable/ic_audio_track_24dp"
             android:contentDescription="@string/audio_menu_title"/>
 
+        <ImageButton android:id="@+id/audio_shuffle"
+            style="@style/ExoStyledControls.Button.Bottom"
+            android:src="@drawable/exo_styled_controls_shuffle_off"
+            android:visibility="gone"/>
+
         <ImageButton android:id="@+id/exo_settings"
             style="@style/ExoStyledControls.Button.Bottom.Settings"/>
 
@@ -100,7 +94,10 @@
             style="@style/ExoStyledControls.Button.Bottom.OverflowShow"/>
 
       </LinearLayout>
-      </HorizontalScrollView>
+
+      <ImageButton android:id="@+id/control_bar_toggle"
+          style="@style/ExoStyledControls.Button.Bottom"
+          android:focusable="true" />
 
     </LinearLayout>
 

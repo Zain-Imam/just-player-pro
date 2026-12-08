@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_start_place">Quando um filme tem um ponto salvo</string>
+    <string name="start_place_resume">Continuar</string>
+    <string name="start_place_ask">Perguntar sempre</string>
+    <string name="home_chip_online">Online</string>
+    <string name="home_chip_here">Neste aparelho</string>
+    <string name="pref_home_shelves">Seções em fileiras</string>
+    <string name="pref_home_shelves_summary">Em Galeria e Cartões, cada seção rola para o lado, como numa TV</string>
+    <string name="pref_home_switches">Botões de seções</string>
+    <string name="pref_home_switches_summary">Online, Neste aparelho, Favoritos e Pastas no topo do Início, cada um mostrado ou escondido com um toque</string>
+    <string name="osd_film_details">Detalhes do filme</string>
+    <string name="film_up_next">A seguir: %s</string>
+    <string name="film_play_next">Reproduzir o próximo</string>
+    <string name="video_resize_own">Próprio, %s</string>
+    <string name="video_resize_set_own">Seu próprio formato…</string>
+    <string name="video_resize_own_invalid">Digite um formato como 21:9 ou 1.85</string>
+    <string name="video_resize_hold_remove">Mantenha pressionado para remover</string>
+    <string name="video_resize_remove_own">Remover</string>
+    <string name="video_resize_zoom">Zoom</string>
+    <string name="video_resize_zoom_detail">Faça pinça, ou para cima e para baixo no controle; arraste com dois dedos, ou esquerda e direita, para mover a imagem</string>
+    <string name="pref_rewind_after_pause">Voltar um pouco após uma pausa longa</string>
+    <string name="rewind_off">Desligado</string>
+    <string name="pref_still_watching">Perguntar antes do próximo episódio</string>
+    <string name="pref_still_watching_summary">Depois de três seguidos sem nada apertado</string>
+    <string name="still_watching_title">Ainda está assistindo?</string>
+    <string name="still_watching_go_on">Reproduzir o próximo</string>
+    <string name="still_watching_stop">Parar</string>
+    <string name="pref_even_volume">Volume equilibrado</string>
+    <string name="pref_even_volume_summary">Vozes baixas mais altas e cenas altas mais baixas, no motor Media3</string>
+    <string name="anilist_open">Abrir o AniList</string>
+    <string name="anilist_connect">Conectar</string>
+    <string name="anilist_paste_hint">Cole o código aqui</string>
+    <string name="anilist_phone_steps">Abra o AniList, entre e permita o Just Player Pro. O AniList mostra então um código longo: copie, volte aqui e cole.</string>
+    <string name="anilist_tv_steps">O AniList não tem um código para digitar na TV. No celular ou computador, abra a página em Configurações, Informações online, Configurar pelo celular, e use a parte do AniList.</string>
+    <string name="anilist_setup_note">Abra o AniList, permita o Just Player Pro, copie o código longo e cole aqui.</string>
+    <string name="anilist_bad_token">Esse código não foi aceito. Copie o código inteiro que o AniList mostra e tente de novo.</string>
+    <string name="anilist_connected_as">Conectado como %1$s</string>
+    <string name="osd_look">Aparência e cartão de informações</string>
+    <string name="pref_title_logo">Logo do título</string>
+    <string name="pref_title_logo_summary">O letreiro do filme ou série na barra de cima, quando conhecido</string>
+</resources>

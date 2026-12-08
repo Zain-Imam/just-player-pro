@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">Nền sau chữ</string>
+    <string name="subbox_box_color">Màu nền</string>
+    <string name="subbox_color_black">Đen</string>
+    <string name="subbox_color_grey">Xám đậm</string>
+    <string name="subbox_color_navy">Xanh navy</string>
+    <string name="subbox_color_white">Trắng</string>
+    <string name="subbox_color_yellow">Vàng</string>
+    <string name="subbox_see_through">Độ trong suốt của nền</string>
+    <string name="subbox_radius">Bo góc</string>
+    <string name="subbox_radius_detail">Chỉ Media3. mpv vẽ nền góc vuông.</string>
+    <string name="subbox_outline">Độ dày viền chữ</string>
+    <string name="subbox_outline_off">Tắt</string>
+    <string name="subbox_text_see_through">Độ trong suốt của chữ</string>
+    <string name="subbox_percent">%1$d%%</string>
+</resources>

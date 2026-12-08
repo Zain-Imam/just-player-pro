@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_start_place">Bir filmin kayıtlı yeri olduğunda</string>
+    <string name="start_place_resume">Devam et</string>
+    <string name="start_place_ask">Her seferinde sor</string>
+    <string name="home_chip_online">Çevrimiçi</string>
+    <string name="home_chip_here">Bu cihazda</string>
+    <string name="pref_home_shelves">Bölümler satır halinde</string>
+    <string name="pref_home_shelves_summary">Galeri ve Kartlar’da her bölüm, televizyondaki gibi yana kayar</string>
+    <string name="pref_home_switches">Bölüm anahtarları</string>
+    <string name="pref_home_switches_summary">Çevrimiçi, Bu cihazda, Favoriler ve Klasörler Ana sayfanın üstünde, her biri bir dokunuşla gösterilir ya da gizlenir</string>
+    <string name="osd_film_details">Film ayrıntıları</string>
+    <string name="film_up_next">Sıradaki: %s</string>
+    <string name="film_play_next">Sıradakini oynat</string>
+    <string name="video_resize_own">Kendi oranın, %s</string>
+    <string name="video_resize_set_own">Kendi oranın…</string>
+    <string name="video_resize_own_invalid">21:9 ya da 1.85 gibi bir oran yaz</string>
+    <string name="video_resize_hold_remove">Kaldırmak için basılı tutun</string>
+    <string name="video_resize_remove_own">Kaldır</string>
+    <string name="video_resize_zoom">Yakınlaştır</string>
+    <string name="video_resize_zoom_detail">İki parmakla sıkıştır ya da kumandada yukarı ve aşağı; resmi kaydırmak için iki parmakla sürükle ya da sola ve sağa bas</string>
+    <string name="pref_rewind_after_pause">Uzun duraklatmadan sonra geri sar</string>
+    <string name="rewind_off">Kapalı</string>
+    <string name="pref_still_watching">Sonraki bölümden önce sor</string>
+    <string name="pref_still_watching_summary">Hiçbir tuşa basılmadan üç bölümden sonra</string>
+    <string name="still_watching_title">Hâlâ izliyor musun?</string>
+    <string name="still_watching_go_on">Sıradakini oynat</string>
+    <string name="still_watching_stop">Durdur</string>
+    <string name="pref_even_volume">Dengeli ses</string>
+    <string name="pref_even_volume_summary">Kısık sesler yükselir, gürültülü sahneler alçalır; Media3 motorunda</string>
+    <string name="anilist_open">AniList’i aç</string>
+    <string name="anilist_connect">Bağlan</string>
+    <string name="anilist_paste_hint">Kodu buraya yapıştır</string>
+    <string name="anilist_phone_steps">AniList’i aç, giriş yap ve Just Player Pro’ya izin ver. AniList uzun bir kod gösterir: kopyala, buraya dön ve yapıştır.</string>
+    <string name="anilist_tv_steps">AniList’in televizyonda yazılacak bir kodu yok. Telefonunda ya da bilgisayarında Ayarlar, Çevrimiçi bilgiler, Telefondan kur sayfasını aç ve AniList bölümünü kullan.</string>
+    <string name="anilist_setup_note">AniList’i aç, Just Player Pro’ya izin ver, gösterilen uzun kodu kopyala ve buraya yapıştır.</string>
+    <string name="anilist_bad_token">Bu kod kabul edilmedi. AniList’in gösterdiği kodun tamamını kopyala ve yeniden dene.</string>
+    <string name="anilist_connected_as">%1$s olarak bağlı</string>
+    <string name="osd_look">Görünüm ve bilgi kartı</string>
+    <string name="pref_title_logo">Başlık logosu</string>
+    <string name="pref_title_logo_summary">Bilindiğinde filmin ya da dizinin kendi yazısı üst çubukta</string>
+</resources>

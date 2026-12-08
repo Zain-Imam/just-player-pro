@@ -1,4 +1,4 @@
-The binary ffmpeg extension was build with following decoders:
+The FFmpeg extension includes these decoders.
 
 ```
 ENABLED_DECODERS=(vorbis opus flac alac pcm_mulaw pcm_alaw mp3 amrnb amrwb aac ac3 eac3 dca mlp truehd)
@@ -6,14 +6,13 @@ ENABLED_DECODERS=(vorbis opus flac alac pcm_mulaw pcm_alaw mp3 amrnb amrwb aac a
 
 Complete [build instructions](https://github.com/androidx/media/blob/release/libraries/decoder_ffmpeg/README.md).
 
-To assemble ``.aar``:
+Run this task to build the AAR.
 
 ```
 ./gradlew :extension-ffmpeg:bundleReleaseAar
 ```
 
-`lib-exoplayer-hls-release.aar` is Maven's `media3-exoplayer-hls` 1.10.0 with only `HlsChunkSource`
-recompiled: the 1.10.0 tag plus upstream commit d5f9971ad4 (androidx/media#3161, shipped in 1.10.1).
-Without it, a failed playlist or segment load on a stream whose variants are not all selected
-(an audio-only variant is enough) crashes the playback thread instead of retrying. Go back to the
-Maven module when Media3 moves to 1.10.1 or later.
+The patched ExoPlayer and decoder AARs come from Just Player's Media3 1.11.1 build
+(moneytoo/Player commit aa85148). The patched UI AAR is carried over from the 1.10.0-rc01
+update and is covered by the linkage test. HLS and the other Maven modules use the
+`media3_version` in `app/build.gradle`.

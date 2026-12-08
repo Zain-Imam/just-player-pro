@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">टेक्स्ट के पीछे बॉक्स</string>
+    <string name="subbox_box_color">बॉक्स का रंग</string>
+    <string name="subbox_color_black">काला</string>
+    <string name="subbox_color_grey">गहरा स्लेटी</string>
+    <string name="subbox_color_navy">नेवी</string>
+    <string name="subbox_color_white">सफ़ेद</string>
+    <string name="subbox_color_yellow">पीला</string>
+    <string name="subbox_see_through">बॉक्स की पारदर्शिता</string>
+    <string name="subbox_radius">गोल कोने</string>
+    <string name="subbox_radius_detail">केवल Media3. mpv चौकोर बॉक्स बनाता है।</string>
+    <string name="subbox_outline">आउटलाइन की मोटाई</string>
+    <string name="subbox_outline_off">बंद</string>
+    <string name="subbox_text_see_through">टेक्स्ट की पारदर्शिता</string>
+    <string name="subbox_percent">%1$d%%</string>
+</resources>

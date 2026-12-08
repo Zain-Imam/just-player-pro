@@ -51,7 +51,7 @@ repository, so anyone may rebuild it against their own copies.
 | Library | Licence | Source |
 |---|---|---|
 | **AndroidX Media3 / ExoPlayer** — including the patched `lib-exoplayer`, `lib-ui` and decoder AARs in `app/libs/` | Apache-2.0 | https://github.com/androidx/media |
-| **AndroidX** — core, appcompat, preference, recyclerview, coordinatorlayout | Apache-2.0 | https://github.com/androidx/androidx |
+| **AndroidX** — core, appcompat, preference, recyclerview, coordinatorlayout, documentfile | Apache-2.0 | https://github.com/androidx/androidx |
 | **Material Components for Android** | Apache-2.0 | https://github.com/material-components/material-components-android |
 | **OkHttp** | Apache-2.0 | https://github.com/square/okhttp |
 | **ZXing** (`core`, for the QR code on the setup screen) | Apache-2.0 | https://github.com/zxing/zxing |

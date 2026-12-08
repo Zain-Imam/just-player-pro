@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_bar_mode">Thanh điều khiển dưới</string>
+    <string name="controls_bar_open">Luôn mở</string>
+    <string name="controls_bar_remember">Ghi nhớ trạng thái mở hoặc đóng</string>
+    <string name="controls_bar_closed">Bắt đầu khi thu gọn</string>
+    <string name="controls_bar_show">Hiện các nút phía dưới</string>
+    <string name="controls_bar_hide">Ẩn các nút phía dưới</string>
+    <string name="controls_name_shuffle">Phát ngẫu nhiên</string>
+</resources>

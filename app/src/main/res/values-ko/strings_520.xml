@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_start_place">저장된 위치가 있는 영화를 열 때</string>
+    <string name="start_place_resume">이어서 보기</string>
+    <string name="start_place_ask">매번 묻기</string>
+    <string name="home_chip_online">온라인</string>
+    <string name="home_chip_here">이 기기</string>
+    <string name="pref_home_shelves">섹션을 가로 줄로</string>
+    <string name="pref_home_shelves_summary">갤러리와 카드에서 각 섹션이 TV처럼 옆으로 스크롤됩니다</string>
+    <string name="pref_home_switches">섹션 스위치</string>
+    <string name="pref_home_switches_summary">홈 위쪽에 온라인, 이 기기, 즐겨찾기, 폴더를 두고 탭 한 번으로 보이거나 숨깁니다</string>
+    <string name="osd_film_details">영화 정보</string>
+    <string name="film_up_next">다음: %s</string>
+    <string name="film_play_next">다음 재생</string>
+    <string name="video_resize_own">직접 설정, %s</string>
+    <string name="video_resize_set_own">직접 비율 설정…</string>
+    <string name="video_resize_own_invalid">21:9 또는 1.85처럼 입력하세요</string>
+    <string name="video_resize_hold_remove">길게 눌러 삭제</string>
+    <string name="video_resize_remove_own">삭제</string>
+    <string name="video_resize_zoom">확대</string>
+    <string name="video_resize_zoom_detail">핀치하거나 리모컨의 위아래; 화면을 옮기려면 두 손가락으로 끌거나 왼쪽과 오른쪽</string>
+    <string name="pref_rewind_after_pause">오래 멈춘 뒤 조금 되감기</string>
+    <string name="rewind_off">끄기</string>
+    <string name="pref_still_watching">다음 에피소드 전에 묻기</string>
+    <string name="pref_still_watching_summary">아무것도 누르지 않고 세 편 연속 재생한 뒤</string>
+    <string name="still_watching_title">계속 보고 계신가요?</string>
+    <string name="still_watching_go_on">다음 재생</string>
+    <string name="still_watching_stop">중지</string>
+    <string name="pref_even_volume">고른 음량</string>
+    <string name="pref_even_volume_summary">작은 목소리는 크게, 큰 장면은 작게. Media3 엔진에서</string>
+    <string name="anilist_open">AniList 열기</string>
+    <string name="anilist_connect">연결</string>
+    <string name="anilist_paste_hint">여기에 코드를 붙여 넣으세요</string>
+    <string name="anilist_phone_steps">AniList를 열고 로그인한 뒤 Just Player Pro를 허용하세요. AniList가 긴 코드를 보여 주면 복사해서 여기로 돌아와 붙여 넣으세요.</string>
+    <string name="anilist_tv_steps">AniList에는 TV에서 입력할 코드가 없습니다. 휴대폰이나 컴퓨터에서 설정, 온라인 정보, 휴대폰으로 설정 페이지를 열고 AniList 부분을 사용하세요.</string>
+    <string name="anilist_setup_note">AniList를 열고 Just Player Pro를 허용한 뒤, 보이는 긴 코드를 복사해 여기에 붙여 넣으세요.</string>
+    <string name="anilist_bad_token">코드가 받아들여지지 않았습니다. AniList가 보여 주는 코드 전체를 복사해 다시 시도하세요.</string>
+    <string name="anilist_connected_as">%1$s(으)로 연결됨</string>
+    <string name="osd_look">모양과 정보 카드</string>
+    <string name="pref_title_logo">제목 로고</string>
+    <string name="pref_title_logo_summary">작품을 알 때 위쪽 막대에 작품 고유의 로고 표시</string>
+</resources>

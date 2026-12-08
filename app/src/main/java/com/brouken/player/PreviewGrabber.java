@@ -21,7 +21,7 @@ import androidx.annotation.Nullable;
 import androidx.media3.datasource.DataSource;
 import androidx.media3.datasource.DefaultDataSource;
 import androidx.media3.datasource.DefaultHttpDataSource;
-import androidx.media3.exoplayer.MediaExtractorCompat;
+import androidx.media3.inspector.MediaExtractorCompat;
 import androidx.media3.extractor.DefaultExtractorsFactory;
 
 import java.nio.ByteBuffer;

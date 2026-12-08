@@ -12,12 +12,14 @@ import com.brouken.player.R;
 public final class TrackingSettings {
 
     private static final String KEY_SIMKL = "trackingSimkl";
+    private static final String KEY_ANILIST = "trackingAniList";
 
     private TrackingSettings() {
     }
 
     public static void wire(final PreferenceFragmentCompat fragment) {
         wire(fragment, KEY_SIMKL, Tracking.SIMKL);
+        wire(fragment, KEY_ANILIST, Tracking.ANILIST);
         show(fragment);
     }
 
@@ -55,6 +57,7 @@ public final class TrackingSettings {
     // also on return from the browser
     public static void show(final PreferenceFragmentCompat fragment) {
         show(fragment, KEY_SIMKL, Tracking.SIMKL);
+        show(fragment, KEY_ANILIST, Tracking.ANILIST);
     }
 
     private static void show(final PreferenceFragmentCompat fragment, final String key, final String service) {

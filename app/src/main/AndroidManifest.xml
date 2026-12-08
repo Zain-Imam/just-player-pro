@@ -115,6 +115,7 @@
                 <data android:scheme="https" />
 
                 <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
 
                 <!-- streaming manifests are not video/* to Android -->
                 <data android:mimeType="application/x-mpegURL" />

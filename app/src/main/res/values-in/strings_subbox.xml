@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">Kotak di belakang teks</string>
+    <string name="subbox_box_color">Warna kotak</string>
+    <string name="subbox_color_black">Hitam</string>
+    <string name="subbox_color_grey">Abu-abu tua</string>
+    <string name="subbox_color_navy">Biru dongker</string>
+    <string name="subbox_color_white">Putih</string>
+    <string name="subbox_color_yellow">Kuning</string>
+    <string name="subbox_see_through">Transparansi kotak</string>
+    <string name="subbox_radius">Sudut membulat</string>
+    <string name="subbox_radius_detail">Hanya Media3. mpv menggambar kotak bersudut siku.</string>
+    <string name="subbox_outline">Ketebalan garis tepi</string>
+    <string name="subbox_outline_off">Mati</string>
+    <string name="subbox_text_see_through">Transparansi teks</string>
+    <string name="subbox_percent">%1$d%%</string>
+</resources>

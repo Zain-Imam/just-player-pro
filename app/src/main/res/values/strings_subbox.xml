@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subbox_box">Box behind text</string>
+    <string name="subbox_box_color">Box colour</string>
+    <string name="subbox_color_black">Black</string>
+    <string name="subbox_color_grey">Dark grey</string>
+    <string name="subbox_color_navy">Navy</string>
+    <string name="subbox_color_white">White</string>
+    <string name="subbox_color_yellow">Yellow</string>
+    <string name="subbox_see_through">Box see-through</string>
+    <string name="subbox_radius">Rounded corners</string>
+    <string name="subbox_radius_detail">Media3 only. mpv draws square boxes.</string>
+    <string name="subbox_outline">Outline thickness</string>
+    <string name="subbox_outline_off">Off</string>
+    <string name="subbox_text_see_through">Text see-through</string>
+    <string name="subbox_percent">%1$d%%</string>
+    <string name="subbox_dp" translatable="false">%1$d dp</string>
+    <string-array name="subtitle_box_color_entries">
+        <item>@string/subbox_color_black</item>
+        <item>@string/subbox_color_grey</item>
+        <item>@string/subbox_color_navy</item>
+        <item>@string/subbox_color_white</item>
+        <item>@string/subbox_color_yellow</item>
+    </string-array>
+    <!-- stored values; SubtitleBox keeps the colours in this order -->
+    <string-array name="subtitle_box_color_values" translatable="false">
+        <item>black</item>
+        <item>grey</item>
+        <item>navy</item>
+        <item>white</item>
+        <item>yellow</item>
+    </string-array>
+    <!-- stored values; the names shown come from SubtitleBox.outlineNames -->
+    <string-array name="subtitle_outline_values" translatable="false">
+        <item>0</item>
+        <item>0.5</item>
+        <item>1</item>
+        <item>1.5</item>
+        <item>2</item>
+        <item>2.5</item>
+        <item>3</item>
+        <item>3.5</item>
+        <item>4</item>
+    </string-array>
+</resources>

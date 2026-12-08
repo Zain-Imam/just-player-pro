@@ -533,7 +533,7 @@ Tiện ích 1 được đặt sẵn là tiện ích OpenSubtitles chính thức,
     <string name="tracking_send_question">Gửi %1$d video bạn đã đánh dấu đã xem đến %2$s?</string>
     <string name="tracking_send" formatted="false">Gửi</string>
     <string name="watched_auto" formatted="false">Đánh dấu đã xem khi xem xong</string>
-    <string name="watched_auto_desc" formatted="false">Khi đã kết nối, cũng báo cho Simkl bạn xem đến đâu</string>
+    <string name="watched_auto_desc" formatted="false">Khi đã kết nối, cũng báo cho Simkl và AniList bạn đã xem tới đâu</string>
     <string name="film_mark_watched" formatted="false">Đánh dấu đã xem</string>
     <string name="film_watched" formatted="false">Đã xem</string>
     <string name="film_watched_on">Đã xem trên %1$s</string>
