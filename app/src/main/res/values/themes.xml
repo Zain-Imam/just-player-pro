@@ -36,6 +36,13 @@
         <item name="android:statusBarColor">?android:attr/colorBackground</item>
     </style>
 
+    <style name="Amoled" parent="">
+        <item name="android:colorBackground">@android:color/black</item>
+        <item name="android:colorBackgroundFloating">@android:color/black</item>
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="colorSurface">@android:color/black</item>
+    </style>
+
     <!-- Material's bottom sheet needs its own theme here -->
     <style name="Theme.Player.RecentSheet" parent="Theme.MaterialComponents.DayNight.BottomSheetDialog">
         <item name="accentColor">@color/accent_orange</item>

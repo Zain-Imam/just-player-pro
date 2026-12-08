@@ -23,6 +23,7 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
@@ -995,13 +996,25 @@ public class SettingsActivity extends AppCompatActivity {
             }
             final Preference theme = findPreference(AppTheme.PREF_KEY);
             if (theme != null) {
-                // a television is always dark
-                theme.setVisible(!Utils.isTvBox(requireContext()));
+                if (Utils.isTvBox(requireContext())) {
+                    final ListPreference choices = (ListPreference) theme;
+                    choices.setEntries(new CharSequence[]{getString(R.string.pref_app_theme_dark),
+                            getString(R.string.pref_app_theme_amoled)});
+                    choices.setEntryValues(new CharSequence[]{"dark", "amoled"});
+                }
                 theme.setOnPreferenceChangeListener((preference, newValue) -> {
+                    if (newValue.equals(((ListPreference) preference).getValue())) {
+                        return true;
+                    }
+                    final boolean oldAmoled = AppTheme.isAmoled(requireContext());
+                    final int oldMode = AppCompatDelegate.getDefaultNightMode();
                     preference.getSharedPreferences().edit()
                             .putString(AppTheme.PREF_KEY, String.valueOf(newValue)).apply();
-                    // AppCompat recreates the open screens, this one included
                     AppTheme.apply(requireContext());
+                    if (oldAmoled != AppTheme.isAmoled(requireContext())
+                            && oldMode == AppCompatDelegate.getDefaultNightMode()) {
+                        requireActivity().recreate();
+                    }
                     return true;
                 });
             }

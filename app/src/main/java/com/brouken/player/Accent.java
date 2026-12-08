@@ -48,6 +48,7 @@ public final class Accent {
     }
 
     public static void apply(@NonNull final Activity activity) {
+        AppTheme.applyPalette(activity);
         activity.getTheme().applyStyle(overlayFor(stored(activity)), true);
     }
 

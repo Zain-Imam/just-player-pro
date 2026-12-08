@@ -22,6 +22,7 @@ import androidx.preference.PreferenceManager;
 public final class AppTheme {
 
     static final String PREF_KEY = "appTheme";
+    private static final java.util.Map<Activity, Boolean> palettes = new java.util.WeakHashMap<>();
 
     private AppTheme() {
     }
@@ -72,10 +73,38 @@ public final class AppTheme {
         AppCompatDelegate.setDefaultNightMode(mode(value, Utils.isTvBox(context)));
     }
 
+    static boolean isAmoled(final Context context) {
+        return "amoled".equals(PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(PREF_KEY, "dark"));
+    }
+
+    static void applyPalette(final Activity activity) {
+        final boolean amoled = isAmoled(activity);
+        if (activity instanceof AppCompatActivity) {
+            palettes.put(activity, amoled);
+            if (amoled) {
+                activity.getTheme().applyStyle(R.style.Amoled, true);
+                final Window window = activity.getWindow();
+                window.setBackgroundDrawableResource(android.R.color.black);
+                if (Color.alpha(window.getStatusBarColor()) != 0) {
+                    window.setStatusBarColor(Color.BLACK);
+                }
+                if (Color.alpha(window.getNavigationBarColor()) != 0) {
+                    window.setNavigationBarColor(Color.BLACK);
+                }
+            }
+        }
+    }
+
     private static long caughtUpAtMs;
 
     // a screen may come up in the wrong theme; rebuilt, but not twice within seconds
     private static void catchUp(final Activity activity) {
+        final Boolean amoled = palettes.get(activity);
+        if (amoled != null && amoled != isAmoled(activity)) {
+            activity.recreate();
+            return;
+        }
         final int mode = mode(PreferenceManager.getDefaultSharedPreferences(activity)
                 .getString(PREF_KEY, "dark"), Utils.isTvBox(activity));
         if (mode == AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM

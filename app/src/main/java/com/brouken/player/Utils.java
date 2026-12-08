@@ -144,17 +144,28 @@ public class Utils {
         }
     }
 
+    static boolean hideStatusBar(final Context context) {
+        return androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean("hideStatusBar", false);
+    }
+
     public static void toggleSystemUi(final Activity activity, final CustomPlayerView playerView, boolean show) {
         if (show && Showcase.on(activity, Showcase.PREF_HIDE_BARS)) {
             show = false;
         }
+        final boolean hideStatus = hideStatusBar(activity);
         if (Build.VERSION.SDK_INT >= 31) {
             Window window = activity.getWindow();
             if (window != null) {
                 WindowInsetsController windowInsetsController = window.getInsetsController();
                 if (windowInsetsController != null) {
                     if (show) {
-                        windowInsetsController.show(WindowInsets.Type.systemBars());
+                        windowInsetsController.show(WindowInsets.Type.navigationBars());
+                        if (hideStatus) {
+                            windowInsetsController.hide(WindowInsets.Type.statusBars());
+                        } else {
+                            windowInsetsController.show(WindowInsets.Type.statusBars());
+                        }
                     } else {
                         windowInsetsController.hide(WindowInsets.Type.systemBars());
                     }
@@ -164,7 +175,8 @@ public class Utils {
             if (show) {
                 playerView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                         | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | (hideStatus ? View.SYSTEM_UI_FLAG_FULLSCREEN : 0));
             } else {
                 playerView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LOW_PROFILE
                         | View.SYSTEM_UI_FLAG_FULLSCREEN

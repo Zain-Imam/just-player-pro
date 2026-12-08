@@ -44,6 +44,12 @@
             app:key="controlsOrder"
             app:title="@string/pref_controls_order" />
 
+        <SwitchPreferenceCompat
+            app:key="hideStatusBar"
+            app:defaultValue="false"
+            app:summary="@string/pref_hide_status_bar_summary"
+            app:title="@string/pref_hide_status_bar" />
+
         <com.brouken.player.PictureListPreference
             app:key="clockMode"
             app:choiceDescriptions="@array/clock_mode_descriptions"

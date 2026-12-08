@@ -870,7 +870,10 @@ public class PlayerActivity extends Activity {
                     stableSide = Utils.safeSideInset(windowInsets.getStableInsetLeft(),
                             windowInsets.getStableInsetRight(), cutoutLeft, cutoutRight);
                 }
-                clockTop = stableTop + titleViewPaddingVertical + Utils.dpToPx(4);
+                final int cutoutTop = Build.VERSION.SDK_INT >= 28 && windowInsets.getDisplayCutout() != null
+                        ? windowInsets.getDisplayCutout().getSafeInsetTop() : 0;
+                clockTop = (Utils.hideStatusBar(this) ? cutoutTop : stableTop)
+                        + titleViewPaddingVertical + Utils.dpToPx(4);
                 clockEnd = stableSide + titleViewPaddingHorizontal;
                 placeClock();
 
@@ -1286,10 +1289,8 @@ public class PlayerActivity extends Activity {
             registerBackHandling(true);
         }
         updateSubtitleStyle(this);
-        if (Build.VERSION.SDK_INT >= 31) {
-            playerView.removeCallbacks(barsHider);
-            Utils.toggleSystemUi(this, playerView, true);
-        }
+        playerView.removeCallbacks(barsHider);
+        Utils.toggleSystemUi(this, playerView, controllerVisible);
         if (keptPlayingInBackground && player != null) {
             // still playing; rebuilding would restart it from the saved position
             keptPlayingInBackground = false;
@@ -6011,6 +6012,8 @@ public class PlayerActivity extends Activity {
 
 
     private void applyImmediatePreferences() {
+        Utils.toggleSystemUi(this, playerView, controllerVisible);
+        controlView.requestApplyInsets();
         if (youTubeOverlay != null) {
             youTubeOverlay.seekSeconds(mPrefs.doubleTapSeekSeconds);
         }
