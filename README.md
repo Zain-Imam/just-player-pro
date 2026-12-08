@@ -113,7 +113,7 @@ none of it touching the network until you ask.
 | 🎵 | **Music from your device** | Turn on Audio on Home to browse songs, including M4A. Start a song to play through its folder with Previous, Next and Shuffle |
 | ✅ | **What you have watched** | A green tick in Recent and Mark as watched in Film info, at 95% or wherever you set it. Connect Simkl and it follows your Simkl history both ways; connect AniList and anime episodes count up there too |
 | 🔒 | **Sound with the screen off** | Films and streams play on behind the lock screen, with the player's controls, poster and title in the notification shade and on the lock screen |
-| 🎨 | **Three looks, eleven colours** | Classic, Glass or Material You for the player, in any of eleven accent colours, and a dark or light home screen. Change them from the player itself and see each one as you step through it; the film carries on where it was |
+| 🎨 | **Three looks, eleven colours** | Classic, Glass or Material You for the player, with eleven accent colours and a choice of Dark, Black AMOLED, Light or system theme for the app |
 | 🖼 | **Previews while seeking** | Drag the bar, or hold an arrow on a remote, and the frame you are heading for follows along. Files and streams alike |
 | 🎬 | **Info card while paused** | Poster, title, season and episode, date, rating and synopsis, centred on the picture and sized to it. With a free MDBList key, IMDb, Rotten Tomatoes, Metacritic and more as well. More opens Film details at the side: the whole synopsis, cast, scores and the next episode |
 | 🔍 | **Identify what you are watching** | A release name becomes a title through TMDB, with AniList's help for anime. When it is unsure it asks; pick from a grid of posters, then jump straight to an episode |
@@ -356,6 +356,9 @@ languages. Either engine then plays it like any other stream.
   MicroDVD and MPL2 on both engines, including VTT stored inside an MKV or WebM the way FFmpeg
   writes it. Picture subtitles (PGS, VobSub) play inside a file on both, and as separate files on
   mpv, which *Auto* switches to for them.
+* **SAMI subtitles** keep their language tracks, colours and styled text on both engines.
+  Use **Allow access to subtitle folder** in the subtitle menu if Android limits access to
+  files saved beside your videos.
 * **Your pick is remembered.** For each film, on both engines, Off included, and it carries on to the
   next episode. A subtitle you chose wins over the ones the launching app sends.
 * **Customise subtitles.** Adjust text opacity and outline thickness, or turn on a background box
@@ -557,8 +560,10 @@ in: one that stopped answering last week still looked fine until the evening it 
 **Three player styles**: Classic, Glass (frosted bands over the picture) and Material You. **Eleven
 accent colours**, orange by default, run through whichever style you pick: the controls, the seek
 bar and every highlight. The launcher icon stays orange. The first start asks for both, and the
-picture changes as you choose. Home, Settings and the film pages are dark by default and can be
-light, or follow the phone; the player itself always stays dark, and a TV stays dark throughout.
+picture changes as you choose. Home, Settings and the film pages are dark by default. On phones
+and tablets you can choose Black AMOLED, Light or the system theme. TVs offer Dark and Black AMOLED.
+**Settings → Appearance → Hide status bar** keeps the status bar hidden while playback controls
+are visible.
 
 * **Folders as a list, a gallery or cards** — a button inside a folder switches between them, the
   same choice as Settings → Home screen, and new installs start on cards. A folder's own picture
