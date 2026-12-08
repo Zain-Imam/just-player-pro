@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -39,6 +40,14 @@ public final class SamiParser implements SubtitleParser {
     private static final Pattern TAG = Pattern.compile("<[^>]*>");
     // the semicolon is often missing (&nbsp); unknown names are left as written
     private static final Pattern ENTITY = Pattern.compile("&(#[xX][0-9a-fA-F]+|#\\d+|[a-zA-Z]+);?");
+    private static final Pattern SAFE_STYLE = Pattern.compile(
+            "</?(?:b|i|u)>|</font>|<font\\s+color\\s*=\\s*[\"']?#[0-9a-f]{6}[\"']?\\s*>",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern SPACE = Pattern.compile("\\s+");
+    private static final Pattern SAMI_TOKEN = Pattern.compile(
+            SYNC.pattern() + '|' + P_TAG.pattern() + '|' + END.pattern(), Pattern.CASE_INSENSITIVE);
+    private static final Pattern SUBRIP_TIME = Pattern.compile(
+            "(?m)^\\s*\\d+:\\d{2}:\\d{2}[,.]\\d{3}\\s*-->");
 
     @Override
     public void parse(@NonNull byte[] data, @NonNull OutputOptions outputOptions, @NonNull Consumer<CuesWithTiming> output) {
@@ -47,7 +56,13 @@ public final class SamiParser implements SubtitleParser {
 
     @Override
     public void parse(@NonNull byte[] data, int offset, int length, @NonNull OutputOptions outputOptions, @NonNull Consumer<CuesWithTiming> output) {
-        TextCues.output(parse(TextCues.decode(data, offset, length)), outputOptions, output);
+        final String text = TextCues.decode(data, offset, length);
+        if (!SYNC.matcher(text).find() && SUBRIP_TIME.matcher(text).find()) {
+            new EnhancedSubripParser().parse(text.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                    outputOptions, output);
+        } else {
+            TextCues.output(parse(text), outputOptions, output);
+        }
     }
 
     @Override
@@ -78,14 +93,7 @@ public final class SamiParser implements SubtitleParser {
     // the classes used in the body, in order, each with the lang its style gives (else the class)
     @NonNull
     static Map<String, String> languages(@NonNull String source) {
-        final Map<String, String> styled = new HashMap<>();
-        final Matcher style = STYLE_CLASS.matcher(source);
-        while (style.find()) {
-            final Matcher lang = STYLE_LANG.matcher(style.group(2));
-            if (lang.find()) {
-                styled.put(style.group(1).toLowerCase(Locale.ROOT), lang.group(1));
-            }
-        }
+        final Map<String, String> styled = styleLanguages(source);
         final Map<String, String> used = new LinkedHashMap<>();
         final Matcher p = P_TAG.matcher(COMMENT.matcher(source).replaceAll(""));
         while (p.find()) {
@@ -96,6 +104,153 @@ public final class SamiParser implements SubtitleParser {
             }
         }
         return used;
+    }
+
+    private static Map<String, String> styleLanguages(final String source) {
+        final Map<String, String> styled = new HashMap<>();
+        final Matcher firstSync = SYNC.matcher(source);
+        final Matcher style = STYLE_CLASS.matcher(source);
+        if (firstSync.find()) {
+            style.region(0, firstSync.start());
+        }
+        while (style.find()) {
+            final Matcher lang = STYLE_LANG.matcher(style.group(2));
+            if (lang.find()) {
+                styled.put(style.group(1).toLowerCase(Locale.ROOT), lang.group(1));
+            }
+        }
+        return styled;
+    }
+
+    // A file can group SYNC blocks by language and repeat timestamps. Sort each language on
+    // its own and use its empty paragraphs to end cues, including gaps between captions.
+    static Map<String, List<TextCues.Line>> styledTracks(final String source) {
+        final String text = COMMENT.matcher(source).replaceAll("");
+        final Map<String, StyledTrack> events = new LinkedHashMap<>();
+        final Matcher token = SAMI_TOKEN.matcher(text);
+        final Matcher attribute = CLASS.matcher("");
+        final Markup markup = new Markup();
+        long start = -1;
+        int from = 0;
+        int end = text.length();
+        String language = null;
+        while (token.find()) {
+            final String time = token.group(1);
+            final String paragraph = token.group(2);
+            if (time == null && paragraph == null) {
+                end = token.start();
+                break;
+            }
+            if (start >= 0 && (time != null || language != null)) {
+                recordEvent(events, language == null ? "" : language, start,
+                        markup.clean(text.substring(from, token.start())));
+            }
+            if (time != null) {
+                start = Math.max(0, parseLong(time));
+                language = null;
+            } else {
+                language = attribute.reset(paragraph).find()
+                        ? attribute.group(1).toLowerCase(Locale.ROOT) : "";
+            }
+            from = token.end();
+        }
+        if (start >= 0) {
+            recordEvent(events, language == null ? "" : language, start, markup.clean(text.substring(from, end)));
+        }
+
+        final Map<String, List<TextCues.Line>> tracks = new LinkedHashMap<>();
+        final Map<String, String> tags = styleLanguages(source);
+        for (final Map.Entry<String, StyledTrack> track : events.entrySet()) {
+            final List<TextCues.Line> lines = track.getValue().lines();
+            if (!lines.isEmpty()) {
+                final String tag = tags.get(track.getKey());
+                tracks.put(tag == null ? track.getKey() : tag, lines);
+            }
+        }
+        return tracks;
+    }
+
+    private static void recordEvent(final Map<String, StyledTrack> events,
+                                    final String track, final long start, final String caption) {
+        if (start > Long.MAX_VALUE / 1000 - LAST_CUE_MS) {
+            return;
+        }
+        if (track.isEmpty() && caption.isEmpty()) {
+            events.values().forEach(language -> language.add(start, caption));
+        } else {
+            events.computeIfAbsent(track, ignored -> new StyledTrack()).add(start, caption);
+        }
+    }
+
+    private static final class StyledTrack {
+        final TreeMap<Long, String> captions = new TreeMap<>();
+        final Map<Long, Long> ends = new HashMap<>();
+        Long last;
+
+        void add(final long start, final String caption) {
+            if (!caption.isEmpty()) {
+                captions.merge(start, caption, (old, next) -> old.equals(next) ? old : old + '\n' + next);
+                last = start;
+            } else if (last != null && start > last) {
+                ends.merge(last, start, Math::min);
+            }
+        }
+
+        List<TextCues.Line> lines() {
+            final List<TextCues.Line> lines = new ArrayList<>(captions.size());
+            for (final Map.Entry<Long, String> caption : captions.entrySet()) {
+                final long start = caption.getKey();
+                final Long next = captions.higherKey(start);
+                final long end = Math.min(ends.getOrDefault(start,
+                        next != null ? next : start + LAST_CUE_MS), next != null ? next : Long.MAX_VALUE);
+                lines.add(new TextCues.Line(start * 1000, end * 1000, caption.getValue()));
+            }
+            return lines;
+        }
+    }
+
+    private static final class Markup {
+        final Matcher tags = TAG.matcher("");
+        final Matcher breaks = BR.matcher("");
+        final Matcher styles = SAFE_STYLE.matcher("");
+        final Matcher spaces = SPACE.matcher("");
+
+        String clean(final String raw) {
+            final String text = raw.replace("\u200b", "").trim();
+            if (text.isEmpty() || "&nbsp;".equalsIgnoreCase(text) || "&nbsp".equalsIgnoreCase(text)) {
+                return "";
+            }
+            if (text.indexOf('<') < 0) {
+                return plain(text).trim();
+            }
+            tags.reset(text);
+            final StringBuilder out = new StringBuilder();
+            int from = 0;
+            while (tags.find()) {
+                out.append(plain(text.substring(from, tags.start())));
+                final String tag = tags.group();
+                if (breaks.reset(tag).matches()) {
+                    out.append('\n');
+                } else if (styles.reset(tag).matches()) {
+                    out.append(tag.toLowerCase(Locale.ROOT));
+                }
+                from = tags.end();
+            }
+            out.append(plain(text.substring(from)));
+            final StringBuilder lines = new StringBuilder();
+            for (final String line : out.toString().split("\n")) {
+                if (!tags.reset(line).replaceAll("").trim().isEmpty()) {
+                    if (lines.length() > 0) lines.append('\n');
+                    lines.append(line.trim());
+                }
+            }
+            return lines.toString();
+        }
+
+        private String plain(final String raw) {
+            return spaces.reset(decodeEntities(raw).replace('\u00a0', ' ')).replaceAll(" ")
+                    .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+        }
     }
 
     // chosen: one of languages(); null takes the first class used in the body

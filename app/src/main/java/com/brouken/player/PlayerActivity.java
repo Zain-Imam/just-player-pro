@@ -1391,6 +1391,7 @@ public class PlayerActivity extends Activity {
                 player.play();
             }
         }
+        addPreparedSami();
     }
 
     @Override
@@ -2158,16 +2159,13 @@ public class PlayerActivity extends Activity {
                 }
             }
         } else if (requestCode == REQUEST_CHOOSER_SUBTITLE || requestCode == REQUEST_CHOOSER_SUBTITLE_MEDIASTORE) {
-            if (resultCode == RESULT_OK) {
-                Uri uri = data.getData();
-
-                if (requestCode == REQUEST_CHOOSER_SUBTITLE) {
-                    try {
-                        getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    } catch (SecurityException e) {
-                        e.printStackTrace();
-                    }
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                if (SamiSplit.isLocalSami(this, data.getData())) {
+                    attachSami(data.getData(), null, requestCode == REQUEST_CHOOSER_SUBTITLE);
+                    return;
                 }
+                final Uri uri = requestCode == REQUEST_CHOOSER_SUBTITLE
+                        ? keepPickedSubtitle(data.getData()) : data.getData();
 
                 if (subtitleForKeptPlayer) {
                     attachSubtitle(uri);
@@ -2237,7 +2235,9 @@ public class PlayerActivity extends Activity {
             mPrefs.updateSubtitle(uri);
             return uri;
         }
-        uri = Utils.convertToUTF(this, uri);
+        if (!SamiSplit.isLocalSami(this, uri)) {
+            uri = Utils.convertToUTF(this, uri);
+        }
         // null while a remote subtitle downloads; it arrives later
         if (uri != null) {
             mPrefs.updateSubtitle(uri);
@@ -2643,6 +2643,7 @@ public class PlayerActivity extends Activity {
         if (haveMedia) {
             claimLaunchState();
             restoreLaunchMemory();
+            prepareSamiForPlayback();
         }
         final com.brouken.player.ytdlp.WebVideo web = haveMedia ? webVideoFor(mPrefs.mediaUri) : null;
 
@@ -3462,6 +3463,9 @@ public class PlayerActivity extends Activity {
                     showLaunchSubtitle();
                     loadTrackPicks();
                     applyTrackPicks();
+                }
+                if (readySamiMedia != null) {
+                    playerView.post(PlayerActivity.this::addPreparedSami);
                 }
             } else if (state == Player.STATE_ENDED) {
                 // mpv also ends a stream that broke off; only near the end is it the film's
@@ -4789,18 +4793,101 @@ public class PlayerActivity extends Activity {
             };
             intent.putExtra(Intent.EXTRA_MIME_TYPES, supportedMimeTypes);
 
-            if (Build.VERSION.SDK_INT < 30) {
+            if (!isTvBox && Build.VERSION.SDK_INT < 30) {
                 final ComponentName systemComponentName = Utils.getSystemComponent(this, intent);
                 if (systemComponentName != null) {
                     intent.setComponent(systemComponentName);
                 }
             }
 
-            if (intent.resolveActivity(getPackageManager()) != null) {
-                keepPlayerForSubtitlePicker();
+            if (startSubtitlePicker(intent)) {
+                return;
             }
-            safelyStartActivityForResult(intent, REQUEST_CHOOSER_SUBTITLE);
+            final Intent getContent = new Intent(Intent.ACTION_GET_CONTENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("*/*")
+                    .putExtra(Intent.EXTRA_MIME_TYPES, supportedMimeTypes);
+            if (startSubtitlePicker(getContent)) {
+                return;
+            }
+            if (isTvBox && Build.VERSION.SDK_INT < 30) {
+                Utils.alternativeChooser(this, pickerInitialUri, false);
+            } else {
+                showSnack(getText(R.string.error_files_missing).toString(), getContent.toString());
+            }
         }
+    }
+
+    private boolean startSubtitlePicker(final Intent intent) {
+        final Intent picker = isTvBox ? tvSubtitlePicker(intent) : intent;
+        if (picker == null) {
+            return false;
+        }
+        try {
+            keepPlayerForSubtitlePicker();
+            startActivityForResult(picker, REQUEST_CHOOSER_SUBTITLE);
+            return true;
+        } catch (android.content.ActivityNotFoundException | SecurityException e) {
+            keptPlayerForSettings = false;
+            return false;
+        }
+    }
+
+    @Nullable
+    private Intent tvSubtitlePicker(final Intent intent) {
+        final List<ComponentName> unavailable = new ArrayList<>();
+        final List<ComponentName> available = new ArrayList<>();
+        for (final android.content.pm.ResolveInfo result : getPackageManager().queryIntentActivities(
+                intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)) {
+            final android.content.pm.ActivityInfo activity = result.activityInfo;
+            final ComponentName component = new ComponentName(activity.packageName, activity.name);
+            // Android TV can advertise a placeholder that only shows a missing-app message.
+            if ("com.google.android.tv.frameworkpackagestubs".equals(activity.packageName)) {
+                unavailable.add(component);
+            } else {
+                available.add(component);
+            }
+        }
+        if (available.isEmpty()) {
+            return null;
+        }
+        if (available.size() == 1) {
+            return intent.setComponent(available.get(0));
+        }
+        if (unavailable.isEmpty()) {
+            return intent;
+        }
+        final Intent chooser = Intent.createChooser(intent, getText(R.string.open_subtitles));
+        chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, unavailable.toArray(new ComponentName[0]));
+        return chooser;
+    }
+
+    private Uri keepPickedSubtitle(final Uri uri) {
+        if (!ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())) {
+            return uri;
+        }
+        try {
+            getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            return uri;
+        } catch (SecurityException ignored) {
+            // GET_CONTENT pickers may grant access only for the current launch.
+        }
+        if (!PictureSubtitles.isPicture(this, uri)) {
+            if (SamiSplit.isLocalSami(this, uri)) {
+                final Uri copy = SubtitleFiles.copy(this, uri, null, SamiSplit.MAX_BYTES);
+                return copy != null ? copy : uri;
+            }
+            try (java.io.InputStream input = getContentResolver().openInputStream(uri)) {
+                if (input != null) {
+                    final Uri copy = Utils.convertInputStreamToUTF(this, uri, input, true);
+                    if (copy != null) {
+                        return copy;
+                    }
+                }
+            } catch (java.io.IOException | SecurityException ignored) {
+            }
+        }
+        return uri;
     }
 
     private void keepPlayerForSubtitlePicker() {
@@ -5468,7 +5555,6 @@ public class PlayerActivity extends Activity {
             }
         }
 
-        // no folder access: Android's media library lists subtitle files beside videos too
         final Uri beside = SubtitleUtils.findBeside(this, mPrefs.mediaUri);
         if (beside != null) {
             handleSubtitles(beside);
@@ -6474,6 +6560,11 @@ public class PlayerActivity extends Activity {
         choices.add(SubtitleChoice.action(getString(R.string.subtitle_source_file),
                 getString(R.string.subtitle_menu_file_detail), R.drawable.ic_folder_open_24dp,
                 this::openSubtitleFilePicker));
+        if (!isTvBox && mPrefs.mediaUri != null && !isWebLink(mPrefs.mediaUri)) {
+            choices.add(SubtitleChoice.action(getString(R.string.subtitle_grant_folder),
+                    getString(R.string.subtitle_grant_folder_summary), R.drawable.ic_folder_open_24dp,
+                    this::requestDirectoryAccess));
+        }
         choices.add(SubtitleChoice.action(getString(R.string.online_search_subtitles),
                 getString(R.string.subtitle_menu_search_detail), R.drawable.ic_search_24dp,
                 this::searchOnlineSubtitles));
@@ -6973,10 +7064,10 @@ public class PlayerActivity extends Activity {
     private List<Uri> sideloadedSubtitleUris() {
         final List<Uri> uris = new ArrayList<>();
         for (final Uri uri : mPrefs.subtitleUris) {
-            if (!Utils.fileExists(this, uri)) {
+            if (!Utils.fileExists(this, uri) || samiPending(uri)) {
                 continue;
             }
-            final List<SamiSplit.Part> parts = SamiSplit.parts(this, uri);
+            final List<SamiSplit.Part> parts = SamiSplit.parts(uri);
             if (parts.isEmpty()) {
                 uris.add(uri);
             }
@@ -6993,19 +7084,93 @@ public class PlayerActivity extends Activity {
             if (!Utils.fileExists(this, uri)) {
                 continue;
             }
-            final List<SamiSplit.Part> parts = SamiSplit.parts(this, uri);
-            if (parts.isEmpty()) {
-                subtitles.add(SubtitleUtils.buildSubtitle(this, uri,
-                        subtitleLabelFor(uri), uri.equals(mPrefs.subtitleUri)));
-                continue;
-            }
-            final SamiSplit.Part wanted = SamiSplit.preferred(parts, Languages.subtitleOrSearch(this));
-            for (final SamiSplit.Part part : parts) {
-                subtitles.add(SubtitleUtils.buildSubtitle(this, part.uri, part.name, part.language,
-                        uri.equals(mPrefs.subtitleUri) && part == wanted));
-            }
+            addSamiTracks(subtitles, SubtitleUtils.buildSubtitle(this, uri,
+                    subtitleLabelFor(uri), uri.equals(mPrefs.subtitleUri)));
         }
         return subtitles;
+    }
+
+    private void addSamiTracks(final List<MediaItem.SubtitleConfiguration> subtitles,
+                               final MediaItem.SubtitleConfiguration subtitle) {
+        if (samiPending(subtitle.uri)) {
+            return;
+        }
+        final List<SamiSplit.Part> parts = SamiSplit.parts(subtitle.uri);
+        if (parts.isEmpty()) {
+            subtitles.add(subtitle);
+            return;
+        }
+        final SamiSplit.Part wanted = SamiSplit.preferred(parts, Languages.subtitleOrSearch(this));
+        for (final SamiSplit.Part part : parts) {
+            subtitles.add(SubtitleUtils.buildSubtitle(this, part.uri, part.name, part.language,
+                    (subtitle.selectionFlags & C.SELECTION_FLAG_DEFAULT) != 0 && part == wanted));
+        }
+    }
+
+    private List<Uri> preparingSami;
+    private Uri preparingSamiMedia;
+    private Uri readySamiMedia;
+
+    private boolean samiPending(final Uri uri) {
+        return preparingSami != null && preparingSami.contains(uri);
+    }
+
+    private void prepareSamiForPlayback() {
+        final List<Uri> sources = new ArrayList<>(mPrefs.subtitleUris);
+        for (final MediaItem.SubtitleConfiguration subtitle : apiSubs) {
+            if (!sources.contains(subtitle.uri)) {
+                sources.add(subtitle.uri);
+            }
+        }
+        sources.removeIf(uri -> !SamiSplit.isLocalSami(this, uri) || !SamiSplit.needsPreparation(uri));
+        readySamiMedia = null;
+        if (sources.isEmpty()) {
+            preparingSami = null;
+            return;
+        }
+        final Uri media = mPrefs.mediaUri;
+        if (sources.equals(preparingSami) && media.equals(preparingSamiMedia)) {
+            return;
+        }
+        preparingSami = sources;
+        preparingSamiMedia = media;
+        final Context context = getApplicationContext();
+        SamiSplit.WORKER.execute(() -> {
+            for (final Uri source : sources) {
+                SamiSplit.prepare(context, source);
+            }
+            runOnUiThread(() -> {
+                if (preparingSami == sources) {
+                    preparingSami = null;
+                    if (media.equals(mPrefs.mediaUri)) {
+                        readySamiMedia = media;
+                        addPreparedSami();
+                    }
+                }
+            });
+        });
+    }
+
+    private void addPreparedSami() {
+        if (!alive || readySamiMedia == null || !readySamiMedia.equals(mPrefs.mediaUri)
+                || player == null || player.getPlaybackState() != Player.STATE_READY) {
+            return;
+        }
+        final MediaItem item = player.getCurrentMediaItem();
+        if (item == null || item.localConfiguration == null) {
+            return;
+        }
+        readySamiMedia = null;
+        final List<MediaItem.SubtitleConfiguration> subtitles = subtitlesForItem(webVideoFor(mPrefs.mediaUri));
+        if (subtitles.equals(item.localConfiguration.subtitleConfigurations)) {
+            return;
+        }
+        if (player instanceof com.brouken.player.mpv.MpvPlayer) {
+            player.setMediaItem(item.buildUpon().setSubtitleConfigurations(subtitles).build(),
+                    player.getCurrentPosition());
+        } else {
+            reloadWithSubtitles(false);
+        }
     }
 
     // Media3 cannot draw a picture subtitle file, so it is left out and the reason shown
@@ -7042,14 +7207,11 @@ public class PlayerActivity extends Activity {
     // attached ones go last because selectPendingSubtitle counts them from the end
     private List<MediaItem.SubtitleConfiguration> allSubtitleConfigurations() {
         final List<MediaItem.SubtitleConfiguration> attachedHere = subtitleConfigurations();
-        final java.util.Set<Uri> here = new java.util.HashSet<>();
-        for (final MediaItem.SubtitleConfiguration subtitle : attachedHere) {
-            here.add(subtitle.uri);
-        }
+        final java.util.Set<Uri> here = new java.util.HashSet<>(mPrefs.subtitleUris);
         final List<MediaItem.SubtitleConfiguration> all = new ArrayList<>();
         for (final MediaItem.SubtitleConfiguration subtitle : apiSubs) {
             if (!here.contains(subtitle.uri)) {
-                all.add(subtitle);
+                addSamiTracks(all, subtitle);
             }
         }
         all.addAll(attachedHere);
@@ -7065,6 +7227,38 @@ public class PlayerActivity extends Activity {
     }
 
     private void attachSubtitle(final Uri uri, @Nullable final String label) {
+        if (SamiSplit.isLocalSami(this, uri)) {
+            attachSami(uri, label, false);
+            return;
+        }
+        attachPreparedSubtitle(uri, label);
+    }
+
+    private void attachSami(final Uri uri, @Nullable final String label, final boolean fromPicker) {
+        final Uri media = mPrefs.mediaUri;
+        SamiSplit.WORKER.execute(() -> {
+            final Uri source = fromPicker ? keepPickedSubtitle(uri) : uri;
+            SamiSplit.prepare(getApplicationContext(), source);
+            runOnUiThread(() -> {
+                if (!isDestroyed() && !isFinishing()
+                        && java.util.Objects.equals(media, mPrefs.mediaUri)) {
+                    if (alive) {
+                        attachPreparedSubtitle(source, label);
+                    } else {
+                        handleSubtitles(source);
+                    }
+                }
+            });
+        });
+    }
+
+    @Nullable
+    private SamiSplit.Part preferredSamiPart(@Nullable final Uri source) {
+        return source == null ? null : SamiSplit.preferred(SamiSplit.parts(source),
+                Languages.subtitleOrSearch(this));
+    }
+
+    private void attachPreparedSubtitle(final Uri uri, @Nullable final String label) {
         // a remote comes back to play/pause, not to the button the reload took away
         if (playerView != null && !playerView.isInTouchMode()) {
             focusPlay = true;
@@ -7086,9 +7280,19 @@ public class PlayerActivity extends Activity {
         pendingSubtitleLabel = subtitleLabelFor(attached);
         rememberAttachedSubtitle(attached, pendingSubtitleLabel);
 
+        final SamiSplit.Part preferred = preferredSamiPart(attached);
+        if (preferred != null) {
+            pendingSubtitleLabel = preferred.name;
+        }
         if (player instanceof com.brouken.player.mpv.MpvPlayer) {
-            ((com.brouken.player.mpv.MpvPlayer) player).addSubtitle(attached,
-                    pendingSubtitleLabel, SubtitleUtils.getSubtitleLanguage(attached));
+            final com.brouken.player.mpv.MpvPlayer mpv = (com.brouken.player.mpv.MpvPlayer) player;
+            if (preferred == null) {
+                mpv.addSubtitle(attached, pendingSubtitleLabel, SubtitleUtils.getSubtitleLanguage(attached));
+            } else {
+                for (final SamiSplit.Part part : SamiSplit.parts(attached)) {
+                    mpv.addSubtitle(part.uri, part.name, part.language, part == preferred);
+                }
+            }
             return;
         }
 
@@ -7105,6 +7309,10 @@ public class PlayerActivity extends Activity {
 
     // Media3 reads a subtitle only as part of the item, so the item is set again where it was
     private void reloadWithSubtitles() {
+        reloadWithSubtitles(true);
+    }
+
+    private void reloadWithSubtitles(final boolean selectNewSubtitle) {
         final ExoPlayer exo = exo();
         final MediaItem current = player == null ? null : player.getCurrentMediaItem();
         if (exo == null || current == null) {
@@ -7121,18 +7329,21 @@ public class PlayerActivity extends Activity {
         mPrefs.updatePosition(position,
                 exo.getDuration() == C.TIME_UNSET ? 0L : exo.getDuration());
 
-        // the override names the old item's groups, and "None" flags would refuse the new one
-        exo.setTrackSelectionParameters(exo.getTrackSelectionParameters()
-                .buildUpon()
-                .clearOverridesOfType(C.TRACK_TYPE_TEXT)
-                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-                .build());
-        if (trackSelector != null) {
-            trackSelector.setParameters(trackSelector.buildUponParameters()
-                    .setDisabledTextTrackSelectionFlags(0));
+        if (selectNewSubtitle) {
+            exo.setTrackSelectionParameters(exo.getTrackSelectionParameters()
+                    .buildUpon()
+                    .clearOverridesOfType(C.TRACK_TYPE_TEXT)
+                    .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+                    .build());
+            if (trackSelector != null) {
+                trackSelector.setParameters(trackSelector.buildUponParameters()
+                        .setDisabledTextTrackSelectionFlags(0));
+            }
         }
 
-        final List<MediaItem.SubtitleConfiguration> subtitles = subtitlesForItem(webVideoFor(mPrefs.mediaUri));
+        final List<MediaItem.SubtitleConfiguration> subtitles =
+                withoutPictures(subtitlesForItem(webVideoFor(mPrefs.mediaUri)));
+        rememberSubtitleAddresses(subtitles);
         if (sideloadedCues != null) {
             sideloadedCues.use(subtitles);
         }
@@ -7175,6 +7386,21 @@ public class PlayerActivity extends Activity {
         if (text.isEmpty()) {
             // mid-rebuild; chosen when the new tracks arrive
             return;
+        }
+
+        final SamiSplit.Part preferred = preferredSamiPart(mPrefs.subtitleUri);
+        final String wantedId = SubtitleUtils.subtitleTrackId(
+                preferred != null ? preferred.uri : mPrefs.subtitleUri);
+        if (wantedId != null) {
+            for (final Tracks.Group group : text) {
+                for (int i = 0; i < group.length; i++) {
+                    if (group.isTrackSupported(i)
+                            && SubtitleUtils.matchesSubtitleTrackId(group.getTrackFormat(i).id, wantedId)) {
+                        chooseTextTrack(group, i);
+                        return;
+                    }
+                }
+            }
         }
 
         // the last match is newest; fewer matches than attached means a stale report

@@ -98,6 +98,9 @@ public final class DelayRenderersFactory extends DefaultRenderersFactory {
                 }
             }
             final String id = formats.length == 0 ? null : formats[0].id;
+            if (sideloaded != null) {
+                sideloaded.cuesFor(id);
+            }
             replay = new CueReplay(stream, sideloaded == null ? null : () -> sideloaded.cuesFor(id));
             if (delayUs() != 0) {
                 replay.activate();

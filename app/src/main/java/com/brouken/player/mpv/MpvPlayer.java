@@ -1868,10 +1868,15 @@ public final class MpvPlayer extends BasePlayer
 
     public void addSubtitle(final android.net.Uri uri, @Nullable final String title,
                             @Nullable final String language) {
+        addSubtitle(uri, title, language, true);
+    }
+
+    public void addSubtitle(final android.net.Uri uri, @Nullable final String title,
+                            @Nullable final String language, final boolean selected) {
         if (mpv == null || uri == null) {
             return;
         }
-        subAdd(uri, title, language, "select");
+        subAdd(uri, title, language, selected ? "select" : "auto");
     }
 
     // mpv reads a web subtitle itself, holding up loading and the calling thread until the server

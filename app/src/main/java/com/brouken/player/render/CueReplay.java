@@ -186,9 +186,14 @@ final class CueReplay implements SampleStream {
             return source.readData(formatHolder, buffer, readFlags);
         }
         pump();
-        Sample sample = late.poll();
+        // Media3 peeks at a cue's time before reading it. Leave it queued for the real read.
+        final boolean peek = (readFlags & FLAG_PEEK) != 0;
+        Sample sample = peek ? late.peek() : late.poll();
         if (sample == null && next < samples.size()) {
-            sample = samples.get(next++);
+            sample = samples.get(next);
+            if (!peek) {
+                next++;
+            }
         }
         if (sample == null) {
             if (sourceEnded) {
@@ -197,11 +202,15 @@ final class CueReplay implements SampleStream {
             }
             return C.RESULT_NOTHING_READ;
         }
-        servedSinceRewind++;
+        if (!peek) {
+            servedSinceRewind++;
+        }
         buffer.timeUs = sample.timeUs;
         buffer.setFlags(C.BUFFER_FLAG_KEY_FRAME);
-        buffer.ensureSpaceForWrite(sample.data.length);
-        buffer.data.put(sample.data);
+        if ((readFlags & FLAG_OMIT_SAMPLE_DATA) == 0) {
+            buffer.ensureSpaceForWrite(sample.data.length);
+            buffer.data.put(sample.data);
+        }
         return C.RESULT_BUFFER_READ;
     }
 

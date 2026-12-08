@@ -15,6 +15,8 @@ import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.extractor.text.CuesWithTiming;
 import androidx.media3.extractor.text.SubtitleParser;
 
+import com.brouken.player.SubtitleUtils;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -45,17 +47,26 @@ public final class SideloadedCues {
     public void use(final List<MediaItem.SubtitleConfiguration> subtitles) {
         current = new ArrayList<>(subtitles);
         for (final MediaItem.SubtitleConfiguration subtitle : subtitles) {
-            read(subtitle);
+            if ((subtitle.selectionFlags & androidx.media3.common.C.SELECTION_FLAG_DEFAULT) != 0
+                    || com.brouken.player.subtitle.parser.SamiSplit.partOf(subtitle.uri) == null) {
+                read(subtitle);
+            }
         }
     }
 
-    public void release() {
+    public synchronized void release() {
         reader.shutdownNow();
     }
 
     // a track of the i-th added file has the id "i+1:", or "0:i+1:" inside a site's paired audio
     @Nullable
     List<CuesWithTiming> cuesFor(@Nullable final String formatId) {
+        final List<MediaItem.SubtitleConfiguration> subtitles = current;
+        for (final MediaItem.SubtitleConfiguration subtitle : subtitles) {
+            if (subtitle.id != null && SubtitleUtils.matchesSubtitleTrackId(formatId, subtitle.id)) {
+                return cuesFor(subtitle);
+            }
+        }
         if (formatId == null || !formatId.endsWith(":")) {
             return null;
         }
@@ -66,15 +77,20 @@ public final class SideloadedCues {
         } catch (NumberFormatException e) {
             return null;
         }
-        final List<MediaItem.SubtitleConfiguration> subtitles = current;
         if (number < 1 || number > subtitles.size()) {
             return null;
         }
-        return parsed.get(subtitles.get(number - 1).uri);
+        return cuesFor(subtitles.get(number - 1));
     }
 
-    private void read(final MediaItem.SubtitleConfiguration subtitle) {
-        if (subtitle.mimeType == null || started.put(subtitle.uri, true) != null) {
+    @Nullable
+    private List<CuesWithTiming> cuesFor(final MediaItem.SubtitleConfiguration subtitle) {
+        read(subtitle);
+        return parsed.get(subtitle.uri);
+    }
+
+    synchronized void read(final MediaItem.SubtitleConfiguration subtitle) {
+        if (reader.isShutdown() || subtitle.mimeType == null || started.put(subtitle.uri, true) != null) {
             return;
         }
         // a subtitle link is fetched by Media3 alone: many are single-use or rate-limited, and a

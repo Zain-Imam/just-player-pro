@@ -116,13 +116,12 @@ public final class SubtitleStorage {
                 return new Result(null, null);
             }
 
-            // replace, so saving twice does not leave "name (1)"
-            final DocumentFile existing = folder.findFile(name);
-            if (existing != null) {
-                existing.delete();
+            String available = name;
+            for (int copy = 2; folder.findFile(available) != null; copy++) {
+                available = numberedName(name, copy);
             }
 
-            final DocumentFile file = folder.createFile("application/x-subrip", name);
+            final DocumentFile file = folder.createFile("application/x-subrip", available);
             if (file == null) {
                 return new Result(null, null);
             }
@@ -181,7 +180,10 @@ public final class SubtitleStorage {
             if (!dir.exists() && !dir.mkdirs()) {
                 return new Result(null, null);
             }
-            final File file = new File(dir, name);
+            File file = new File(dir, name);
+            for (int copy = 2; !file.createNewFile(); copy++) {
+                file = new File(dir, numberedName(name, copy));
+            }
             try (FileOutputStream out = new FileOutputStream(file, false)) {
                 out.write(bytes);
             }
@@ -190,6 +192,12 @@ public final class SubtitleStorage {
             Utils.log("Could not write subtitle to " + dir + ": " + e);
             return new Result(null, null);
         }
+    }
+
+    private static String numberedName(final String name, final int copy) {
+        final int split = name.lastIndexOf('.');
+        final int dot = split > 0 ? split : name.length();
+        return name.substring(0, dot) + " (" + copy + ")" + name.substring(dot);
     }
 
     static String describe(@NonNull final DocumentFile folder) {

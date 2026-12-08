@@ -2,18 +2,12 @@ package com.brouken.player.subtitle.parser;
 
 import static org.junit.Assert.assertEquals;
 
-import com.sigpwned.chardet4j.Chardet;
-
 import org.junit.Test;
 
-import java.io.ByteArrayInputStream;
-import java.io.Reader;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-// TubeMate saves YouTube captions (often machine translated) as .smi; Greek ones may not be UTF-8.
-// The app turns a subtitle into UTF-8 with Chardet first (Utils.convertInputStreamToUTF), as here
 public class SamiEncodingTest {
 
     private static final String[] GREEK = {
@@ -37,16 +31,7 @@ public class SamiEncodingTest {
     }
 
     private static List<TextCues.Line> throughApp(final byte[] file) throws Exception {
-        final StringBuilder text = new StringBuilder();
-        try (Reader reader = Chardet.decode(new ByteArrayInputStream(file), StandardCharsets.UTF_8)) {
-            final char[] buffer = new char[512];
-            int read;
-            while ((read = reader.read(buffer)) != -1) {
-                text.append(buffer, 0, read);
-            }
-        }
-        final byte[] utf8 = text.toString().getBytes(StandardCharsets.UTF_8);
-        return SamiParser.parse(TextCues.decode(utf8, 0, utf8.length));
+        return SamiParser.styledTracks(SamiSplit.decode(file)).values().iterator().next();
     }
 
     private static void assertGreek(final byte[] file) throws Exception {

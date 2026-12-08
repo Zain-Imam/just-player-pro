@@ -13,23 +13,22 @@ import com.brouken.player.SubtitleUtils;
 import com.brouken.player.Utils;
 
 import java.io.ByteArrayOutputStream;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-// TubeMate saves a YouTube video's captions as one SAMI file with every language in it. Each
-// language becomes its own SRT file, so both engines list them as separate subtitles
 public final class SamiSplit {
 
-    private static final int MAX_BYTES = 20 * 1024 * 1024;
+    public static final int MAX_BYTES = 32 * 1024 * 1024;
 
     public static final class Part {
         @NonNull
@@ -46,32 +45,47 @@ public final class SamiSplit {
         }
     }
 
-    private static final Map<String, List<Part>> known = new HashMap<>();
+    private static final Map<Uri, List<Part>> known = new java.util.concurrent.ConcurrentHashMap<>();
+    public static final java.util.concurrent.ExecutorService WORKER =
+            java.util.concurrent.Executors.newSingleThreadExecutor(task -> new Thread(() -> {
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+                task.run();
+            }, "sami-subtitles"));
 
     private SamiSplit() {
     }
 
-    // empty when the file is not SAMI or holds one language, which plays as it is
-    @NonNull
-    public static synchronized List<Part> parts(@NonNull final Context context, @NonNull final Uri source) {
-        final List<Part> kept = known.get(source.toString());
-        if (kept != null && allThere(kept)) {
-            return kept;
-        }
-        List<Part> parts = Collections.emptyList();
-        if (SamiParser.MIME.equals(SubtitleUtils.getSubtitleMime(context, source))) {
+    public static boolean isLocalSami(final Context context, @Nullable final Uri source) {
+        return source != null && !Utils.isSupportedNetworkUri(source)
+                && SamiParser.MIME.equals(SubtitleUtils.getSubtitleMime(context, source));
+    }
+
+    public static boolean needsPreparation(final Uri source) {
+        final List<Part> parts = known.get(source);
+        return parts == null || !allThere(parts);
+    }
+
+    // Call on WORKER so large multilingual files never block the player.
+    public static void prepare(final Context context, final Uri source) {
+        if (needsPreparation(source)) {
+            List<Part> parts = Collections.emptyList();
             try {
                 parts = split(context, source);
             } catch (Exception | OutOfMemoryError e) {
                 Utils.log("SAMI not split: " + e);
             }
+            known.put(source, parts);
         }
-        known.put(source.toString(), parts);
-        return parts;
+    }
+
+    @NonNull
+    public static List<Part> parts(@NonNull final Uri source) {
+        final List<Part> parts = known.get(source);
+        return parts != null ? parts : Collections.emptyList();
     }
 
     @Nullable
-    public static synchronized Part partOf(@Nullable final Uri uri) {
+    public static Part partOf(@Nullable final Uri uri) {
         if (uri == null) {
             return null;
         }
@@ -95,6 +109,11 @@ public final class SamiSplit {
             for (final String language : wanted) {
                 if (language == null || language.isEmpty()) {
                     continue;
+                }
+                for (final Part part : parts) {
+                    if (language.equalsIgnoreCase(part.language)) {
+                        return part;
+                    }
                 }
                 final String plain = Languages.plain(language);
                 for (final Part part : parts) {
@@ -132,51 +151,42 @@ public final class SamiSplit {
                     return Collections.emptyList();
                 }
             }
-            text = TextCues.decode(bytes.toByteArray(), 0, bytes.size());
+            text = decode(bytes.toByteArray());
         }
-        final Map<String, String> languages = SamiParser.languages(text);
-        if (languages.size() < 2) {
-            return Collections.emptyList();
-        }
+        final Map<String, List<TextCues.Line>> tracks = SamiParser.styledTracks(text);
         String base = SubtitleNames.withoutExtension(Utils.getFileName(context, source, true));
         if (base == null || base.isEmpty()) {
             base = "subtitle";
         }
         final List<Part> parts = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : languages.entrySet()) {
-            final List<TextCues.Line> lines = oneAtATime(SamiParser.parse(text, entry.getKey()));
-            if (lines.isEmpty()) {
-                continue;
-            }
-            final String language = entry.getValue();
+        for (final Map.Entry<String, List<TextCues.Line>> entry : tracks.entrySet()) {
+            final String language = entry.getKey();
+            final String suffix = language.isEmpty() ? "" : "." + language.toLowerCase(Locale.ROOT);
             final File file = SubtitleFiles.fileFor(context, source,
-                    base + "." + language.toLowerCase(Locale.ROOT) + ".srt");
+                    base + suffix + ".srt");
             try (OutputStream out = new FileOutputStream(file)) {
-                out.write(srt(lines).getBytes(StandardCharsets.UTF_8));
+                out.write(srt(entry.getValue()).getBytes(StandardCharsets.UTF_8));
             }
-            final String name = SubtitleNames.languageName(language);
+            final String name = language.isEmpty() ? base : SubtitleNames.languageName(language);
             parts.add(new Part(Uri.fromFile(file), language, name != null ? name : language));
         }
         return parts;
     }
 
-    // YouTube's lines overlap, the next starting while the last is still up; each now leaves
-    // when the next comes, so one line shows at a time
-    static List<TextCues.Line> oneAtATime(final List<TextCues.Line> lines) {
-        final List<TextCues.Line> sorted = new ArrayList<>(lines);
-        Collections.sort(sorted, (a, b) -> Long.compare(a.startUs, b.startUs));
-        final List<TextCues.Line> out = new ArrayList<>();
-        for (int i = 0; i < sorted.size(); i++) {
-            final TextCues.Line line = sorted.get(i);
-            long endUs = line.endUs;
-            if (i + 1 < sorted.size() && sorted.get(i + 1).startUs > line.startUs) {
-                endUs = Math.min(endUs, sorted.get(i + 1).startUs);
-            }
-            if (endUs > line.startUs) {
-                out.add(new TextCues.Line(line.startUs, endUs, line.text));
+    static String decode(final byte[] data) throws java.io.IOException {
+        final StringBuilder text = new StringBuilder();
+        try (Reader reader = com.sigpwned.chardet4j.Chardet.decode(
+                new ByteArrayInputStream(data), StandardCharsets.UTF_8)) {
+            final char[] chunk = new char[8192];
+            int read;
+            while ((read = reader.read(chunk)) != -1) {
+                text.append(chunk, 0, read);
             }
         }
-        return out;
+        if (text.length() > 0 && text.charAt(0) == '\uFEFF') {
+            text.deleteCharAt(0);
+        }
+        return text.toString();
     }
 
     static String srt(final List<TextCues.Line> lines) {
@@ -192,7 +202,12 @@ public final class SamiSplit {
 
     private static String time(final long us) {
         final long ms = us / 1000;
-        return String.format(Locale.ROOT, "%02d:%02d:%02d,%03d",
-                ms / 3_600_000, ms / 60_000 % 60, ms / 1000 % 60, ms % 1000);
+        final long millis = ms % 1000;
+        return twoDigits(ms / 3_600_000) + ':' + twoDigits(ms / 60_000 % 60)
+                + ':' + twoDigits(ms / 1000 % 60) + ',' + (millis < 100 ? "0" : "") + twoDigits(millis);
+    }
+
+    private static String twoDigits(final long value) {
+        return value < 10 ? "0" + value : Long.toString(value);
     }
 }

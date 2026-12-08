@@ -50,6 +50,12 @@ public final class SubtitleFiles {
     @Nullable
     public static Uri copy(@NonNull final Context context, @NonNull final Uri source,
                            @Nullable final String preferredName) {
+        return copy(context, source, preferredName, 10_000_000);
+    }
+
+    @Nullable
+    public static Uri copy(@NonNull final Context context, @NonNull final Uri source,
+                           @Nullable final String preferredName, final long maxBytes) {
         if (isOwnCopy(context, source)) {
             return source;
         }
@@ -65,7 +71,7 @@ public final class SubtitleFiles {
             while ((read = in.read(chunk)) > 0) {
                 sink.write(chunk, 0, read);
                 total += read;
-                if (total > 10_000_000) {
+                if (total > maxBytes) {
                     throw new java.io.IOException("too large for a subtitle");
                 }
             }

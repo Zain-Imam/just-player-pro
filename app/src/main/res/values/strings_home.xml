@@ -5,6 +5,8 @@
     <string name="pref_app_theme_amoled">Black AMOLED</string>
     <string name="pref_hide_status_bar">Hide status bar</string>
     <string name="pref_hide_status_bar_summary">Keep the status bar hidden when playback controls are visible</string>
+    <string name="subtitle_grant_folder">Allow access to subtitle folder</string>
+    <string name="subtitle_grant_folder_summary">Automatically find subtitles saved beside your videos</string>
     <string name="pref_app_theme_light">Light</string>
     <string name="pref_recent_name_delay">Name films in Recent after</string>
     <string name="recent_delay_10s">10 s</string>

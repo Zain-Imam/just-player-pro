@@ -172,35 +172,48 @@ public class SubtitleUtils {
                 videoFiles++;
         }
 
-        if (videoFiles == 1 && candidates.size() == 1) {
-            return candidates.get(0);
-        }
-
-        if (candidates.size() >= 1) {
-            for (DocumentFile candidate : candidates) {
-                if (candidate.getName().startsWith(videoName + '.')) {
-                    return candidate;
-                }
+        DocumentFile suffixed = null;
+        for (final DocumentFile candidate : candidates) {
+            final String name = candidate.getName();
+            if (videoName.equalsIgnoreCase(getFileBaseName(name))) {
+                return candidate;
+            }
+            if (matchesSubtitleName(videoName, name) && suffixed == null) {
+                suffixed = candidate;
             }
         }
-
-        return null;
+        return suffixed != null ? suffixed
+                : videoFiles == 1 && candidates.size() == 1 ? candidates.get(0) : null;
     }
 
-    // without folder access the media library still lists subtitle files (.srt, .vtt, .smi) beside
-    // videos, so one is found there by the same rule as findSubtitle
+    private static boolean matchesSubtitleName(final String videoName, final String subtitleName) {
+        return subtitleName.regionMatches(true, 0, videoName + '.', 0, videoName.length() + 1);
+    }
+
     @Nullable
     public static Uri findBeside(Context context, @Nullable Uri video) {
-        if (video == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+        if (video == null) {
+            return null;
+        }
+        if (ContentResolver.SCHEME_FILE.equals(video.getScheme()) && video.getPath() != null) {
+            final Uri beside = findReadableBeside(video.getPath());
+            if (beside != null) {
+                return beside;
+            }
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             return null;
         }
         final ContentResolver resolver = context.getContentResolver();
         final Uri files = android.provider.MediaStore.Files.getContentUri("external");
         final String[] place = {android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
-                android.provider.MediaStore.MediaColumns.DISPLAY_NAME};
+                android.provider.MediaStore.MediaColumns.DISPLAY_NAME,
+                android.provider.MediaStore.MediaColumns.DATA,
+                android.provider.MediaStore.MediaColumns.VOLUME_NAME};
         try {
             String folder = null;
             String name = null;
+            String volume = null;
             android.database.Cursor cursor;
             if (android.provider.MediaStore.AUTHORITY.equals(video.getAuthority())) {
                 cursor = resolver.query(video, place, null, null, null);
@@ -240,6 +253,11 @@ public class SubtitleUtils {
                 if (cursor.getCount() == 1 && cursor.moveToFirst()) {
                     folder = cursor.getString(0);
                     name = cursor.getString(1);
+                    final Uri beside = findReadableBeside(cursor.getString(2));
+                    if (beside != null) {
+                        return beside;
+                    }
+                    volume = cursor.getString(3);
                 }
             } finally {
                 cursor.close();
@@ -249,10 +267,12 @@ public class SubtitleUtils {
             }
 
             final String videoName = getFileBaseName(name);
-            long single = -1;
+            final Uri volumeFiles = volume == null ? files : android.provider.MediaStore.Files.getContentUri(volume);
+            Uri single = null;
+            Uri suffixed = null;
             int subtitles = 0;
             int videos = 0;
-            try (android.database.Cursor here = resolver.query(files, new String[]{
+            try (android.database.Cursor here = resolver.query(volumeFiles, new String[]{
                             android.provider.MediaStore.MediaColumns._ID,
                             android.provider.MediaStore.MediaColumns.DISPLAY_NAME,
                             android.provider.MediaStore.MediaColumns.MIME_TYPE},
@@ -274,20 +294,57 @@ public class SubtitleUtils {
                     if (!SubtitleFiles.hasSubtitleExtension(file)) {
                         continue;
                     }
-                    if (file.startsWith(videoName + '.')) {
-                        return android.content.ContentUris.withAppendedId(files, here.getLong(0));
+                    final Uri subtitle = android.content.ContentUris.withAppendedId(volumeFiles, here.getLong(0));
+                    if (videoName.equalsIgnoreCase(getFileBaseName(file)) && Utils.fileExists(context, subtitle)) {
+                        return subtitle;
+                    }
+                    if (matchesSubtitleName(videoName, file) && suffixed == null) {
+                        suffixed = subtitle;
                     }
                     subtitles++;
-                    single = here.getLong(0);
+                    single = subtitle;
                 }
             }
-            if (videos == 1 && subtitles == 1) {
-                return android.content.ContentUris.withAppendedId(files, single);
+            if (suffixed != null && Utils.fileExists(context, suffixed)) {
+                return suffixed;
+            }
+            if (videos == 1 && subtitles == 1 && single != null && Utils.fileExists(context, single)) {
+                return single;
             }
         } catch (Exception e) {
             Log.d(Utils.TAG, "No subtitle found beside the video: " + e);
         }
         return null;
+    }
+
+    @Nullable
+    private static Uri findReadableBeside(@Nullable final String path) {
+        if (path == null) {
+            return null;
+        }
+        final File video = new File(path);
+        final File folder = video.getParentFile();
+        if (folder == null) {
+            return null;
+        }
+        final String base = getFileBaseName(video.getName());
+        final File[] siblings = folder.listFiles((dir, name) -> matchesSubtitleName(base, name)
+                && SubtitleFiles.hasSubtitleExtension(name));
+        if (siblings == null) {
+            return null;
+        }
+        File suffixed = null;
+        for (final File sibling : siblings) {
+            if (sibling.isFile() && sibling.canRead()) {
+                if (base.equalsIgnoreCase(getFileBaseName(sibling.getName()))) {
+                    return Uri.fromFile(sibling);
+                }
+                if (suffixed == null) {
+                    suffixed = sibling;
+                }
+            }
+        }
+        return suffixed != null ? Uri.fromFile(suffixed) : null;
     }
 
     public static DocumentFile findNext(DocumentFile video) {
@@ -428,11 +485,25 @@ public class SubtitleUtils {
                 .setMimeType(subtitleMime)
                 .setLanguage(subtitleLanguage)
                 .setRoleFlags(C.ROLE_FLAG_SUBTITLE)
-                .setLabel(subtitleName);
+                .setLabel(subtitleName)
+                .setId(subtitleTrackId(uri));
         if (selected) {
             subtitleConfigurationBuilder.setSelectionFlags(C.SELECTION_FLAG_DEFAULT);
         }
         return subtitleConfigurationBuilder.build();
+    }
+
+    @Nullable
+    public static String subtitleTrackId(@Nullable final Uri uri) {
+        if (uri == null) {
+            return null;
+        }
+        return "sidecar-" + java.util.UUID.nameUUIDFromBytes(
+                uri.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    public static boolean matchesSubtitleTrackId(@Nullable final String formatId, final String subtitleId) {
+        return formatId != null && (formatId.equals(subtitleId) || formatId.endsWith(":" + subtitleId));
     }
 
     public static void updateFractionalTextSize(SubtitleView subtitleView, CaptioningManager captioningManager, Prefs prefs) {
