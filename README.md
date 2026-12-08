@@ -136,6 +136,7 @@ Grab the newest build from **[Releases](https://github.com/Zain-Imam/just-player
 | `-universal.apk` | All four architectures if you are unsure |
 
 Android 7.1 or newer. The mpv engine additionally needs Android 8.0 and is offered only there.
+For an in-place update, use the same APK suffix as your installed build.
 
 ### On a television
 
@@ -357,8 +358,8 @@ languages. Either engine then plays it like any other stream.
   writes it. Picture subtitles (PGS, VobSub) play inside a file on both, and as separate files on
   mpv, which *Auto* switches to for them.
 * **SAMI subtitles** keep their language tracks, colours and styled text on both engines.
-  Use **Allow access to subtitle folder** in the subtitle menu if Android limits access to
-  files saved beside your videos.
+  The video can start while a large `.smi` file is prepared. Use **Allow access to subtitle folder**
+  in the subtitle menu if Android limits access to files saved beside your videos.
 * **Your pick is remembered.** For each film, on both engines, Off included, and it carries on to the
   next episode. A subtitle you chose wins over the ones the launching app sends.
 * **Customise subtitles.** Adjust text opacity and outline thickness, or turn on a background box
@@ -366,7 +367,8 @@ languages. Either engine then plays it like any other stream.
 * **Out of the way of the controls.** Subtitles move up while the controls show and back down when
   they hide. One switch in Settings turns that off.
 * **Open one you already have** — a row in the subtitle picker opens the file picker, so a subtitle
-  sitting on the device is two taps away rather than hidden behind a long press.
+  sitting on the device can be loaded directly. On Android TV, the picker can also open an installed
+  file explorer that supports choosing subtitle files.
 * **Any number of folders** — the player can be given several places to read from, so a library
   split across internal storage and a card is searched in both for the next episode or a subtitle
   beside the film. Granting a second folder no longer silently replaces the first.
@@ -382,8 +384,8 @@ languages. Either engine then plays it like any other stream.
   means *do not go looking without me*, and the answer it guessed as the file opened is not always
   the one you want subtitles for. **Search again…** sits at the top of the results, too, for when
   the list is plainly for the wrong film.
-* **Downloads never restart playback** — the subtitle is attached in place, your position is kept,
-  and the new track is selected automatically.
+* **Downloads keep your place.** The new track is selected automatically, even if another result
+  has the same display name.
 * **Named by release, not by file** — a downloaded subtitle appears under the provider's release
   name rather than the filename it happened to be saved as.
 * **It says so when one will not load.** A subtitle that fails is reported instead of the picker
@@ -907,6 +909,6 @@ not come from this project, whatever it is called:
 SHA-256  6d:c1:c9:16:44:76:06:b1:ce:ba:13:3e:1c:50:6f:a8:
          8e:11:25:9b:08:2c:d3:16:61:d0:c6:6c:12:42:dc:a6
 
-apksigner verify --print-certs just-player-pro-5.2.0-arm64-v8a.apk
+apksigner verify --print-certs just-player-pro-5.3.0-arm64-v8a.apk
 ```
 </details>

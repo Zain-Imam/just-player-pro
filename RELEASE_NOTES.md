@@ -1,3 +1,19 @@
+# 5.3.0
+
+**Subtitle hotfix and player improvements**
+
+**Subtitles**
+- Fixed Media3 captions disappearing when subtitle delay is adjusted. The timing updates as you press or hold the delay buttons, including while paused.
+- Fixed automatic discovery and manual loading for large SAMI (`.smi`) subtitles such as TubeMate downloads. The video starts while the tracks are prepared. Language tracks, colours and text styling are preserved on both engines.
+- Online subtitle downloads switch to the result you choose, including when two results have the same name.
+- Android TV can open a compatible installed file explorer to pick a subtitle file.
+
+**Appearance**
+- **Hide status bar** keeps the status bar hidden while the playback controls are visible.
+- **Black AMOLED** adds a pure black app theme. Both options are in Settings → Appearance.
+
+**Which file?** Use the same APK type when updating. For a new install, choose `arm64-v8a` for most phones, `armeabi-v7a` for older phones and many TVs, or `universal` if unsure.
+
 # 5.2.0
 
 **Steadier, above all on slow TVs.** Subtitles handed over by another app now load in the background while the film starts, each with a time limit, instead of holding the screen until the slowest server answered. A web link no longer sets off a search through every folder the app may read. mpv shuts down in the background, saved places are read and written away from the screen, Home reads each film's details once per refresh, and small TVs and phones get a smaller mpv cache. Back works at once while a video is loading. Media3 moves to 1.11.1, which fixes a crash recovering from decoder errors, a tunneling crash and an HLS retry loop, and MKV files whose index sits behind a second header can now be dragged through on Media3.
