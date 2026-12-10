@@ -20,7 +20,7 @@ driven by a finger on a phone or by a D-pad from across the room, and behaves th
 
 
 
-[Watch the Just Player Pro 5.4.0 showcase](docs/showcase.mp4)
+https://github.com/user-attachments/assets/ac1c2efd-51da-45e7-965f-1902aa67bcad
 
 
 
