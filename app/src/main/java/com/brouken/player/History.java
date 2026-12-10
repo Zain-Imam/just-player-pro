@@ -137,6 +137,9 @@ final class History {
         if (uri == null) {
             return false;
         }
+        if (com.brouken.player.network.NetworkProvider.isRemote(uri)) {
+            return true;
+        }
         final String scheme = uri.getScheme();
         if (scheme == null) {
             return false;

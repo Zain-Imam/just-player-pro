@@ -637,4 +637,21 @@ L\'addon 1 est réglé sur l\'addon officiel OpenSubtitles, qui fonctionne tel q
     <string name="seek_preview_off_desc">Le film lui-même avance quand vous glissez</string>
     <string name="seek_preview_local_desc">Une image de l\'endroit visé, pour les fichiers de cet appareil</string>
     <string name="seek_preview_all_desc">Idem pour les liens et les flux</string>
+    <string name="clear_playback_cache">Vider le cache de lecture</string>
+    <string name="playback_cache_cleared">Cache de lecture vidé pour cette vidéo</string>
+    <string name="network_browser">Serveurs réseau</string>
+    <string name="network_add">Ajouter un serveur</string>
+    <string name="network_address">Adresse du serveur</string>
+    <string name="network_username">Nom d’utilisateur</string>
+    <string name="network_password">Mot de passe</string>
+    <string name="network_fingerprint">Empreinte de la clé de l’hôte SSH (SHA256)</string>
+    <string name="network_connect">Se connecter</string>
+    <string name="network_loading">Ouverture du dossier…</string>
+    <string name="network_failed">Impossible d’ouvrir le serveur</string>
+    <string name="network_retry">Réessayer</string>
+    <string name="network_remove">Oublier le serveur</string>
+    <string name="network_empty">Ce dossier est vide</string>
+    <string name="network_name">Nom (facultatif)</string>
+    <string name="network_edit">Modifier le serveur</string>
+    <string name="network_opening_file">Ouverture du fichier…</string>
 </resources>

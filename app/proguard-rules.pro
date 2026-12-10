@@ -15,6 +15,17 @@
     private android.graphics.drawable.Drawable pauseButtonDrawable;
 }
 
+# The network clients select SSH algorithms and FTP parsers by class name.
+-dontwarn org.slf4j.impl.StaticLoggerBinder
+-keep class com.jcraft.jsch.jce.** { public <init>(); }
+-keep class com.jcraft.jsch.bc.** { public <init>(); }
+-keep class com.jcraft.jsch.** extends com.jcraft.jsch.KeyExchange { public <init>(); }
+-keep class com.jcraft.jsch.UserAuthNone { <init>(); }
+-keep class com.jcraft.jsch.UserAuthPassword { <init>(); }
+-keep class com.jcraft.jsch.UserAuthKeyboardInteractive { <init>(); }
+-keep class com.jcraft.jsch.DHG* { public <init>(); }
+-keep class org.apache.commons.net.ftp.parser.** { public <init>(...); }
+
 # mpv calls back into the binding from its own threads by name.
 -keep class dev.jdtech.mpv.MPVLib { *; }
 -keep interface dev.jdtech.mpv.MPVLib$* { *; }

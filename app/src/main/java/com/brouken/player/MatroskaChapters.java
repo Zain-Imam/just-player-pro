@@ -11,6 +11,9 @@ import com.brouken.player.online.SkipSegments;
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.Proxy;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,21 +38,29 @@ public final class MatroskaChapters {
 
     @NonNull
     public static List<SkipSegments.ChapterMark> read(final Context context,
-                                                      @Nullable final Uri uri) {
+                                                      @Nullable final Uri uri,
+                                                      @Nullable final Uri stream) {
         final List<SkipSegments.ChapterMark> chapters = new ArrayList<>();
         if (uri == null || !isLocal(uri) || !looksLikeMatroska(context, uri)) {
             return chapters;
         }
 
-        try (InputStream raw = context.getContentResolver().openInputStream(uri)) {
-            if (raw == null) {
-                return chapters;
+        HttpURLConnection connection = null;
+        try {
+            if (stream != null) {
+                connection = (HttpURLConnection) new URL(stream.toString()).openConnection(Proxy.NO_PROXY);
+                connection.setConnectTimeout(5000);
+                connection.setReadTimeout(10000);
             }
-            final Reader reader = new Reader(new BufferedInputStream(raw, 64 * 1024));
-            readTop(reader, chapters);
+            try (InputStream raw = connection == null ? context.getContentResolver().openInputStream(uri)
+                    : connection.getInputStream()) {
+                if (raw != null) readTop(new Reader(new BufferedInputStream(raw, 64 * 1024)), chapters);
+            }
         } catch (IOException | SecurityException | IllegalStateException
                  | IllegalArgumentException e) {
-            Utils.log("Chapters could not be read: " + e);
+            Utils.log("Chapters could not be read: " + e.getClass().getSimpleName());
+        } finally {
+            if (connection != null) connection.disconnect();
         }
         return chapters;
     }
@@ -205,65 +216,74 @@ public final class MatroskaChapters {
             return position;
         }
 
+        private int readByte() throws IOException {
+            if (position >= SEARCH_LIMIT_BYTES || Thread.currentThread().isInterrupted()) {
+                return -1;
+            }
+            final int value = in.read();
+            if (value >= 0) position++;
+            return value;
+        }
+
         long readId() throws IOException {
-            final int first = in.read();
+            final int first = readByte();
             if (first < 0) {
                 return -1;
             }
-            position++;
             final int length = lengthOf(first);
             if (length < 1) {
                 return -1;
             }
             long id = first;
             for (int i = 1; i < length; i++) {
-                final int next = in.read();
+                final int next = readByte();
                 if (next < 0) {
                     return -1;
                 }
-                position++;
                 id = (id << 8) | next;
             }
             return id;
         }
 
         long readSize() throws IOException {
-            final int first = in.read();
+            final int first = readByte();
             if (first < 0) {
                 return -1;
             }
-            position++;
             final int length = lengthOf(first);
             if (length < 1) {
                 return -1;
             }
             long size = first & (0xFF >> length);
             for (int i = 1; i < length; i++) {
-                final int next = in.read();
+                final int next = readByte();
                 if (next < 0) {
                     return -1;
                 }
-                position++;
                 size = (size << 8) | next;
             }
             return size;
         }
 
         long readUnsigned(final long length) throws IOException {
+            if (length > Long.BYTES) {
+                skip(length);
+                return 0;
+            }
             long value = 0;
             for (long i = 0; i < length; i++) {
-                final int next = in.read();
+                final int next = readByte();
                 if (next < 0) {
                     return value;
                 }
-                position++;
                 value = (value << 8) | next;
             }
             return value;
         }
 
         String readString(final long length) throws IOException {
-            if (length <= 0 || length > 4096) {
+            if (length <= 0 || length > 4096 || length > SEARCH_LIMIT_BYTES - position
+                    || Thread.currentThread().isInterrupted()) {
                 skip(length);
                 return "";
             }
@@ -281,15 +301,14 @@ public final class MatroskaChapters {
         }
 
         void skip(final long length) throws IOException {
-            long remaining = length;
-            while (remaining > 0) {
+            long remaining = Math.min(length, SEARCH_LIMIT_BYTES - position);
+            while (remaining > 0 && !Thread.currentThread().isInterrupted()) {
                 final long skipped = in.skip(remaining);
                 if (skipped <= 0) {
                     // skip() can return 0; a single read still advances
-                    if (in.read() < 0) {
+                    if (readByte() < 0) {
                         return;
                     }
-                    position++;
                     remaining--;
                     continue;
                 }

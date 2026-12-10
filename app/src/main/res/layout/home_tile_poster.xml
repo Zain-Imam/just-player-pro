@@ -109,6 +109,22 @@
                 android:textStyle="bold"
                 android:visibility="gone" />
 
+        <TextView
+            android:id="@+id/video_subtitle_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/subtitle_badge_background"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="2dp"
+            android:maxLines="2"
+            android:textColor="@android:color/white"
+            android:textSize="9sp"
+            android:visibility="gone" />
         </FrameLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>

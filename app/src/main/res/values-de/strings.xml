@@ -637,4 +637,21 @@ Add-on 1 ist auf das offizielle OpenSubtitles-Add-on eingestellt, das sofort fun
     <string name="seek_preview_off_desc">Der Film selbst bewegt sich beim Ziehen</string>
     <string name="seek_preview_local_desc">Ein Bild der Zielstelle, für Dateien auf diesem Gerät</string>
     <string name="seek_preview_all_desc">Dasselbe auch für Links und Streams</string>
+    <string name="clear_playback_cache">Wiedergabecache leeren</string>
+    <string name="playback_cache_cleared">Wiedergabecache für dieses Video geleert</string>
+    <string name="network_browser">Netzwerkserver</string>
+    <string name="network_add">Server hinzufügen</string>
+    <string name="network_address">Serveradresse</string>
+    <string name="network_username">Benutzername</string>
+    <string name="network_password">Passwort</string>
+    <string name="network_fingerprint">Fingerabdruck des SSH-Hostschlüssels (SHA256)</string>
+    <string name="network_connect">Verbinden</string>
+    <string name="network_loading">Ordner wird geöffnet…</string>
+    <string name="network_failed">Server konnte nicht geöffnet werden</string>
+    <string name="network_retry">Erneut versuchen</string>
+    <string name="network_remove">Server entfernen</string>
+    <string name="network_empty">Dieser Ordner ist leer</string>
+    <string name="network_name">Name (optional)</string>
+    <string name="network_edit">Server bearbeiten</string>
+    <string name="network_opening_file">Datei wird geöffnet…</string>
 </resources>

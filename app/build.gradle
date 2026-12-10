@@ -50,8 +50,8 @@ android {
         applicationId "app.justplayerpro.android"
         minSdkVersion 25
         targetSdkVersion 36
-        versionCode 10
-        versionName "5.3.0"
+        versionCode 11
+        versionName "5.4.0"
         buildConfigField "String", "TRAKT_CLIENT_ID", envField("TRAKT_CLIENT_ID")
         buildConfigField "String", "TRAKT_CLIENT_SECRET", envField("TRAKT_CLIENT_SECRET")
         buildConfigField "String", "SIMKL_CLIENT_ID", envField("SIMKL_CLIENT_ID")
@@ -226,6 +226,9 @@ dependencies {
     // libmpv for the mpv engine; adds about 25 MB per ABI
     implementation 'dev.jdtech.mpv:libmpv:1.0.0'
     implementation 'com.squareup.okhttp3:okhttp:5.4.0'
+    implementation 'commons-net:commons-net:3.12.0'
+    implementation 'com.github.mwiede:jsch:2.27.3'
+    implementation 'eu.agno3.jcifs:jcifs-ng:2.1.10'
     implementation 'com.sigpwned:chardet4j:78.1.0'
     // QR encoder, to get error reports off a TV
     implementation 'com.google.zxing:core:3.5.3'

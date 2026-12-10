@@ -637,4 +637,21 @@ Eklenti 1, olduğu gibi çalışan resmi OpenSubtitles eklentisine ayarlı gelir
     <string name="seek_preview_off_desc">Sürükledikçe filmin kendisi ilerler</string>
     <string name="seek_preview_local_desc">Gideceğiniz yerin resmi, bu cihazdaki dosyalar için</string>
     <string name="seek_preview_all_desc">Aynısı bağlantılar ve yayınlar için de</string>
+    <string name="clear_playback_cache">Oynatma önbelleğini temizle</string>
+    <string name="playback_cache_cleared">Bu videonun oynatma önbelleği temizlendi</string>
+    <string name="network_browser">Ağ sunucuları</string>
+    <string name="network_add">Sunucu ekle</string>
+    <string name="network_address">Sunucu adresi</string>
+    <string name="network_username">Kullanıcı adı</string>
+    <string name="network_password">Parola</string>
+    <string name="network_fingerprint">SSH ana makine anahtarı parmak izi (SHA256)</string>
+    <string name="network_connect">Bağlan</string>
+    <string name="network_loading">Klasör açılıyor…</string>
+    <string name="network_failed">Sunucu açılamadı</string>
+    <string name="network_retry">Yeniden dene</string>
+    <string name="network_remove">Sunucuyu unut</string>
+    <string name="network_empty">Bu klasör boş</string>
+    <string name="network_name">Ad (isteğe bağlı)</string>
+    <string name="network_edit">Sunucuyu düzenle</string>
+    <string name="network_opening_file">Dosya açılıyor…</string>
 </resources>

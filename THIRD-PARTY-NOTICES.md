@@ -1,5 +1,9 @@
 # Third-party notices
 
+The network browser uses Apache Commons Net (Apache-2.0) for FTP,
+mwiede JSch (BSD-3-Clause) for SFTP and jCIFS-ng (LGPL-2.1) for SMB.
+Their notices and licence texts are included under `licenses/`.
+
 Just Player Pro is distributed under the GNU General Public License v3.0 (see
 `LICENSE`). It ships other people's work alongside its own, and that work keeps
 its own licence. This file lists what is inside a release build and where to

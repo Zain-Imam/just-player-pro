@@ -150,6 +150,14 @@ public class PlayerActivity extends Activity {
     // the player this screen built; a newer screen may already own the shared one
     @Nullable
     private Player ownPlayer;
+    private com.brouken.player.network.NetworkPlayback networkPlayback;
+
+    private void closeNetworkPlayback() {
+        if (networkPlayback != null) {
+            networkPlayback.close();
+            networkPlayback = null;
+        }
+    }
 
     private boolean ownsPlayer() {
         return player != null && player == ownPlayer;
@@ -358,6 +366,7 @@ public class PlayerActivity extends Activity {
     // a website link as yt-dlp resolved it, or found to be a plain stream
     @Nullable
     private com.brouken.player.ytdlp.WebVideo webVideo;
+    private boolean retriedWebSource;
     @Nullable
     private Uri webDirect;
     @Nullable
@@ -409,7 +418,10 @@ public class PlayerActivity extends Activity {
         // before setContentView: the player view reads it while being inflated
         loadControllerTimeout(this);
         // not on the way home: the rotation would land after this screen has closed
-        final boolean toHome = savedInstanceState == null && wantsHomeInstead(getIntent());
+        final Uri launchUri = getIntent().getData();
+        final boolean recover = (launchUri == null || savedInstanceState != null)
+                && PlaybackRecovery.wasInterrupted(this, launchUri == null ? mPrefs.mediaUri : launchUri);
+        final boolean toHome = recover || (savedInstanceState == null && wantsHomeInstead(getIntent()));
         if (!toHome) {
             Utils.setOrientation(this, mPrefs.orientation);
         }
@@ -1280,6 +1292,7 @@ public class PlayerActivity extends Activity {
     @Override
     public void onStart() {
         super.onStart();
+        if (playerView == null) return;
         alive = true;
         PlaybackService.stop(this);
         if (corner != null) {
@@ -1403,6 +1416,7 @@ public class PlayerActivity extends Activity {
     @Override
     public void onStop() {
         super.onStop();
+        if (playerView == null) return;
         alive = false;
         if (corner != null) {
             corner.onStop();
@@ -1470,7 +1484,8 @@ public class PlayerActivity extends Activity {
         final MediaMetadata text = details.build();
         target.setDetails(text);
         final String address = picture;
-        final boolean fromFile = picture == null && web == null && !Utils.isSupportedNetworkUri(uri);
+        final boolean fromFile = picture == null && web == null && !Utils.isSupportedNetworkUri(uri)
+                && !com.brouken.player.network.NetworkProvider.isRemote(uri);
         final long positionMs = player.getCurrentPosition();
         final Context app = getApplicationContext();
         new Thread(Background.safely(() -> {
@@ -1525,6 +1540,7 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (playerView == null) return;
         // only this screen's own player; a newer screen may already have one playing
         if (ownsPlayer()) {
             keptPlayingInBackground = false;
@@ -1545,6 +1561,7 @@ public class PlayerActivity extends Activity {
             glassCapture = null;
         }
         mPrefs.mSharedPreferences.unregisterOnSharedPreferenceChangeListener(preferenceListener);
+        if (isFinishing()) PlaybackRecovery.finish(this);
     }
 
     @SuppressLint("GestureBackNavigation")
@@ -2638,14 +2655,20 @@ public class PlayerActivity extends Activity {
     }
 
     public void initializePlayer() {
-        boolean isNetworkUri = Utils.isSupportedNetworkUri(mPrefs.mediaUri);
+        boolean isNetworkUri = Utils.isSupportedNetworkUri(mPrefs.mediaUri)
+                || com.brouken.player.network.NetworkProvider.isRemote(mPrefs.mediaUri);
         haveMedia = mPrefs.mediaUri != null;
         if (haveMedia) {
+            PlaybackRecovery.begin(this, this, mPrefs.mediaUri);
             claimLaunchState();
             restoreLaunchMemory();
             prepareSamiForPlayback();
         }
+        if (haveMedia && lookUpOnWeb()) {
+            return;
+        }
         final com.brouken.player.ytdlp.WebVideo web = haveMedia ? webVideoFor(mPrefs.mediaUri) : null;
+        closeNetworkPlayback();
 
         Utils.log("Building the player");
 
@@ -2913,10 +2936,6 @@ public class PlayerActivity extends Activity {
         }
 
         if (haveMedia) {
-            if (lookUpOnWeb()) {
-                return;
-            }
-
             aspectStep = mPrefs.aspectStep(aspectSteps());
             applyAspectStep(false);
 
@@ -2927,8 +2946,18 @@ public class PlayerActivity extends Activity {
             }
             updatebuttonAspectRatioIcon();
 
+            Uri playbackUri = mPrefs.mediaUri;
+            if (com.brouken.player.network.NetworkProvider.isRemote(playbackUri)) {
+                try {
+                    networkPlayback = new com.brouken.player.network.NetworkPlayback(this, playbackUri);
+                    playbackUri = networkPlayback.uri();
+                } catch (java.io.IOException e) {
+                    showSnack(getString(R.string.network_failed), null);
+                    return;
+                }
+            }
             MediaItem.Builder mediaItemBuilder = web != null ? web.item() : new MediaItem.Builder()
-                    .setUri(mPrefs.mediaUri)
+                    .setUri(playbackUri)
                     .setMimeType(mPrefs.mediaType);
             String title;
             if (apiTitle != null) {
@@ -3169,6 +3198,10 @@ public class PlayerActivity extends Activity {
     }
 
     public void releasePlayer(boolean save) {
+        releasePlayer(save, null);
+    }
+
+    private void releasePlayer(boolean save, @Nullable Runnable afterMpv) {
         cancelWebLookup();
         // the next film starts centred, and a pause here is not its pause
         pausedSince = 0;
@@ -3217,8 +3250,15 @@ public class PlayerActivity extends Activity {
                 restorePlayState = true;
             }
             player.removeListener(playerListener);
-            player.clearMediaItems();
-            player.release();
+            if (playerView.getPlayer() == player) {
+                playerView.setPlayer(null);
+            }
+            closeNetworkPlayback();
+            if (afterMpv != null && player instanceof com.brouken.player.mpv.MpvPlayer) {
+                ((com.brouken.player.mpv.MpvPlayer) player).release(afterMpv);
+            } else {
+                player.release();
+            }
             player = null;
             ownPlayer = null;
         } else if (mediaSession != null && ownPlayer != null) {
@@ -3227,6 +3267,7 @@ public class PlayerActivity extends Activity {
             mediaSession = null;
             ownPlayer = null;
         }
+        closeNetworkPlayback();
         titleBar.setVisibility(View.GONE);
         updateButtons(false);
     }
@@ -3510,6 +3551,10 @@ public class PlayerActivity extends Activity {
                             webQueue.indexOf(mPrefs.mediaUri) + 1, webQueue.entries.size());
                 }
             }
+            if (com.brouken.player.network.NetworkProvider.isRemote(mPrefs.mediaUri)
+                    && History.find(mPrefs.mSharedPreferences, mPrefs.mediaUri) == null) {
+                History.record(mPrefs.mSharedPreferences, mPrefs.mediaUri, mPrefs.mediaType);
+            }
             // only a drawn frame counts as played, keeping dead links out of history
             History.markPlayed(mPrefs.mSharedPreferences, mPrefs.mediaUri);
             // taken off Recent on this device, it comes back once played again
@@ -3529,6 +3574,23 @@ public class PlayerActivity extends Activity {
 
         @Override
         public void onTracksChanged(@NonNull Tracks tracks) {
+            if (mPrefs.mediaUri != null && tracks.containsType(C.TRACK_TYPE_TEXT)) {
+                int subtitles = 0;
+                for (Tracks.Group group : tracks.getGroups()) {
+                    if (group.getType() != C.TRACK_TYPE_TEXT) continue;
+                    for (int index = 0; index < group.length; index++) {
+                        final Format format = group.getTrackFormat(index);
+                        final boolean loaded = (format.roleFlags & C.ROLE_FLAG_SUPPLEMENTARY) != 0;
+                        subtitles |= loaded ? SubtitleBadges.EXTERNAL : SubtitleBadges.INTEGRATED;
+                    }
+                }
+                final String key = "subtitleFormats:" + mPrefs.mediaUri;
+                final String badge = SubtitleBadges.text(subtitles);
+                if (!badge.equals(mPrefs.mSharedPreferences.getString(key, ""))) {
+                    mPrefs.mSharedPreferences.edit().putString(key, badge).apply();
+                }
+            }
+
             showAudioOnlyLook(tracks);
             selectSubtitleWhenAdded();
             selectPendingSubtitle(tracks);
@@ -3609,6 +3671,21 @@ public class PlayerActivity extends Activity {
                 } else {
                     showStreamGone(error);
                 }
+                return;
+            }
+            if (!pictureSeen && webVideo != null && webVideo.page.equals(mPrefs.mediaUri)
+                    && !retriedWebSource && (isConnectionError(error)
+                    || error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+                    || error.errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND)) {
+                retriedWebSource = true;
+                com.brouken.player.ytdlp.WebVideo.clearLookup(PlayerActivity.this, webVideo.page);
+                webVideo = null;
+                final Player failed = player;
+                playerView.post(() -> {
+                    if (alive && player == failed && ownsPlayer()) {
+                        rebuildPlayer();
+                    }
+                });
                 return;
             }
             if (!pictureSeen) {
@@ -4146,7 +4223,8 @@ public class PlayerActivity extends Activity {
         return true;
     }
 
-    private void switchEngine(final String engine) {
+    public void switchEngine(final String engine) {
+        retriedWebSource = false;
         androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
                 .edit().putString("playbackEngine", engine).apply();
         mPrefs.loadUserPreferences();
@@ -4258,8 +4336,17 @@ public class PlayerActivity extends Activity {
                         }
 
                         @Override
-                        public java.util.List<com.brouken.player.online.SkipSegments.ChapterMark> chapters() {
-                            return chapterMarks();
+                        public void chapters(final java.util.concurrent.Executor executor,
+                                             final java.util.function.Consumer<List<com.brouken.player.online.SkipSegments.ChapterMark>> result) {
+                            if (player instanceof com.brouken.player.mpv.MpvPlayer) {
+                                ((com.brouken.player.mpv.MpvPlayer) player).readChapters(
+                                        raw -> result.accept(chapterMarks(raw)));
+                            } else {
+                                final Uri uri = mPrefs.mediaUri;
+                                final Context app = getApplicationContext();
+                                final Uri stream = networkPlayback == null ? null : networkPlayback.uri();
+                                executor.execute(() -> result.accept(MatroskaChapters.read(app, uri, stream)));
+                            }
                         }
                     });
         }
@@ -4567,6 +4654,7 @@ public class PlayerActivity extends Activity {
                 readApiHeaders(bundle);
             }
 
+            PlaybackRecovery.begin(this, this, uri);
             mPrefs.updateMedia(this, uri, intent.getType());
             mPrefs.setMediaTitle(apiTitle);
             if (intent.getBooleanExtra(EXTRA_FROM_START, false)) {
@@ -4692,6 +4780,8 @@ public class PlayerActivity extends Activity {
     }
 
     private void setMedia(final Uri uri, final String type) {
+        PlaybackRecovery.begin(this, this, uri);
+        retriedWebSource = false;
         skipLoadedFor = null;
         capabilityAsked = false;
         mpvLagSeen = false;
@@ -5149,14 +5239,8 @@ public class PlayerActivity extends Activity {
     }
 
     @Nullable
-    private java.util.List<com.brouken.player.online.SkipSegments.ChapterMark> chapterMarks() {
-        if (!(player instanceof com.brouken.player.mpv.MpvPlayer)) {
-            final java.util.List<com.brouken.player.online.SkipSegments.ChapterMark> own =
-                    MatroskaChapters.read(PlayerActivity.this, mPrefs.mediaUri);
-            return own.isEmpty() ? null : own;
-        }
-        final java.util.List<String[]> raw =
-                ((com.brouken.player.mpv.MpvPlayer) player).chapterList();
+    private static java.util.List<com.brouken.player.online.SkipSegments.ChapterMark> chapterMarks(
+            @Nullable final java.util.List<String[]> raw) {
         if (raw == null) {
             return null;
         }
@@ -5594,7 +5678,8 @@ public class PlayerActivity extends Activity {
 
     private static boolean isWebLink(@Nullable final Uri uri) {
         final String scheme = uri == null ? null : uri.getScheme();
-        return scheme != null && (scheme.startsWith("http") || scheme.equals("rtsp") || scheme.equals("rtmp"));
+        return com.brouken.player.network.NetworkProvider.isRemote(uri) || (scheme != null
+                && (scheme.startsWith("http") || scheme.equals("rtsp") || scheme.equals("rtmp")));
     }
 
     Uri findNext() {
@@ -7196,11 +7281,14 @@ public class PlayerActivity extends Activity {
     private List<MediaItem.SubtitleConfiguration> subtitlesForItem(
             @Nullable final com.brouken.player.ytdlp.WebVideo web) {
         final List<MediaItem.SubtitleConfiguration> attached = allSubtitleConfigurations();
-        if (web == null || web.subtitles.isEmpty()) {
-            return attached;
-        }
-        final List<MediaItem.SubtitleConfiguration> all = new ArrayList<>(web.subtitles);
+        final List<MediaItem.SubtitleConfiguration> all = new ArrayList<>();
+        if (web != null) all.addAll(web.subtitles);
         all.addAll(attached);
+        for (int index = 0; index < all.size(); index++) {
+            final MediaItem.SubtitleConfiguration subtitle = all.get(index);
+            all.set(index, subtitle.buildUpon()
+                    .setRoleFlags(subtitle.roleFlags | C.ROLE_FLAG_SUPPLEMENTARY).build());
+        }
         return all;
     }
 
@@ -7889,14 +7977,29 @@ public class PlayerActivity extends Activity {
                         .replace(".00", "").replace("0×", "×")));
     }
 
+    private boolean waitingForMpvRelease;
+
     public void rebuildPlayer() {
-        if (!haveMedia) {
+        if (!haveMedia || waitingForMpvRelease) {
             return;
         }
         mpvFallbackActive = false;
         rememberMpvOnFrame = false;
         strikeMpvOnFrame = false;
         captureTrackSelection();
+        if (ownsPlayer() && player instanceof com.brouken.player.mpv.MpvPlayer) {
+            final Uri switching = mPrefs.mediaUri;
+            waitingForMpvRelease = true;
+            releasePlayer(true, () -> {
+                waitingForMpvRelease = false;
+                if (alive && !isFinishing() && ownPlayer == null
+                        && java.util.Objects.equals(switching, mPrefs.mediaUri)) {
+                    initializePlayer();
+                }
+            });
+            updateLoading(true);
+            return;
+        }
         releasePlayer();
         initializePlayer();
     }

@@ -177,6 +177,11 @@
             app:summary="@string/pref_intro_again_summary"
             app:title="@string/pref_intro_again" />
 
+        <SwitchPreferenceCompat
+            app:key="showSubtitleBadge"
+            app:title="@string/pref_subtitle_badge"
+            app:defaultValue="false" />
+
     </PreferenceScreen>
 
     <PreferenceScreen

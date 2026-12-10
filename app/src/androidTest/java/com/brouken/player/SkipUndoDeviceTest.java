@@ -8,7 +8,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 
-import androidx.annotation.Nullable;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
@@ -20,7 +19,9 @@ import org.junit.runner.RunWith;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 
 // SettingsActivity only hosts the button, as it opens without media
 @RunWith(AndroidJUnit4.class)
@@ -52,13 +53,12 @@ public class SkipUndoDeviceTest {
             position = seconds;
         }
 
-        @Nullable
         @Override
-        public List<SkipSegments.ChapterMark> chapters() {
+        public void chapters(final Executor executor, final Consumer<List<SkipSegments.ChapterMark>> result) {
             final List<SkipSegments.ChapterMark> marks = new ArrayList<>();
             marks.add(new SkipSegments.ChapterMark("Intro", 0));
             marks.add(new SkipSegments.ChapterMark("Chapter One", 60));
-            return marks;
+            result.accept(marks);
         }
     }
 

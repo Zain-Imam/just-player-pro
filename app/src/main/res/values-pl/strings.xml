@@ -643,4 +643,21 @@ Dodatek 1 jest ustawiony na oficjalny dodatek OpenSubtitles, który działa od r
     <string name="seek_preview_off_desc">Film przesuwa się, gdy przeciągasz</string>
     <string name="seek_preview_local_desc">Podgląd miejsca, do którego zmierzasz, dla plików na tym urządzeniu</string>
     <string name="seek_preview_all_desc">To samo także dla linków i strumieni</string>
+    <string name="clear_playback_cache">Wyczyść pamięć podręczną odtwarzania</string>
+    <string name="playback_cache_cleared">Wyczyszczono pamięć podręczną tego filmu</string>
+    <string name="network_browser">Serwery sieciowe</string>
+    <string name="network_add">Dodaj serwer</string>
+    <string name="network_address">Adres serwera</string>
+    <string name="network_username">Nazwa użytkownika</string>
+    <string name="network_password">Hasło</string>
+    <string name="network_fingerprint">Odcisk klucza hosta SSH (SHA256)</string>
+    <string name="network_connect">Połącz</string>
+    <string name="network_loading">Otwieranie folderu…</string>
+    <string name="network_failed">Nie można otworzyć serwera</string>
+    <string name="network_retry">Spróbuj ponownie</string>
+    <string name="network_remove">Usuń serwer</string>
+    <string name="network_empty">Ten folder jest pusty</string>
+    <string name="network_name">Nazwa (opcjonalna)</string>
+    <string name="network_edit">Edytuj serwer</string>
+    <string name="network_opening_file">Otwieranie pliku…</string>
 </resources>

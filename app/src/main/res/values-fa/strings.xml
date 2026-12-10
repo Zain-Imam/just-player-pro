@@ -637,4 +637,21 @@
     <string name="seek_preview_off_desc">خود فیلم هنگام کشیدن جابه‌جا می‌شود</string>
     <string name="seek_preview_local_desc">تصویری از جایی که می‌روید، برای فایل‌های این دستگاه</string>
     <string name="seek_preview_all_desc">همین، برای پیوندها و پخش‌های آنلاین هم</string>
+    <string name="clear_playback_cache">پاک کردن حافظهٔ موقت پخش</string>
+    <string name="playback_cache_cleared">حافظهٔ موقت پخش این ویدیو پاک شد</string>
+    <string name="network_browser">سرورهای شبکه</string>
+    <string name="network_add">افزودن سرور</string>
+    <string name="network_address">نشانی سرور</string>
+    <string name="network_username">نام کاربری</string>
+    <string name="network_password">گذرواژه</string>
+    <string name="network_fingerprint">اثر انگشت کلید میزبان SSH ‏(SHA256)</string>
+    <string name="network_connect">اتصال</string>
+    <string name="network_loading">در حال باز کردن پوشه…</string>
+    <string name="network_failed">باز کردن سرور ممکن نشد</string>
+    <string name="network_retry">تلاش دوباره</string>
+    <string name="network_remove">حذف سرور</string>
+    <string name="network_empty">این پوشه خالی است</string>
+    <string name="network_name">نام (اختیاری)</string>
+    <string name="network_edit">ویرایش سرور</string>
+    <string name="network_opening_file">در حال باز کردن فایل…</string>
 </resources>

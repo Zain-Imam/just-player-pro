@@ -637,4 +637,21 @@ L\'addon 1 è già impostato sull\'addon ufficiale di OpenSubtitles, che funzion
     <string name="seek_preview_off_desc">Il film stesso si sposta mentre trascini</string>
     <string name="seek_preview_local_desc">Un\'immagine del punto in cui vai, per i file su questo dispositivo</string>
     <string name="seek_preview_all_desc">Lo stesso anche per link e streaming</string>
+    <string name="clear_playback_cache">Svuota la cache di riproduzione</string>
+    <string name="playback_cache_cleared">Cache di riproduzione svuotata per questo video</string>
+    <string name="network_browser">Server di rete</string>
+    <string name="network_add">Aggiungi server</string>
+    <string name="network_address">Indirizzo del server</string>
+    <string name="network_username">Nome utente</string>
+    <string name="network_password">Password</string>
+    <string name="network_fingerprint">Impronta della chiave host SSH (SHA256)</string>
+    <string name="network_connect">Connetti</string>
+    <string name="network_loading">Apertura cartella…</string>
+    <string name="network_failed">Impossibile aprire il server</string>
+    <string name="network_retry">Riprova</string>
+    <string name="network_remove">Dimentica server</string>
+    <string name="network_empty">Questa cartella è vuota</string>
+    <string name="network_name">Nome (facoltativo)</string>
+    <string name="network_edit">Modifica server</string>
+    <string name="network_opening_file">Apertura file…</string>
 </resources>

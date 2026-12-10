@@ -1,6 +1,7 @@
 package com.brouken.player;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -44,6 +45,19 @@ public class HistoryNamesDeviceTest {
         final List<History.Entry> entries = History.load(preferences);
         assertEquals(1, entries.size());
         return entries.get(0);
+    }
+
+    @Test
+    public void aServerFileKeepsItsPlayableAddressInOnlineHistory() {
+        final Uri uri = Uri.parse("content://" + BuildConfig.APPLICATION_ID
+                + ".network/server/3%20Idiots.mp4?size=128");
+        History.record(preferences, uri, "video/mp4");
+        assertEquals("3 Idiots.mp4", only().name);
+        assertFalse(only().played);
+        History.markPlayed(preferences, uri);
+        assertTrue(only().played);
+        assertEquals(uri, only().uri);
+        assertFalse(History.isNetworkUri(Uri.parse("content://media/external/video/media/7")));
     }
 
     @Test

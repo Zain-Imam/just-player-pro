@@ -75,6 +75,12 @@
         android:drawableStart="@drawable/ic_info_card_24dp" />
 
     <TextView
+        android:id="@+id/recent_menu_cache"
+        style="@style/RecentMenuItem"
+        android:drawableStart="@drawable/ic_delete_24dp_"
+        android:text="@string/clear_playback_cache" />
+
+    <TextView
         android:id="@+id/recent_menu_remove"
         style="@style/RecentMenuItem"
         android:drawableStart="@drawable/ic_delete_24dp_"

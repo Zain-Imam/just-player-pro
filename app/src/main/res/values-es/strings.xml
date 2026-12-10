@@ -637,4 +637,21 @@ El complemento 1 viene con el oficial de OpenSubtitles, que funciona tal cual. L
     <string name="seek_preview_off_desc">La propia película se mueve al arrastrar</string>
     <string name="seek_preview_local_desc">Una imagen de adónde vas, para archivos de este dispositivo</string>
     <string name="seek_preview_all_desc">Lo mismo también para enlaces y transmisiones</string>
+    <string name="clear_playback_cache">Borrar caché de reproducción</string>
+    <string name="playback_cache_cleared">Se borró la caché de reproducción de este vídeo</string>
+    <string name="network_browser">Servidores de red</string>
+    <string name="network_add">Añadir servidor</string>
+    <string name="network_address">Dirección del servidor</string>
+    <string name="network_username">Usuario</string>
+    <string name="network_password">Contraseña</string>
+    <string name="network_fingerprint">Huella de la clave del servidor SSH (SHA256)</string>
+    <string name="network_connect">Conectar</string>
+    <string name="network_loading">Abriendo carpeta…</string>
+    <string name="network_failed">No se pudo abrir el servidor</string>
+    <string name="network_retry">Reintentar</string>
+    <string name="network_remove">Olvidar servidor</string>
+    <string name="network_empty">Esta carpeta está vacía</string>
+    <string name="network_name">Nombre (opcional)</string>
+    <string name="network_edit">Editar servidor</string>
+    <string name="network_opening_file">Abriendo archivo…</string>
 </resources>

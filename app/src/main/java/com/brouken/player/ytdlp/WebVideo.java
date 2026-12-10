@@ -80,6 +80,11 @@ public final class WebVideo {
             return master != null ? master : url;
         }
 
+        @Nullable
+        public String companionAudio() {
+            return audioUrl;
+        }
+
         // per-file options for mpv's loadfile
         public List<String> mpvOptions() {
             final List<String> options = new ArrayList<>();
@@ -200,6 +205,10 @@ public final class WebVideo {
             id = segments.get(1);
         }
         return id == null || id.isEmpty() ? null : "https://www.youtube.com/watch?v=" + id;
+    }
+
+    public static void clearLookup(final Context context, final Uri page) {
+        Lookups.forget(context, page.toString());
     }
 
     public static WebVideo resolve(final Context context, final Uri page,
@@ -886,7 +895,32 @@ public final class WebVideo {
             android.util.Log.i(com.brouken.player.Utils.TAG, "Caption " + caption.language + " failed: " + e);
             return null;
         }
-        final MediaItem.SubtitleConfiguration subtitle = new MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(file))
+        java.io.File display = file;
+        if (isYouTube(page) && MimeTypes.TEXT_VTT.equals(caption.mimeType)) {
+            final java.io.File clean = new java.io.File(dir, "display-" + file.getName());
+            try {
+                synchronized (RollingCaptions.class) {
+                    if (clean.length() == 0) {
+                        final String source;
+                        try (okio.BufferedSource input = okio.Okio.buffer(okio.Okio.source(file))) {
+                            source = input.readUtf8();
+                        }
+                        final android.util.AtomicFile target = new android.util.AtomicFile(clean);
+                        final java.io.FileOutputStream out = target.startWrite();
+                        try {
+                            out.write(RollingCaptions.normalize(source).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                            target.finishWrite(out);
+                        } catch (java.io.IOException e) {
+                            target.failWrite(out);
+                            throw e;
+                        }
+                    }
+                    clean.setLastModified(System.currentTimeMillis());
+                    display = clean;
+                }
+            } catch (java.io.IOException ignored) {}
+        }
+        final MediaItem.SubtitleConfiguration subtitle = new MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(display))
                 .setMimeType(caption.mimeType)
                 .setLanguage(caption.language)
                 .setLabel(caption.label)

@@ -374,6 +374,8 @@ public final class MpvPlayer extends BasePlayer
         if (item.localConfiguration == null) {
             return;
         }
+        companionAudio = item.localConfiguration.tag instanceof com.brouken.player.ytdlp.WebVideo.Choice
+                ? ((com.brouken.player.ytdlp.WebVideo.Choice) item.localConfiguration.tag).companionAudio() : null;
 
         // a website video may give mpv a different address than Media3 (its main playlist)
         final String uri = item.localConfiguration.tag instanceof com.brouken.player.ytdlp.WebVideo.Choice
@@ -471,6 +473,10 @@ public final class MpvPlayer extends BasePlayer
 
     @Override
     public void release() {
+        release(null);
+    }
+
+    public void release(@Nullable final Runnable onClosed) {
         if (released) {
             return;
         }
@@ -483,28 +489,34 @@ public final class MpvPlayer extends BasePlayer
         setHandleAudioBecomingNoisy(false);
         if (mpv != null) {
             mpv.removeObserver(this);
-            detachSurface();
+            if (surfaceHolder != null) {
+                surfaceHolder.removeCallback(surfaceCallback);
+                surfaceHolder = null;
+            }
+            surface = null;
             // destroy waits for mpv to stop, up to the network timeout on a stalled stream
             final MPVLib closing = mpv;
             mpv = null;
-            // silent at once: destroy may wait behind another film's, and this one must not play on
-            final Thread hush = new Thread(() -> {
+            // Finish all native calls before destroy can free this handle.
+            worker.execute(() -> {
                 try {
                     closing.setPropertyBoolean(PROP_PAUSE, true);
                     closing.setPropertyBoolean("mute", true);
+                    detachNativeSurface(closing);
                 } catch (Throwable ignored) {
                 }
-            }, "mpv-hush");
-            hush.setDaemon(true);
-            hush.start();
-            // after any call still running on the worker
-            worker.execute(() -> TEARDOWN.execute(() -> {
-                try {
-                    closing.destroy();
-                } catch (Throwable e) {
-                    Log.w(TAG, "mpv did not close cleanly", e);
-                }
-            }));
+                TEARDOWN.execute(() -> {
+                    try {
+                        closing.destroy();
+                    } catch (Throwable e) {
+                        Log.w(TAG, "mpv did not close cleanly", e);
+                    } finally {
+                        if (onClosed != null) new Handler(Looper.getMainLooper()).post(onClosed);
+                    }
+                });
+            });
+        } else if (onClosed != null) {
+            new Handler(Looper.getMainLooper()).post(onClosed);
         }
         worker.shutdown();
         listeners.release();
@@ -941,8 +953,9 @@ public final class MpvPlayer extends BasePlayer
                 // queued after the sub-adds, so the tracks include them
                 openingRead = true;
                 final int generation = loadGeneration;
+                final String audio = companionAudio;
                 onWorker(lib -> {
-                    final TrackRead read = readTracks(lib);
+                    final TrackRead read = openingTracks(lib, audio);
                     final Integer width = lib.getPropertyInt(PROP_WIDTH);
                     final Integer height = lib.getPropertyInt(PROP_HEIGHT);
                     onMain(() -> {
@@ -1133,6 +1146,19 @@ public final class MpvPlayer extends BasePlayer
         });
     }
 
+    @Nullable private String companionAudio;
+
+    @Nullable
+    private static TrackRead openingTracks(final MPVLib lib, @Nullable final String audio) {
+        final TrackRead read = readTracks(lib);
+        if (audio == null || read == null) return read;
+        for (TrackInfo track : read.found) {
+            if ("audio".equals(track.type)) return read;
+        }
+        lib.command(new String[]{"audio-add", audio, "select"});
+        return readTracks(lib);
+    }
+
     private static final class TrackRead {
         String gamma;
         List<TrackInfo> found;
@@ -1165,6 +1191,7 @@ public final class MpvPlayer extends BasePlayer
             info.title = mpv.getPropertyString("track-list/" + i + "/title");
             info.language = mpv.getPropertyString("track-list/" + i + "/lang");
             info.id = mpv.getPropertyInt("track-list/" + i + "/id");
+            info.external = type.equals("sub") && isTrue(mpv.getPropertyBoolean("track-list/" + i + "/external"));
 
             info.codec = mpv.getPropertyString("track-list/" + i + "/codec");
             info.profile = mpv.getPropertyString("track-list/" + i + "/codec-profile");
@@ -1238,6 +1265,9 @@ public final class MpvPlayer extends BasePlayer
             }
             if (info.visualImpaired) {
                 roleFlags |= C.ROLE_FLAG_DESCRIBES_VIDEO;
+            }
+            if (info.external) {
+                roleFlags |= C.ROLE_FLAG_SUPPLEMENTARY;
             }
 
             final Format.Builder builder = new Format.Builder()
@@ -1319,6 +1349,7 @@ public final class MpvPlayer extends BasePlayer
         boolean hearingImpaired;
         boolean visualImpaired;
         boolean selected;
+        boolean external;
     }
 
     private static boolean isTrue(final Boolean value) {
@@ -1365,9 +1396,13 @@ public final class MpvPlayer extends BasePlayer
         detachSurface();
         this.surface = surface;
         if (surface != null && mpv != null) {
-            mpv.attachSurface(surface);
-            mpv.setOptionString("force-window", "yes");
-            mpv.setOptionString("vo", "gpu");
+            onWorker(lib -> {
+                if (surface.isValid()) {
+                    lib.attachSurface(surface);
+                    lib.setOptionString("force-window", "yes");
+                    lib.setOptionString("vo", "gpu");
+                }
+            });
             if (loadWhenSurfaceReady) {
                 load();
             }
@@ -1406,11 +1441,15 @@ public final class MpvPlayer extends BasePlayer
 
     private void detachSurface() {
         if (surface != null && mpv != null) {
-            mpv.setOptionString("vo", "null");
-            mpv.setOptionString("force-window", "no");
-            mpv.detachSurface();
+            onWorker(MpvPlayer::detachNativeSurface);
         }
         surface = null;
+    }
+
+    private static void detachNativeSurface(final MPVLib lib) {
+        lib.setOptionString("vo", "null");
+        lib.setOptionString("force-window", "no");
+        lib.detachSurface();
     }
 
     @Override
@@ -2034,19 +2073,23 @@ public final class MpvPlayer extends BasePlayer
         set("audio-delay", String.valueOf(delayMs / 1000.0));
     }
 
+    public void readChapters(final java.util.function.Consumer<java.util.List<String[]>> result) {
+        onWorker(lib -> {
+            final java.util.List<String[]> chapters = chapterList(lib);
+            onMain(() -> result.accept(chapters));
+        });
+    }
+
     @Nullable
-    public java.util.List<String[]> chapterList() {
-        if (mpv == null) {
-            return null;
-        }
-        final Integer count = mpv.getPropertyInt("chapter-list/count");
+    private static java.util.List<String[]> chapterList(final MPVLib lib) {
+        final Integer count = lib.getPropertyInt("chapter-list/count");
         if (count == null || count <= 0) {
             return null;
         }
         final java.util.List<String[]> chapters = new java.util.ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            final String title = mpv.getPropertyString("chapter-list/" + i + "/title");
-            final Double time = mpv.getPropertyDouble("chapter-list/" + i + "/time");
+        for (int i = 0; i < Math.min(count, 500); i++) {
+            final String title = lib.getPropertyString("chapter-list/" + i + "/title");
+            final Double time = lib.getPropertyDouble("chapter-list/" + i + "/time");
             if (time == null) {
                 continue;
             }

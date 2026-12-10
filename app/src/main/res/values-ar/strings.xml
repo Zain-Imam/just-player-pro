@@ -649,4 +649,21 @@
     <string name="seek_preview_off_desc">يتحرك الفيلم نفسه أثناء السحب</string>
     <string name="seek_preview_local_desc">صورة للموضع الذي تنتقل إليه، للملفات على هذا الجهاز</string>
     <string name="seek_preview_all_desc">الشيء نفسه للروابط والبث أيضًا</string>
+    <string name="clear_playback_cache">مسح ذاكرة التشغيل المؤقتة</string>
+    <string name="playback_cache_cleared">تم مسح ذاكرة التشغيل المؤقتة لهذا الفيديو</string>
+    <string name="network_browser">خوادم الشبكة</string>
+    <string name="network_add">إضافة خادم</string>
+    <string name="network_address">عنوان الخادم</string>
+    <string name="network_username">اسم المستخدم</string>
+    <string name="network_password">كلمة المرور</string>
+    <string name="network_fingerprint">بصمة مفتاح مضيف SSH ‏(SHA256)</string>
+    <string name="network_connect">اتصال</string>
+    <string name="network_loading">جارٍ فتح المجلد…</string>
+    <string name="network_failed">تعذّر فتح الخادم</string>
+    <string name="network_retry">إعادة المحاولة</string>
+    <string name="network_remove">نسيان الخادم</string>
+    <string name="network_empty">هذا المجلد فارغ</string>
+    <string name="network_name">الاسم (اختياري)</string>
+    <string name="network_edit">تعديل الخادم</string>
+    <string name="network_opening_file">جارٍ فتح الملف…</string>
 </resources>

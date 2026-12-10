@@ -663,4 +663,22 @@ Addon 1 comes set to the official OpenSubtitles addon, which works as-is. The ot
     <string name="seek_preview_off_desc">The film itself moves as you drag</string>
     <string name="seek_preview_local_desc">A picture of where you are going, for files on this device</string>
     <string name="seek_preview_all_desc">The same for links and streams too</string>
+    <string name="clear_playback_cache">Clear playback cache</string>
+    <string name="playback_cache_cleared">Playback cache cleared for this video</string>
+    <string name="network_browser">Network servers</string>
+    <string name="network_add">Add server</string>
+    <string name="network_address">Server address</string>
+    <string name="network_username">Username</string>
+    <string name="network_password">Password</string>
+    <string name="network_fingerprint">SSH host key fingerprint (SHA256)</string>
+    <string name="network_connect">Connect</string>
+    <string name="network_loading">Opening folder…</string>
+    <string name="network_failed">Could not open server</string>
+    <string name="network_retry">Retry</string>
+    <string name="network_remove">Forget server</string>
+    <string name="network_empty">This folder is empty</string>
+    <string name="network_name">Name (optional)</string>
+    <string name="network_edit">Edit server</string>
+    <string name="pref_subtitle_badge" translatable="false">Show subtitle indicator</string>
+    <string name="network_opening_file">Opening file…</string>
 </resources>

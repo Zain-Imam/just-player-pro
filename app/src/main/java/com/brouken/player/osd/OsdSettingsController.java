@@ -353,10 +353,7 @@ public class OsdSettingsController {
 
             @Override
             public void onEngineChange(String engine) {
-                preferences().edit().putString("playbackEngine", engine).apply();
-                prefs.loadUserPreferences();
-                // the engine is chosen when the player is built; the panel stays, like any other choice
-                playerActivity.rebuildPlayer();
+                playerActivity.switchEngine(engine);
             }
 
             @Override

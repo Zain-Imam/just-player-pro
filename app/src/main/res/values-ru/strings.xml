@@ -643,4 +643,21 @@ URL, открытые по сети, запоминаются, чтобы к н�
     <string name="seek_preview_off_desc">Сам фильм сдвигается, пока вы тянете</string>
     <string name="seek_preview_local_desc">Кадр того места, куда вы идёте, — для файлов на устройстве</string>
     <string name="seek_preview_all_desc">То же и для ссылок и трансляций</string>
+    <string name="clear_playback_cache">Очистить кеш воспроизведения</string>
+    <string name="playback_cache_cleared">Кеш воспроизведения этого видео очищен</string>
+    <string name="network_browser">Сетевые серверы</string>
+    <string name="network_add">Добавить сервер</string>
+    <string name="network_address">Адрес сервера</string>
+    <string name="network_username">Имя пользователя</string>
+    <string name="network_password">Пароль</string>
+    <string name="network_fingerprint">Отпечаток ключа узла SSH (SHA256)</string>
+    <string name="network_connect">Подключиться</string>
+    <string name="network_loading">Открытие папки…</string>
+    <string name="network_failed">Не удалось открыть сервер</string>
+    <string name="network_retry">Повторить</string>
+    <string name="network_remove">Забыть сервер</string>
+    <string name="network_empty">Папка пуста</string>
+    <string name="network_name">Название (необязательно)</string>
+    <string name="network_edit">Изменить сервер</string>
+    <string name="network_opening_file">Открытие файла…</string>
 </resources>

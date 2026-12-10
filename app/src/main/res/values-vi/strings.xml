@@ -634,4 +634,21 @@ Tiện ích 1 được đặt sẵn là tiện ích OpenSubtitles chính thức,
     <string name="seek_preview_off_desc">Phim tự di chuyển theo khi bạn kéo</string>
     <string name="seek_preview_local_desc">Hình ảnh nơi bạn sắp tới, cho tệp trên thiết bị này</string>
     <string name="seek_preview_all_desc">Áp dụng cả cho liên kết và luồng phát</string>
+    <string name="clear_playback_cache">Xóa bộ nhớ đệm phát</string>
+    <string name="playback_cache_cleared">Đã xóa bộ nhớ đệm phát của video này</string>
+    <string name="network_browser">Máy chủ mạng</string>
+    <string name="network_add">Thêm máy chủ</string>
+    <string name="network_address">Địa chỉ máy chủ</string>
+    <string name="network_username">Tên người dùng</string>
+    <string name="network_password">Mật khẩu</string>
+    <string name="network_fingerprint">Dấu vân tay khóa máy chủ SSH (SHA256)</string>
+    <string name="network_connect">Kết nối</string>
+    <string name="network_loading">Đang mở thư mục…</string>
+    <string name="network_failed">Không thể mở máy chủ</string>
+    <string name="network_retry">Thử lại</string>
+    <string name="network_remove">Quên máy chủ</string>
+    <string name="network_empty">Thư mục này trống</string>
+    <string name="network_name">Tên (không bắt buộc)</string>
+    <string name="network_edit">Sửa máy chủ</string>
+    <string name="network_opening_file">Đang mở tệp…</string>
 </resources>

@@ -634,4 +634,21 @@ PINを入力するまで、スマートフォンには何も表示されませ�
     <string name="seek_preview_off_desc">ドラッグに合わせて映像自体が動きます</string>
     <string name="seek_preview_local_desc">移動先の画像を表示します（この端末のファイル）</string>
     <string name="seek_preview_all_desc">リンクやストリームでも同様に表示します</string>
+    <string name="clear_playback_cache">再生キャッシュを消去</string>
+    <string name="playback_cache_cleared">この動画の再生キャッシュを消去しました</string>
+    <string name="network_browser">ネットワークサーバー</string>
+    <string name="network_add">サーバーを追加</string>
+    <string name="network_address">サーバーのアドレス</string>
+    <string name="network_username">ユーザー名</string>
+    <string name="network_password">パスワード</string>
+    <string name="network_fingerprint">SSH ホスト鍵のフィンガープリント (SHA256)</string>
+    <string name="network_connect">接続</string>
+    <string name="network_loading">フォルダーを開いています…</string>
+    <string name="network_failed">サーバーを開けませんでした</string>
+    <string name="network_retry">再試行</string>
+    <string name="network_remove">サーバーを削除</string>
+    <string name="network_empty">このフォルダーは空です</string>
+    <string name="network_name">名前（任意）</string>
+    <string name="network_edit">サーバーを編集</string>
+    <string name="network_opening_file">ファイルを開いています…</string>
 </resources>

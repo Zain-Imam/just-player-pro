@@ -1011,7 +1011,11 @@ public class Prefs {
 
     // mpv failed too: the next try starts on Media3 again
     public void forgetMpv() {
-        final String key = filmKey();
+        forgetMpv(mediaUri);
+    }
+
+    void forgetMpv(final Uri uri) {
+        final String key = filmKeyFor(uri);
         if (key != null && (mpvFilms.remove(key) | mpvStrikes.remove(key))) {
             saveKeys(PREF_KEY_MPV_FILMS, mpvFilms);
             saveKeys(PREF_KEY_MPV_STRIKES, mpvStrikes);

@@ -42,7 +42,7 @@ final class SeekPreview {
 
     // whether frames can come for this source; the time shows either way
     static boolean framesFor(final Context context, @Nullable final Uri uri) {
-        if (uri == null) {
+        if (uri == null || com.brouken.player.network.NetworkProvider.isRemote(uri)) {
             return false;
         }
         final String mode = mode(context);

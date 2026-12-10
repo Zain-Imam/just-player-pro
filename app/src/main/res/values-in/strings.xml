@@ -634,4 +634,21 @@ Add-on 1 sudah disetel ke add-on resmi OpenSubtitles, yang langsung berfungsi. S
     <string name="seek_preview_off_desc">Film itu sendiri bergerak saat Anda menggeser</string>
     <string name="seek_preview_local_desc">Gambar posisi tujuan Anda, untuk file di perangkat ini</string>
     <string name="seek_preview_all_desc">Sama juga untuk link dan streaming</string>
+    <string name="clear_playback_cache">Hapus cache pemutaran</string>
+    <string name="playback_cache_cleared">Cache pemutaran video ini telah dihapus</string>
+    <string name="network_browser">Server jaringan</string>
+    <string name="network_add">Tambah server</string>
+    <string name="network_address">Alamat server</string>
+    <string name="network_username">Nama pengguna</string>
+    <string name="network_password">Kata sandi</string>
+    <string name="network_fingerprint">Sidik jari kunci host SSH (SHA256)</string>
+    <string name="network_connect">Hubungkan</string>
+    <string name="network_loading">Membuka folder…</string>
+    <string name="network_failed">Tidak dapat membuka server</string>
+    <string name="network_retry">Coba lagi</string>
+    <string name="network_remove">Lupakan server</string>
+    <string name="network_empty">Folder ini kosong</string>
+    <string name="network_name">Nama (opsional)</string>
+    <string name="network_edit">Edit server</string>
+    <string name="network_opening_file">Membuka file…</string>
 </resources>

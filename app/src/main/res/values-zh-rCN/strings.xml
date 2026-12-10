@@ -634,4 +634,21 @@
     <string name="seek_preview_off_desc">拖动时影片画面直接跟着移动</string>
     <string name="seek_preview_local_desc">显示目标位置的画面，适用于此设备上的文件</string>
     <string name="seek_preview_all_desc">链接和流媒体也同样适用</string>
+    <string name="clear_playback_cache">清除播放缓存</string>
+    <string name="playback_cache_cleared">已清除此视频的播放缓存</string>
+    <string name="network_browser">网络服务器</string>
+    <string name="network_add">添加服务器</string>
+    <string name="network_address">服务器地址</string>
+    <string name="network_username">用户名</string>
+    <string name="network_password">密码</string>
+    <string name="network_fingerprint">SSH 主机密钥指纹 (SHA256)</string>
+    <string name="network_connect">连接</string>
+    <string name="network_loading">正在打开文件夹…</string>
+    <string name="network_failed">无法打开服务器</string>
+    <string name="network_retry">重试</string>
+    <string name="network_remove">忘记服务器</string>
+    <string name="network_empty">此文件夹为空</string>
+    <string name="network_name">名称（可选）</string>
+    <string name="network_edit">编辑服务器</string>
+    <string name="network_opening_file">正在打开文件…</string>
 </resources>

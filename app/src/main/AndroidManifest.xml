@@ -727,6 +727,10 @@
                 <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\.WEBM" />
             </intent-filter>
         </activity>
+        <provider
+            android:name=".network.NetworkProvider"
+            android:authorities="${applicationId}.network"
+            android:exported="false" />
         <activity
             android:name=".MediaStoreChooserActivity"
             android:configChanges="orientation"

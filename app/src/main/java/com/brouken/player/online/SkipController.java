@@ -29,7 +29,8 @@ public final class SkipController {
         void seekToSeconds(double seconds);
 
         @Nullable
-        java.util.List<SkipSegments.ChapterMark> chapters();
+        void chapters(java.util.concurrent.Executor executor,
+                      java.util.function.Consumer<List<SkipSegments.ChapterMark>> result);
     }
 
     private final Activity activity;
@@ -94,8 +95,16 @@ public final class SkipController {
             return;
         }
 
-        final List<SkipSegments.Segment> fromChapters =
-                SkipSegments.fromChapters(host.chapters(), duration);
+        if (worker.isShutdown()) return;
+        host.chapters(worker, chapters -> main.post(() -> {
+            if (mine != generation) return;
+            loadSegments(identity, mine, duration, chapters);
+        }));
+    }
+
+    private void loadSegments(@Nullable final Identity identity, final int mine, final double duration,
+                              @Nullable final List<SkipSegments.ChapterMark> chapters) {
+        final List<SkipSegments.Segment> fromChapters = SkipSegments.fromChapters(chapters, duration);
         if (!fromChapters.isEmpty()) {
             segments = fromChapters;
             start();

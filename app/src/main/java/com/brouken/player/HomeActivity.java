@@ -139,7 +139,7 @@ public class HomeActivity extends AppCompatActivity {
         picking = Intent.ACTION_PICK.equals(getIntent().getAction());
 
         // before setContentView so the folder list never flashes on the way past
-        if (!picking && !wantsHome() && savedInstanceState == null
+        if (!picking && !wantsHome() && !interruptedPlayback() && savedInstanceState == null
                 && getIntent().getData() == null) {
             startPlayer(null, null);
             finish();
@@ -170,6 +170,10 @@ public class HomeActivity extends AppCompatActivity {
         sortButton.setOnClickListener(view -> showSortMenu());
         grantButton.setOnClickListener(view -> requestStorage());
 
+        final View servers = findViewById(R.id.home_servers);
+        servers.setOnClickListener(view -> new com.brouken.player.network.NetworkBrowser(this,
+                uri -> startPlayer(uri, getContentResolver().getType(uri))).show());
+        servers.setVisibility(picking ? View.GONE : View.VISIBLE);
         final View network = findViewById(R.id.home_network_button);
         final View settings = findViewById(R.id.home_settings_button);
         network.setOnClickListener(view -> OpenMenu.showUrl(this, this::startPlayer));
@@ -260,6 +264,12 @@ public class HomeActivity extends AppCompatActivity {
             recreate();
             return;
         }
+        final boolean showBadges = preferences.getBoolean("showSubtitleBadge", false);
+        if (showBadges || subtitleBadgesWereShown) {
+            subtitleBadges.evictAll();
+            if (list != null && list.getAdapter() != null) list.getAdapter().notifyDataSetChanged();
+        }
+        subtitleBadgesWereShown = showBadges;
         if (refreshRecentOnResume) {
             refreshRecentOnResume = false;
             render();
@@ -284,6 +294,11 @@ public class HomeActivity extends AppCompatActivity {
         return START_ON_HOME.equals(preferences.getString("startOn", START_ON_HOME));
     }
 
+    private boolean interruptedPlayback() {
+        final String last = preferences.getString("mediaUri", null);
+        return last != null && PlaybackRecovery.wasInterrupted(this, Uri.parse(last));
+    }
+
     private void maybeOfferLastVideo() {
         // not over the permission dialog; offered again once it is answered
         if (offeredLastVideo || picking || permissionPending || !wantsHome()
@@ -297,6 +312,9 @@ public class HomeActivity extends AppCompatActivity {
             return;
         }
         final Uri uri = Uri.parse(stored);
+        if (PlaybackRecovery.wasInterrupted(this, uri)) {
+            return;
+        }
         final String type = preferences.getString("mediaType", null);
 
         String name = History.nameFor(preferences, uri);
@@ -363,6 +381,7 @@ public class HomeActivity extends AppCompatActivity {
                 intent.putExtra(EXTRA_FOLDER, folder);
             }
         }
+        refreshRecentOnResume = true;
         startActivity(intent);
     }
 
@@ -1008,6 +1027,12 @@ public class HomeActivity extends AppCompatActivity {
         content.findViewById(R.id.recent_menu_start).setOnClickListener(view -> {
             sheet.dismiss();
             startPlayer(uri, row.mediaType, true);
+        });
+        content.findViewById(R.id.recent_menu_cache).setOnClickListener(view -> {
+            sheet.dismiss();
+            com.brouken.player.ytdlp.WebVideo.clearLookup(this, uri);
+            new Prefs(this).forgetMpv(uri);
+            Toast.makeText(this, R.string.playback_cache_cleared, Toast.LENGTH_SHORT).show();
         });
         final TextView info = content.findViewById(R.id.recent_menu_info);
         // a film on this device is known through its saved match, not Recent
@@ -1742,6 +1767,62 @@ public class HomeActivity extends AppCompatActivity {
         return watchedPlaces.contains(place) || filmTicks.contains(place);
     }
 
+    private final android.util.LruCache<Uri, String> subtitleBadges = new android.util.LruCache<>(512);
+    private boolean subtitleBadgesWereShown;
+    private static final String NO_BADGE = "";
+
+    private void bindSubtitleBadge(final View item, final Uri uri) {
+        final TextView badge = item.findViewById(R.id.video_subtitle_badge);
+        badge.setTag(uri);
+        badge.setVisibility(View.GONE);
+        if (uri == null || !preferences.getBoolean("showSubtitleBadge", false)) return;
+        final String known = subtitleBadges.get(uri);
+        if (known != null) {
+            showSubtitleBadge(badge, known);
+            return;
+        }
+        final int played = SubtitleBadges.fromStored(preferences.getString("subtitleFormats:" + uri, NO_BADGE));
+        if (Utils.isSupportedNetworkUri(uri) || com.brouken.player.network.NetworkProvider.isRemote(uri)) {
+            showSubtitleBadge(badge, SubtitleBadges.text(played));
+            return;
+        }
+        worker.execute(() -> {
+            int available = played;
+            if ((available & SubtitleBadges.EXTERNAL) == 0 && SubtitleUtils.findBeside(this, uri) != null) {
+                available |= SubtitleBadges.EXTERNAL;
+            }
+            if ((available & SubtitleBadges.INTEGRATED) == 0) {
+                final android.media.MediaExtractor extractor = new android.media.MediaExtractor();
+                try {
+                    extractor.setDataSource(this, uri, null);
+                    for (int index = 0; index < extractor.getTrackCount(); index++) {
+                        final String mime = extractor.getTrackFormat(index).getString(android.media.MediaFormat.KEY_MIME);
+                        if (mime != null && androidx.media3.common.MimeTypes.isText(mime)) {
+                            available |= SubtitleBadges.INTEGRATED;
+                            break;
+                        }
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    extractor.release();
+                }
+            }
+            final String result = SubtitleBadges.text(available);
+            runOnUiThread(() -> {
+                subtitleBadges.put(uri, result);
+                if (uri.equals(badge.getTag()) && preferences.getBoolean("showSubtitleBadge", false)) {
+                    showSubtitleBadge(badge, result);
+                }
+            });
+        });
+    }
+
+    private void showSubtitleBadge(TextView badge, String text) {
+        if (text.isEmpty()) return;
+        badge.setText(text);
+        badge.setVisibility(View.VISIBLE);
+    }
+
     private final class VideoHolder extends RecyclerView.ViewHolder {
         @Nullable
         final android.widget.ImageView watched;
@@ -1807,6 +1888,7 @@ public class HomeActivity extends AppCompatActivity {
         }
 
         void bind(final Row row) {
+            bindSubtitleBadge(itemView, row.uri);
             // middle ellipsis over several lines renders blank on some devices
             final boolean identified = row.recent && !TextUtils.isEmpty(row.meta);
             name.setSingleLine(!identified);
@@ -2134,6 +2216,7 @@ public class HomeActivity extends AppCompatActivity {
         }
 
         void bind(final Row row) {
+            bindSubtitleBadge(itemView, row.uri);
             if (!row.recent && !row.local) {
                 bindFolderVideo(row);
                 return;
@@ -2240,6 +2323,7 @@ public class HomeActivity extends AppCompatActivity {
         }
 
         void bind(final Row row) {
+            bindSubtitleBadge(itemView, row.uri);
             final Library.Video video = row.uri == null ? null : videoAt.get(row.uri);
             image.setBackground(null);
             image.setTag(null);

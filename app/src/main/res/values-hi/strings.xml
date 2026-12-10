@@ -637,4 +637,21 @@ PIN डाले जाने तक फ़ोन पर कुछ नहीं 
     <string name="seek_preview_off_desc">खींचते समय फ़िल्म ही आगे-पीछे होती है</string>
     <string name="seek_preview_local_desc">आप जहां जा रहे हैं उसकी तस्वीर, इस डिवाइस की फ़ाइलों के लिए</string>
     <string name="seek_preview_all_desc">लिंक और स्ट्रीम के लिए भी यही</string>
+    <string name="clear_playback_cache">प्लेबैक कैश साफ़ करें</string>
+    <string name="playback_cache_cleared">इस वीडियो का प्लेबैक कैश साफ़ किया गया</string>
+    <string name="network_browser">नेटवर्क सर्वर</string>
+    <string name="network_add">सर्वर जोड़ें</string>
+    <string name="network_address">सर्वर का पता</string>
+    <string name="network_username">उपयोगकर्ता नाम</string>
+    <string name="network_password">पासवर्ड</string>
+    <string name="network_fingerprint">SSH होस्ट कुंजी का फ़िंगरप्रिंट (SHA256)</string>
+    <string name="network_connect">कनेक्ट करें</string>
+    <string name="network_loading">फ़ोल्डर खुल रहा है…</string>
+    <string name="network_failed">सर्वर नहीं खुल सका</string>
+    <string name="network_retry">फिर कोशिश करें</string>
+    <string name="network_remove">सर्वर हटाएँ</string>
+    <string name="network_empty">यह फ़ोल्डर खाली है</string>
+    <string name="network_name">नाम (वैकल्पिक)</string>
+    <string name="network_edit">सर्वर संपादित करें</string>
+    <string name="network_opening_file">फ़ाइल खुल रही है…</string>
 </resources>
