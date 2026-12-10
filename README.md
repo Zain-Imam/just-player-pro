@@ -20,7 +20,7 @@ driven by a finger on a phone or by a D-pad from across the room, and behaves th
 
 
 
-https://github.com/user-attachments/assets/d1f6a8dc-6e96-478b-a5c7-84876f8998a8
+[Watch the Just Player Pro 5.4.0 showcase](docs/showcase.mp4)
 
 
 
@@ -30,7 +30,7 @@ https://github.com/user-attachments/assets/d1f6a8dc-6e96-478b-a5c7-84876f8998a8
 <tr>
 <td width="33%"><img src="docs/screenshots/02-library.jpg" alt="Recent on the home screen as cards with posters and ticks, and a folder of films as cards"></td>
 <td width="33%"><img src="docs/screenshots/09-appearance.jpg" alt="One frame in the Classic, Glass and Material You styles"></td>
-<td width="33%"><img src="docs/screenshots/08-online-setup.jpg" alt="The setup page offered on a television, and the same page open on a phone"></td>
+<td width="33%"><img src="docs/screenshots/08-online-setup.jpg" alt="The poster wall on a TV and the setup form on a phone, with credential fields empty"></td>
 </tr>
 <tr>
 <td width="33%"><img src="docs/screenshots/11-theme-and-colours.jpg" alt="The home screen in the dark and the light theme, the theme colour picker, and the home screen in green"></td>
@@ -39,8 +39,8 @@ https://github.com/user-attachments/assets/d1f6a8dc-6e96-478b-a5c7-84876f8998a8
 </tr>
 <tr>
 <td width="33%"><img src="docs/screenshots/16-websites.jpg" alt="A YouTube video playing with its Quality list open, and the Integrations page with YouTube and other sites ready"></td>
-<td width="33%"><img src="docs/screenshots/17-watched.jpg" alt="Recent with green ticks on watched films, and a film's page marked Watched with an Unwatch button"></td>
-<td width="33%"><img src="docs/screenshots/18-screen-off.jpg" alt="The player's controls in the notification shade, with the film's picture, name and year"></td>
+<td width="33%"><img src="docs/screenshots/21-network-servers.jpg" alt="The protocol picker, a blank connection form, a saved demo WebDAV server, and its Movies folder"></td>
+<td width="33%"><img src="docs/screenshots/24-tracking.jpg" alt="Sintel marked Watched, beside the Simkl and AniList connection options"></td>
 </tr>
 </table>
 
@@ -68,6 +68,7 @@ player you already use.
 <img src="docs/screenshots/05-quick-settings.jpg" alt="The quick settings panel beside the picture">
 <img src="docs/screenshots/19-film-details.jpg" alt="Film details beside a playing film: poster, date, genres, scores from five sites and the story">
 <img src="docs/screenshots/20-look.jpg" alt="The Look panel stepping to the Glass style with the player redrawn behind it, and the info card shown live while its background is changed">
+<img src="docs/screenshots/22-title-logo.jpg" alt="Sintel's title logo in the player, with the clock and battery shown in the second view">
 <img src="docs/screenshots/14-controls.jpg" alt="Moving a button in Buttons and their order, the result, and a setting found by search">
 <img src="docs/screenshots/18-screen-off.jpg" alt="The player's controls in the notification shade, with the film's picture, name and year">
 
@@ -84,6 +85,7 @@ player you already use.
 
 <img src="docs/screenshots/03-search.jpg" alt="Searching by file name, a film's own page with its scores and cast, and the menu a held Recent film opens">
 <img src="docs/screenshots/15-folder-views.jpg" alt="One folder as a list, as a gallery and as cards">
+<img src="docs/screenshots/23-home-sections.jpg" alt="The section switches at the top of the Home screen">
 <img src="docs/screenshots/17-watched.jpg" alt="Recent with green ticks on watched films, and a film's page marked Watched with an Unwatch button">
 <img src="docs/screenshots/10-backup-and-history.jpg" alt="Settings in sections, the storage and backup page, and Settings in Arabic">
 
@@ -99,7 +101,7 @@ gallery or cards, hands the bitstream straight to the device's decoders, and car
 engine for the files the first one cannot manage.
 Where you want more than playback it will look a film up for its title, poster and
 synopsis, search several sources for subtitles, skip past intros, play YouTube and other sites,
-and keep track of what you have watched, with Simkl if you like — each of those optional, and
+and keep track of what you have watched with Simkl or AniList — each of those optional, and
 none of it touching the network until you ask.
 
 ## ✨ Key features
@@ -108,6 +110,7 @@ none of it touching the network until you ask.
 |---|---|---|
 | ⚡ | **Two engines, one app** | Media3 hands the bitstream to the device's own decoders. A bundled mpv carries 501 of its own. On *Auto* the player starts on Media3 and moves to mpv for a file Media3 cannot take |
 | 🌐 | **YouTube and 1,800 other sites** *(optional)* | Share a link from YouTube or a browser, or paste one. yt-dlp finds the video and either engine plays it, with a Quality button, audio only, the site's captions and playlists. A download in Settings → Integrations (about 13 MB, so the app itself stays small), kept up to date from yt-dlp's own releases |
+| ☁️ | **Network servers** | Browse WebDAV, SMB, SFTP and FTP from Home. Stream and seek on either engine, and pick up played files from Online Recents |
 | 📺 | **Touch and remote, one build** | The same APK on a phone, a tablet and an Android TV. Every control a finger reaches, a D-pad reaches |
 | 🏠 | **A home screen for your films** | What you played online and on the device, then the folders that hold videos, as a list, a gallery or cards. Hold a film to pin it, start it over or open its page, with the cast and its scores. Search by file name across the device, or sort four ways |
 | 🎵 | **Music from your device** | Turn on Audio on Home to browse songs, including M4A. Start a song to play through its folder with Previous, Next and Shuffle |
@@ -287,7 +290,17 @@ paused and opens the search already filled in.
 </details>
 
 <details>
-<summary><b>YouTube and other sites, and what you have watched</b></summary>
+<summary><b>Network servers, YouTube and what you have watched</b></summary>
+
+## Network servers
+
+Open **Network servers** from Home on a phone or TV. Choose **WebDAV**, **SMB**, **SFTP** or **FTP**,
+enter the address and any credentials, and give the connection a name if you like. Saved servers
+can be edited or removed from the same screen.
+
+Open a folder and pick a video to stream it with Media3 or mpv. When the server supports seeking,
+you can jump to a different point without downloading the whole file first. Played network files
+appear in **Online Recents**.
 
 ## YouTube and other sites
 
@@ -316,10 +329,10 @@ languages. Either engine then plays it like any other stream.
 * **What does not play.** A video protected by DRM says so, and sites that only show videos to a
   signed-in account (Instagram, Reddit) fail with a short message.
 
-## Watched, with Simkl
+## Watch tracking with Simkl and AniList
 
 <div align="center">
-  <img src="docs/screenshots/17-watched.jpg" alt="Recent with green ticks on watched films, and a film's page marked Watched with an Unwatch button">
+  <img src="docs/screenshots/24-tracking.jpg" alt="Sintel marked Watched, beside the Simkl and AniList connection options">
 </div>
 
 * **A tick for what you have watched.** A film counts as watched at 95%, or wherever you set it
@@ -567,10 +580,15 @@ and tablets you can choose Black AMOLED, Light or the system theme. TVs offer Da
 **Settings → Appearance → Hide status bar** keeps the status bar hidden while playback controls
 are visible.
 
+* **Title logo, clock and battery.** Show the film's or show's logo in the top bar when one is
+  available. In **Look and info card**, set the clock and battery to appear with the controls or
+  stay visible during playback.
 * **Folders as a list, a gallery or cards** — a button inside a folder switches between them, the
   same choice as Settings → Home screen, and new installs start on cards. A folder's own picture
   comes in four looks: the picture whole in the middle, square, a mosaic, or a plain folder in your
   theme colour. Long names stop at two lines so the cards line up.
+* **Section switches.** Show or hide Home sections with one tap. The row itself can be hidden in
+  **Settings → Home screen → Section switches**.
 * **Bottom control bar.** Use the arrow to show or hide the button strip. The strip scrolls
   horizontally when the buttons need more room. In **Settings → Appearance → Buttons and their
   order**, choose **Always open**, **Remember open or closed**, or **Start closed**.
@@ -583,7 +601,7 @@ are visible.
 ### Set up from your phone
 
 <div align="center">
-  <img src="docs/screenshots/08-online-setup.jpg" alt="The setup page offered on a television, and the same page open on a phone">
+  <img src="docs/screenshots/08-online-setup.jpg" alt="The poster wall on a TV and the setup form on a phone, with credential fields empty">
 </div>
 
 Typing an API key with a remote is miserable, so settings offers a PIN-gated page on your local

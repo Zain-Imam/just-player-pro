@@ -1,3 +1,25 @@
+# 5.4.0
+
+**Network servers and steadier playback**
+
+**Network servers**
+
+- Browse WebDAV, SMB, SFTP and FTP from Home on phones and Android TV. Give connections a name, edit them later, and open files on either playback engine.
+- Stream and seek without downloading the whole file when the server supports it. Played network files now appear in Online Recents.
+
+**Playback**
+
+- Fixed freezes and crashes when switching between Media3 and mpv, and improved recovery when an online video opens without audio or has a stale stream link.
+- Fixed large network videos freezing during playback or leaving the app stuck when reopening. After interrupted playback, the app can return to Home with your settings, keys and connections intact.
+- Hold an online video in Recent to clear its playback cache.
+
+**Subtitles**
+
+- Fixed repeated lines in YouTube rolling captions.
+- Turn on **Show subtitle indicator** in Settings → Home screen to see `SUB EXT` for external subtitles, `SUB INT` for tracks inside the file, or both.
+
+**Which file?** Use the same APK type when updating. For a new install, choose `arm64-v8a` for most phones, `armeabi-v7a` for older phones and many TVs, or `universal` if unsure.
+
 # 5.3.0
 
 **Subtitle hotfix and player improvements**
