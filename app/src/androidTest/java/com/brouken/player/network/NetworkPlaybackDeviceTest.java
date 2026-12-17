@@ -131,14 +131,19 @@ public class NetworkPlaybackDeviceTest {
             androidx.preference.PreferenceManager.getDefaultSharedPreferences(app)
                     .edit().putString("playbackEngine", "media3").commit();
         }
-        Intent launch = new Intent(Intent.ACTION_VIEW, uri, app, PlayerActivity.class)
+        Intent launch = new Intent(app, PlayerActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("com.brouken.player.FROM_HOME", true);
+        if (web == null) launch.setAction(Intent.ACTION_VIEW).setData(uri);
         try (ActivityScenario<PlayerActivity> screen = ActivityScenario.launch(launch)) {
             if (web != null) screen.onActivity(a -> {
                 try {
                     java.lang.reflect.Field field = PlayerActivity.class.getDeclaredField("webVideo");
                     field.setAccessible(true);
                     field.set(a, web);
+                    java.lang.reflect.Method play = PlayerActivity.class.getDeclaredMethod(
+                            "playMedia", Uri.class, String.class);
+                    play.setAccessible(true);
+                    play.invoke(a, uri, "video/*");
                 } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
             });
             for (String engine : engines) {
