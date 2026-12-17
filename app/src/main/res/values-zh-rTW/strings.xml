@@ -533,7 +533,7 @@
     <string name="tracking_send_question">要將你標為已看的 %1$d 部影片傳送到 %2$s 嗎？</string>
     <string name="tracking_send" formatted="false">傳送</string>
     <string name="watched_auto" formatted="false">看完時標為已看</string>
-    <string name="watched_auto_desc" formatted="false">連結後，也會告訴 Simkl 和 AniList 你看到哪裡</string>
+    <string name="watched_auto_desc">將已觀看狀態同步到已連結的 Simkl、AniList 和 WeTrakr 帳號</string>
     <string name="film_mark_watched" formatted="false">標為已看</string>
     <string name="film_watched" formatted="false">已看</string>
     <string name="film_watched_on">已在 %1$s 看過</string>
@@ -651,4 +651,36 @@
     <string name="network_name">名稱（選填）</string>
     <string name="network_edit">編輯伺服器</string>
     <string name="network_opening_file">正在開啟檔案…</string>
+    <string name="pref_backup_network">網路連線</string>
+    <string name="pref_backup_tracking">觀看紀錄帳號</string>
+    <string name="pref_backup_sensitive">⚠ 請妥善保管此備份，其中可能包含能用於存取帳號的資訊。</string>
+    <string name="pref_backup_passphrase">備份密碼</string>
+    <string name="pref_backup_passphrase_length">請輸入至少 8 個字元。</string>
+    <string name="pref_backup_unlock_failed">密碼不正確，或備份已損毀。</string>
+    <string name="pref_backup_preview">設定與已儲存項目：%1$d\n播放位置：%2$d\n不同的現有值：%3$d</string>
+    <string name="home_section_search_device">這部裝置</string>
+    <string name="film_link">連結</string>
+    <string name="film_copy_protected_link">複製含驗證資訊的原始連結</string>
+    <string name="network_move_up">上移</string>
+    <string name="network_move_down">下移</string>
+    <string name="network_move_top">移到最上方</string>
+    <string name="network_search">搜尋此資料夾</string>
+    <string name="network_search_subfolders">同時搜尋子資料夾</string>
+    <string name="network_search_enter">請先輸入檔案或資料夾名稱。</string>
+    <string name="network_search_partial">僅顯示部分結果，有些資料夾無法搜尋。</string>
+    <string name="network_favourite">加入最愛</string>
+    <string name="network_unfavourite">從最愛移除</string>
+    <string name="network_dlna">DLNA 伺服器</string>
+    <string name="network_dlna_discover">尋找 DLNA 伺服器</string>
+    <string name="network_dlna_empty">此網路中找不到 DLNA 伺服器。</string>
+    <string name="network_dlna_failed">無法開啟 DLNA 伺服器。</string>
+    <string name="pref_poster_progress">在海報下方顯示播放進度</string>
+    <string name="pref_map_dv7_summary">如果 Dolby Vision Profile 7 影片在 Media3 中無法正常播放，請嘗試使用 HDR10 基礎層。</string>
+    <string name="pref_map_dv7_hdr10_plus_active">相容影片會優先轉換為 HDR10+。關閉轉換即可變更這項備用設定。</string>
+    <string name="pref_dv_hdr10_plus">將杜比視界轉換為 HDR10+（實驗性）</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · 在相容的顯示器上為杜比視界 Profile 7 和 8.1 影片使用動態 HDR10+。</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · 需要支援 HDR10+ 但不支援杜比視界的顯示器。</string>
+    <string name="playback_offline">沒有網路連線</string>
+    <string name="playback_connection_failed">無法存取影片</string>
+    <string name="playback_connection_help">請檢查網際網路連線或媒體伺服器，然後重新開啟影片。</string>
 </resources>

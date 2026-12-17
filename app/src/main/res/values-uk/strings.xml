@@ -542,7 +542,7 @@ URL, відкриті через мережу, запам’ятовуються
     <string name="tracking_send_question">Надіслати до %2$s %1$d відео, позначених як переглянуті?</string>
     <string name="tracking_send" formatted="false">Надіслати</string>
     <string name="watched_auto" formatted="false">Позначати переглянутим наприкінці</string>
-    <string name="watched_auto_desc" formatted="false">Також повідомляє Simkl і AniList, де ви зупинилися, якщо їх під’єднано</string>
+    <string name="watched_auto_desc">Синхронізує позначки про перегляд із підключеними обліковими записами Simkl, AniList і WeTrakr</string>
     <string name="film_mark_watched" formatted="false">Позначити переглянутим</string>
     <string name="film_watched" formatted="false">Переглянуто</string>
     <string name="film_watched_on">Переглянуто в %1$s</string>
@@ -660,4 +660,36 @@ URL, відкриті через мережу, запам’ятовуються
     <string name="network_name">Назва (необов’язково)</string>
     <string name="network_edit">Редагувати сервер</string>
     <string name="network_opening_file">Відкриття файлу…</string>
+    <string name="pref_backup_network">Мережеві підключення</string>
+    <string name="pref_backup_tracking">Облікові записи відстеження</string>
+    <string name="pref_backup_sensitive">⚠ Зберігайте резервну копію в безпечному місці. Вона може містити дані для доступу до ваших облікових записів.</string>
+    <string name="pref_backup_passphrase">Пароль резервної копії</string>
+    <string name="pref_backup_passphrase_length">Введіть щонайменше 8 символів.</string>
+    <string name="pref_backup_unlock_failed">Пароль неправильний або резервну копію пошкоджено.</string>
+    <string name="pref_backup_preview">Налаштування й збережені записи: %1$d\nПозиції відтворення: %2$d\nНаявні значення, що відрізняються: %3$d</string>
+    <string name="home_section_search_device">На цьому пристрої</string>
+    <string name="film_link">Посилання</string>
+    <string name="film_copy_protected_link">Скопіювати вихідне посилання з обліковими даними</string>
+    <string name="network_move_up">Перемістити вище</string>
+    <string name="network_move_down">Перемістити нижче</string>
+    <string name="network_move_top">Перемістити на початок</string>
+    <string name="network_search">Шукати в цій папці</string>
+    <string name="network_search_subfolders">Шукати також у вкладених папках</string>
+    <string name="network_search_enter">Спочатку введіть назву файлу або папки.</string>
+    <string name="network_search_partial">Показано часткові результати. У деяких папках пошук не виконано.</string>
+    <string name="network_favourite">Додати до вибраного</string>
+    <string name="network_unfavourite">Вилучити з вибраного</string>
+    <string name="network_dlna">Сервери DLNA</string>
+    <string name="network_dlna_discover">Знайти сервери DLNA</string>
+    <string name="network_dlna_empty">У цій мережі не знайдено серверів DLNA.</string>
+    <string name="network_dlna_failed">Не вдалося відкрити сервер DLNA.</string>
+    <string name="pref_poster_progress">Показувати прогрес під постерами</string>
+    <string name="pref_map_dv7_summary">Якщо відео Dolby Vision профілю 7 відтворюється неправильно в Media3, спробуйте базовий шар HDR10.</string>
+    <string name="pref_map_dv7_hdr10_plus_active">Для підтримуваних відео перетворення на HDR10+ має пріоритет. Вимкніть його, щоб змінити цей резервний режим.</string>
+    <string name="pref_dv_hdr10_plus">Перетворювати Dolby Vision на HDR10+ (експериментально)</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · Використовувати динамічний HDR10+ на сумісних екранах для відео Dolby Vision профілів 7 і 8.1.</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · Потрібен екран HDR10+ без Dolby Vision.</string>
+    <string name="playback_offline">Немає з’єднання з мережею</string>
+    <string name="playback_connection_failed">Не вдалося відкрити відео</string>
+    <string name="playback_connection_help">Перевірте інтернет-з’єднання або медіасервер і знову відкрийте відео.</string>
 </resources>

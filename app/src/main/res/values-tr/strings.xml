@@ -536,7 +536,7 @@ Eklenti 1, olduğu gibi çalışan resmi OpenSubtitles eklentisine ayarlı gelir
     <string name="tracking_send_question">İzlendi olarak işaretlediğiniz %1$d video %2$s hesabına gönderilsin mi?</string>
     <string name="tracking_send" formatted="false">Gönder</string>
     <string name="watched_auto" formatted="false">Bitince izlendi olarak işaretle</string>
-    <string name="watched_auto_desc" formatted="false">Bağlıyken Simkl ve AniList’e nereye kadar izlediğini de bildirir</string>
+    <string name="watched_auto_desc">İzlendi durumunu bağlı Simkl, AniList ve WeTrakr hesaplarıyla eşitler</string>
     <string name="film_mark_watched" formatted="false">İzlendi olarak işaretle</string>
     <string name="film_watched" formatted="false">İzlendi</string>
     <string name="film_watched_on">%1$s üzerinde izlendi</string>
@@ -654,4 +654,36 @@ Eklenti 1, olduğu gibi çalışan resmi OpenSubtitles eklentisine ayarlı gelir
     <string name="network_name">Ad (isteğe bağlı)</string>
     <string name="network_edit">Sunucuyu düzenle</string>
     <string name="network_opening_file">Dosya açılıyor…</string>
+    <string name="pref_backup_network">Ağ bağlantıları</string>
+    <string name="pref_backup_tracking">İzleme hesapları</string>
+    <string name="pref_backup_sensitive">⚠ Bu yedeği güvenli bir yerde saklayın. Hesaplarınıza erişim sağlayan bilgiler içerebilir.</string>
+    <string name="pref_backup_passphrase">Yedek parolası</string>
+    <string name="pref_backup_passphrase_length">En az 8 karakter girin.</string>
+    <string name="pref_backup_unlock_failed">Parola yanlış veya yedek hasarlı.</string>
+    <string name="pref_backup_preview">Ayarlar ve kayıtlı öğeler: %1$d\nOynatma konumları: %2$d\nFarklı mevcut değerler: %3$d</string>
+    <string name="home_section_search_device">Bu cihazda</string>
+    <string name="film_link">Bağlantı</string>
+    <string name="film_copy_protected_link">Kimlik bilgileriyle özgün bağlantıyı kopyala</string>
+    <string name="network_move_up">Yukarı taşı</string>
+    <string name="network_move_down">Aşağı taşı</string>
+    <string name="network_move_top">En üste taşı</string>
+    <string name="network_search">Bu klasörde ara</string>
+    <string name="network_search_subfolders">Alt klasörlerde de ara</string>
+    <string name="network_search_enter">Önce bir dosya veya klasör adı girin.</string>
+    <string name="network_search_partial">Kısmi sonuçlar gösteriliyor. Bazı klasörlerde arama yapılamadı.</string>
+    <string name="network_favourite">Favorilere ekle</string>
+    <string name="network_unfavourite">Favorilerden kaldır</string>
+    <string name="network_dlna">DLNA sunucuları</string>
+    <string name="network_dlna_discover">DLNA sunucularını bul</string>
+    <string name="network_dlna_empty">Bu ağda DLNA sunucusu bulunamadı.</string>
+    <string name="network_dlna_failed">DLNA sunucusu açılamadı.</string>
+    <string name="pref_poster_progress">Posterlerin altında ilerlemeyi göster</string>
+    <string name="pref_map_dv7_summary">Dolby Vision profil 7 videosu Media3’te düzgün oynatılmıyorsa HDR10 temel katmanını deneyin.</string>
+    <string name="pref_map_dv7_hdr10_plus_active">Desteklenen videolarda HDR10+ dönüştürme önceliklidir. Bu yedek seçeneği değiştirmek için dönüştürmeyi kapatın.</string>
+    <string name="pref_dv_hdr10_plus">Dolby Vision’ı HDR10+ biçimine dönüştür (deneysel)</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · Desteklenen ekranlarda Dolby Vision Profil 7 ve 8.1 videoları dinamik HDR10+ ile oynatın.</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · Dolby Vision desteği olmayan bir HDR10+ ekran gerekir.</string>
+    <string name="playback_offline">Ağ bağlantısı yok</string>
+    <string name="playback_connection_failed">Videoya ulaşılamadı</string>
+    <string name="playback_connection_help">İnternet bağlantınızı veya medya sunucusunu kontrol edip videoyu yeniden açın.</string>
 </resources>

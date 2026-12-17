@@ -24,7 +24,6 @@
             android:id="@+id/backup_keys"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:checked="true"
             android:text="@string/pref_backup_part_keys" />
 
         <CheckBox
@@ -40,6 +39,26 @@
             android:layout_height="wrap_content"
             android:checked="true"
             android:text="@string/pref_backup_part_per_file" />
+
+        <CheckBox
+            android:id="@+id/backup_network"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/pref_backup_network" />
+
+        <CheckBox
+            android:id="@+id/backup_tracking"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/pref_backup_tracking" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/pref_backup_sensitive"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="13sp" />
 
         <TextView
             android:id="@+id/backup_note"

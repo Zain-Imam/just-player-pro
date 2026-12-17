@@ -46,7 +46,7 @@
     <string name="pref_auto_pip">Picture-in-picture on Home</string>
     <string name="pref_background_audio">Sound with the screen off</string>
     <string name="pref_warn_capability">Warn about demanding files</string>
-    <string name="pref_warn_capability_on">Before a file stalls</string>
+    <string name="pref_warn_capability_on">When playback falls behind</string>
     <string name="pref_scrub_thumbnails">Preview while seeking</string>
     <string name="seek_preview_off">Off</string>
     <string name="seek_preview_local">Local files</string>
@@ -62,6 +62,11 @@
     <string name="pref_map_dv7">Dolby Vision profile 7 fallback</string>
     <string name="pref_map_dv7_on">Play Dolby Vision profile 7 content on HDR displays. Changing it reopens whatever is playing.</string>
     <string name="pref_map_dv7_off">Play UHD Blu-ray content containing Dolby Vision as is. Changing it reopens whatever is playing.</string>
+    <string name="pref_map_dv7_summary">Try the HDR10 base layer if a Dolby Vision Profile 7 video does not play correctly in Media3.</string>
+    <string name="pref_map_dv7_hdr10_plus_active">HDR10+ conversion takes priority for supported videos. Turn it off to change this fallback.</string>
+    <string name="pref_dv_hdr10_plus">Convert Dolby Vision to HDR10+ (experimental)</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 only. Convert Dolby Vision Profile 7 and 8.1 to dynamic HDR10+ on compatible displays. Takes priority over Profile 7 fallback for supported videos.</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 only. Requires an HDR10+ display without Dolby Vision.</string>
     <string name="shortcut_videos">Videos</string>
     <string name="button_open">Open</string>
     <string name="button_back">Back</string>
@@ -374,6 +379,13 @@ URLs you open over the network are remembered so you can return to them without 
     <string name="pref_backup_not_ours">That file is not a Just Player Pro backup</string>
     <string name="pref_backup_failed">Can\'t read that file.</string>
     <string name="pref_backup_nothing">Nothing was chosen</string>
+    <string name="pref_backup_network">Network connections</string>
+    <string name="pref_backup_tracking">Tracking accounts</string>
+    <string name="pref_backup_sensitive">⚠ Keep this backup safe. It may contain information that grants access to your accounts.</string>
+    <string name="pref_backup_passphrase">Backup passphrase</string>
+    <string name="pref_backup_passphrase_length">Enter at least 8 characters.</string>
+    <string name="pref_backup_unlock_failed">The passphrase is incorrect or the backup is damaged.</string>
+    <string name="pref_backup_preview">Settings and saved entries: %1$d\nPlayback positions: %2$d\nExisting values that differ: %3$d</string>
     <string name="pref_dangerous_header">Advanced</string>
     <string name="pref_dangerous_warning">These can break playback of files that otherwise work.</string>
     <string name="pref_captioning_preferences">System caption style</string>
@@ -557,7 +569,7 @@ Addon 1 comes set to the official OpenSubtitles addon, which works as-is. The ot
     <string name="tracking_send_question">Send the %1$d videos you marked as watched to %2$s?</string>
     <string name="tracking_send" formatted="false">Send</string>
     <string name="watched_auto" formatted="false">Mark as watched when I finish</string>
-    <string name="watched_auto_desc" formatted="false">Also tells Simkl and AniList how far you got, when connected</string>
+    <string name="watched_auto_desc">Syncs watched status with connected Simkl, AniList and WeTrakr accounts</string>
     <string name="film_mark_watched" formatted="false">Mark as watched</string>
     <string name="film_watched" formatted="false">Watched</string>
     <string name="film_watched_on">Watched on %1$s</string>
@@ -572,6 +584,25 @@ Addon 1 comes set to the official OpenSubtitles addon, which works as-is. The ot
     <string name="home_section_pinned">Favourites</string>
     <string name="home_section_folders">Folders</string>
     <string name="home_section_results">Results</string>
+    <string name="home_section_search_device">On this device</string>
+    <string name="film_link">Link</string>
+    <string name="film_copy_protected_link">Copy original link with credentials</string>
+    <string name="network_move_up">Move up</string>
+    <string name="network_move_down">Move down</string>
+    <string name="network_move_top">Move to top</string>
+    <string name="network_search">Search this folder</string>
+    <string name="network_search_subfolders">Search including subfolders</string>
+    <string name="network_search_enter">Enter a file or folder name first.</string>
+    <string name="network_search_partial">Showing partial results. Some folders could not be searched.</string>
+    <string name="network_favourite">Add to favourites</string>
+    <string name="network_unfavourite">Remove from favourites</string>
+    <string name="network_dlna">DLNA servers</string>
+    <string name="network_dlna_discover">Discover DLNA servers</string>
+    <string name="network_dlna_empty">No DLNA servers found on this network.</string>
+    <string name="network_dlna_failed">Could not open the DLNA server.</string>
+    <string name="playback_offline">No network connection</string>
+    <string name="playback_connection_failed">Could not reach the video</string>
+    <string name="playback_connection_help">Check your internet connection or media server, then open the video again.</string>
     <string name="home_grant">Allow access</string>
     <string name="home_empty_permission">Just Player Pro needs permission to list the videos on this device.\n\nNothing is uploaded anywhere, and files can still be opened one at a time without it.</string>
     <string name="home_empty_none">No videos on this device yet.\n\nThe link button above plays a network address, and anything sent here from another app opens as usual.\n\nExpecting a folder that is not here? This list comes from Android\'s own index of media, and a folder missing from that index will not appear. Settings → File access offers two other ways of reading the device.</string>
@@ -680,5 +711,6 @@ Addon 1 comes set to the official OpenSubtitles addon, which works as-is. The ot
     <string name="network_name">Name (optional)</string>
     <string name="network_edit">Edit server</string>
     <string name="pref_subtitle_badge" translatable="false">Show subtitle indicator</string>
+    <string name="pref_poster_progress">Show poster progress</string>
     <string name="network_opening_file">Opening file…</string>
 </resources>

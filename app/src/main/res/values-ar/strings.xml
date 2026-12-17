@@ -548,7 +548,7 @@
     <string name="tracking_send_question">إرسال %1$d من الفيديوهات التي حددتها كمشاهدة إلى %2$s؟</string>
     <string name="tracking_send" formatted="false">إرسال</string>
     <string name="watched_auto" formatted="false">تحديد كمشاهَد عند الانتهاء</string>
-    <string name="watched_auto_desc" formatted="false">يُعلم Simkl وAniList أيضًا بمدى تقدّمك، عند الربط</string>
+    <string name="watched_auto_desc">يزامن حالة المشاهدة مع حسابات Simkl وAniList وWeTrakr المرتبطة</string>
     <string name="film_mark_watched" formatted="false">تحديد كمشاهَد</string>
     <string name="film_watched" formatted="false">تمت المشاهدة</string>
     <string name="film_watched_on">تمت المشاهدة على %1$s</string>
@@ -666,4 +666,36 @@
     <string name="network_name">الاسم (اختياري)</string>
     <string name="network_edit">تعديل الخادم</string>
     <string name="network_opening_file">جارٍ فتح الملف…</string>
+    <string name="pref_backup_network">اتصالات الشبكة</string>
+    <string name="pref_backup_tracking">حسابات التتبع</string>
+    <string name="pref_backup_sensitive">⚠ احتفظ بهذه النسخة الاحتياطية في مكان آمن. قد تحتوي على معلومات تتيح الوصول إلى حساباتك.</string>
+    <string name="pref_backup_passphrase">عبارة مرور النسخة الاحتياطية</string>
+    <string name="pref_backup_passphrase_length">أدخل 8 أحرف على الأقل.</string>
+    <string name="pref_backup_unlock_failed">عبارة المرور غير صحيحة أو النسخة الاحتياطية تالفة.</string>
+    <string name="pref_backup_preview">الإعدادات والعناصر المحفوظة: %1$d\nمواضع التشغيل: %2$d\nالقيم الحالية المختلفة: %3$d</string>
+    <string name="home_section_search_device">على هذا الجهاز</string>
+    <string name="film_link">الرابط</string>
+    <string name="film_copy_protected_link">نسخ الرابط الأصلي مع بيانات الاعتماد</string>
+    <string name="network_move_up">نقل لأعلى</string>
+    <string name="network_move_down">نقل لأسفل</string>
+    <string name="network_move_top">نقل إلى الأعلى</string>
+    <string name="network_search">البحث في هذا المجلد</string>
+    <string name="network_search_subfolders">البحث في المجلدات الفرعية أيضًا</string>
+    <string name="network_search_enter">أدخل اسم ملف أو مجلد أولاً.</string>
+    <string name="network_search_partial">تُعرض نتائج جزئية. تعذر البحث في بعض المجلدات.</string>
+    <string name="network_favourite">إضافة إلى المفضلة</string>
+    <string name="network_unfavourite">إزالة من المفضلة</string>
+    <string name="network_dlna">خوادم DLNA</string>
+    <string name="network_dlna_discover">اكتشاف خوادم DLNA</string>
+    <string name="network_dlna_empty">لم يُعثر على خوادم DLNA على هذه الشبكة.</string>
+    <string name="network_dlna_failed">تعذر فتح خادم DLNA.</string>
+    <string name="pref_poster_progress">إظهار تقدم التشغيل أسفل الملصق</string>
+    <string name="pref_map_dv7_summary">جرّب طبقة HDR10 الأساسية إذا لم يعمل فيديو Dolby Vision من الملف الشخصي 7 بشكل صحيح في Media3.</string>
+    <string name="pref_map_dv7_hdr10_plus_active">للتحويل إلى HDR10+ الأولوية في مقاطع الفيديو المدعومة. أوقفه لتغيير الخيار الاحتياطي.</string>
+    <string name="pref_dv_hdr10_plus">تحويل Dolby Vision إلى HDR10+ (تجريبي)</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · استخدام HDR10+ الديناميكي مع فيديوهات Dolby Vision من الملفين 7 و8.1 على الشاشات المدعومة.</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · يتطلب شاشة HDR10+ لا تدعم Dolby Vision.</string>
+    <string name="playback_offline">لا يوجد اتصال بالشبكة</string>
+    <string name="playback_connection_failed">تعذر الوصول إلى الفيديو</string>
+    <string name="playback_connection_help">تحقق من اتصال الإنترنت أو خادم الوسائط، ثم افتح الفيديو مرة أخرى.</string>
 </resources>

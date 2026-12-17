@@ -533,7 +533,7 @@ Add-on 1 sudah disetel ke add-on resmi OpenSubtitles, yang langsung berfungsi. S
     <string name="tracking_send_question">Kirim %1$d video yang Anda tandai sudah ditonton ke %2$s?</string>
     <string name="tracking_send" formatted="false">Kirim</string>
     <string name="watched_auto" formatted="false">Tandai sudah ditonton saat selesai</string>
-    <string name="watched_auto_desc" formatted="false">Juga memberi tahu Simkl dan AniList sejauh mana Anda menonton, saat terhubung</string>
+    <string name="watched_auto_desc">Menyinkronkan status tontonan dengan akun Simkl, AniList, dan WeTrakr yang terhubung</string>
     <string name="film_mark_watched" formatted="false">Tandai sudah ditonton</string>
     <string name="film_watched" formatted="false">Sudah ditonton</string>
     <string name="film_watched_on">Ditonton di %1$s</string>
@@ -651,4 +651,36 @@ Add-on 1 sudah disetel ke add-on resmi OpenSubtitles, yang langsung berfungsi. S
     <string name="network_name">Nama (opsional)</string>
     <string name="network_edit">Edit server</string>
     <string name="network_opening_file">Membuka file…</string>
+    <string name="pref_backup_network">Koneksi jaringan</string>
+    <string name="pref_backup_tracking">Akun pelacakan</string>
+    <string name="pref_backup_sensitive">⚠ Simpan cadangan ini di tempat aman. Isinya dapat memberikan akses ke akun Anda.</string>
+    <string name="pref_backup_passphrase">Frasa sandi cadangan</string>
+    <string name="pref_backup_passphrase_length">Masukkan minimal 8 karakter.</string>
+    <string name="pref_backup_unlock_failed">Frasa sandi salah atau cadangan rusak.</string>
+    <string name="pref_backup_preview">Pengaturan dan item tersimpan: %1$d\nPosisi pemutaran: %2$d\nNilai yang berbeda: %3$d</string>
+    <string name="home_section_search_device">Di perangkat ini</string>
+    <string name="film_link">Tautan</string>
+    <string name="film_copy_protected_link">Salin tautan asli beserta kredensial</string>
+    <string name="network_move_up">Pindah ke atas</string>
+    <string name="network_move_down">Pindah ke bawah</string>
+    <string name="network_move_top">Pindah ke posisi teratas</string>
+    <string name="network_search">Cari di folder ini</string>
+    <string name="network_search_subfolders">Sertakan subfolder dalam pencarian</string>
+    <string name="network_search_enter">Masukkan nama file atau folder terlebih dahulu.</string>
+    <string name="network_search_partial">Hasil sebagian. Beberapa folder tidak dapat dicari.</string>
+    <string name="network_favourite">Tambahkan ke favorit</string>
+    <string name="network_unfavourite">Hapus dari favorit</string>
+    <string name="network_dlna">Server DLNA</string>
+    <string name="network_dlna_discover">Cari server DLNA</string>
+    <string name="network_dlna_empty">Tidak ada server DLNA di jaringan ini.</string>
+    <string name="network_dlna_failed">Server DLNA tidak dapat dibuka.</string>
+    <string name="pref_poster_progress">Tampilkan progres di bawah poster</string>
+    <string name="pref_map_dv7_summary">Coba lapisan dasar HDR10 jika video Dolby Vision profil 7 tidak diputar dengan benar di Media3.</string>
+    <string name="pref_map_dv7_hdr10_plus_active">Konversi ke HDR10+ diprioritaskan untuk video yang didukung. Nonaktifkan konversi untuk mengubah opsi cadangan ini.</string>
+    <string name="pref_dv_hdr10_plus">Konversi Dolby Vision ke HDR10+ (eksperimental)</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · Gunakan HDR10+ dinamis untuk video Dolby Vision Profil 7 dan 8.1 pada layar yang didukung.</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · Memerlukan layar HDR10+ tanpa Dolby Vision.</string>
+    <string name="playback_offline">Tidak ada koneksi jaringan</string>
+    <string name="playback_connection_failed">Video tidak dapat dijangkau</string>
+    <string name="playback_connection_help">Periksa koneksi internet atau server media, lalu buka kembali videonya.</string>
 </resources>

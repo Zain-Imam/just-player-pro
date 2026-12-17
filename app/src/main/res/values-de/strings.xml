@@ -536,7 +536,7 @@ Add-on 1 ist auf das offizielle OpenSubtitles-Add-on eingestellt, das sofort fun
     <string name="tracking_send_question">Die %1$d als gesehen markierten Videos an %2$s senden?</string>
     <string name="tracking_send" formatted="false">Senden</string>
     <string name="watched_auto" formatted="false">Als gesehen markieren, wenn ich fertig bin</string>
-    <string name="watched_auto_desc" formatted="false">Teilt auch Simkl und AniList mit, wie weit du bist, wenn verbunden</string>
+    <string name="watched_auto_desc">Synchronisiert den Gesehen-Status mit verbundenen Konten bei Simkl, AniList und WeTrakr</string>
     <string name="film_mark_watched" formatted="false">Als gesehen markieren</string>
     <string name="film_watched" formatted="false">Gesehen</string>
     <string name="film_watched_on">Gesehen auf %1$s</string>
@@ -654,4 +654,36 @@ Add-on 1 ist auf das offizielle OpenSubtitles-Add-on eingestellt, das sofort fun
     <string name="network_name">Name (optional)</string>
     <string name="network_edit">Server bearbeiten</string>
     <string name="network_opening_file">Datei wird geöffnet…</string>
+    <string name="pref_backup_network">Netzwerkverbindungen</string>
+    <string name="pref_backup_tracking">Tracking-Konten</string>
+    <string name="pref_backup_sensitive">⚠ Bewahre diese Sicherung sicher auf. Sie kann Informationen enthalten, die Zugriff auf deine Konten ermöglichen.</string>
+    <string name="pref_backup_passphrase">Passphrase für die Sicherung</string>
+    <string name="pref_backup_passphrase_length">Gib mindestens 8 Zeichen ein.</string>
+    <string name="pref_backup_unlock_failed">Die Passphrase ist falsch oder die Sicherung ist beschädigt.</string>
+    <string name="pref_backup_preview">Einstellungen und gespeicherte Einträge: %1$d\nWiedergabepositionen: %2$d\nAbweichende vorhandene Werte: %3$d</string>
+    <string name="home_section_search_device">Auf diesem Gerät</string>
+    <string name="film_link">Link</string>
+    <string name="film_copy_protected_link">Originallink mit Zugangsdaten kopieren</string>
+    <string name="network_move_up">Nach oben</string>
+    <string name="network_move_down">Nach unten</string>
+    <string name="network_move_top">An den Anfang</string>
+    <string name="network_search">Diesen Ordner durchsuchen</string>
+    <string name="network_search_subfolders">Auch Unterordner durchsuchen</string>
+    <string name="network_search_enter">Gib zuerst einen Datei- oder Ordnernamen ein.</string>
+    <string name="network_search_partial">Teilergebnisse. Einige Ordner konnten nicht durchsucht werden.</string>
+    <string name="network_favourite">Zu Favoriten hinzufügen</string>
+    <string name="network_unfavourite">Aus Favoriten entfernen</string>
+    <string name="network_dlna">DLNA-Server</string>
+    <string name="network_dlna_discover">DLNA-Server suchen</string>
+    <string name="network_dlna_empty">Keine DLNA-Server in diesem Netzwerk gefunden.</string>
+    <string name="network_dlna_failed">Der DLNA-Server konnte nicht geöffnet werden.</string>
+    <string name="pref_poster_progress">Fortschritt unter Postern anzeigen</string>
+    <string name="pref_map_dv7_summary">Versuche die HDR10-Basisschicht, wenn ein Dolby Vision-Video mit Profil 7 in Media3 nicht richtig abgespielt wird.</string>
+    <string name="pref_map_dv7_hdr10_plus_active">Die HDR10+-Konvertierung hat bei unterstützten Videos Vorrang. Schalte sie aus, um die Ausweichoption zu ändern.</string>
+    <string name="pref_dv_hdr10_plus">Dolby Vision in HDR10+ umwandeln (experimentell)</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · Dynamisches HDR10+ auf unterstützten Displays für Dolby Vision Profile 7 und 8.1 verwenden.</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · Erfordert ein HDR10+-Display ohne Dolby Vision.</string>
+    <string name="playback_offline">Keine Netzwerkverbindung</string>
+    <string name="playback_connection_failed">Video nicht erreichbar</string>
+    <string name="playback_connection_help">Prüfe deine Internetverbindung oder den Medienserver und öffne das Video erneut.</string>
 </resources>

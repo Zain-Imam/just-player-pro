@@ -536,7 +536,7 @@ L\'addon 1 est réglé sur l\'addon officiel OpenSubtitles, qui fonctionne tel q
     <string name="tracking_send_question">Envoyer à %2$s les %1$d vidéos marquées comme vues ?</string>
     <string name="tracking_send" formatted="false">Envoyer</string>
     <string name="watched_auto" formatted="false">Marquer comme vu à la fin</string>
-    <string name="watched_auto_desc" formatted="false">Indique aussi à Simkl et AniList où vous en êtes, une fois connectés</string>
+    <string name="watched_auto_desc">Synchronise l’état de visionnage avec les comptes Simkl, AniList et WeTrakr connectés</string>
     <string name="film_mark_watched" formatted="false">Marquer comme vu</string>
     <string name="film_watched" formatted="false">Vu</string>
     <string name="film_watched_on">Vu sur %1$s</string>
@@ -654,4 +654,36 @@ L\'addon 1 est réglé sur l\'addon officiel OpenSubtitles, qui fonctionne tel q
     <string name="network_name">Nom (facultatif)</string>
     <string name="network_edit">Modifier le serveur</string>
     <string name="network_opening_file">Ouverture du fichier…</string>
+    <string name="pref_backup_network">Connexions réseau</string>
+    <string name="pref_backup_tracking">Comptes de suivi</string>
+    <string name="pref_backup_sensitive">⚠ Conservez cette sauvegarde en lieu sûr. Elle peut contenir des informations permettant d’accéder à vos comptes.</string>
+    <string name="pref_backup_passphrase">Phrase secrète de la sauvegarde</string>
+    <string name="pref_backup_passphrase_length">Saisissez au moins 8 caractères.</string>
+    <string name="pref_backup_unlock_failed">La phrase secrète est incorrecte ou la sauvegarde est endommagée.</string>
+    <string name="pref_backup_preview">Paramètres et éléments enregistrés : %1$d\nPositions de lecture : %2$d\nValeurs existantes différentes : %3$d</string>
+    <string name="home_section_search_device">Sur cet appareil</string>
+    <string name="film_link">Lien</string>
+    <string name="film_copy_protected_link">Copier le lien original avec les identifiants</string>
+    <string name="network_move_up">Monter</string>
+    <string name="network_move_down">Descendre</string>
+    <string name="network_move_top">Placer en tête</string>
+    <string name="network_search">Rechercher dans ce dossier</string>
+    <string name="network_search_subfolders">Inclure les sous-dossiers</string>
+    <string name="network_search_enter">Saisissez d’abord un nom de fichier ou de dossier.</string>
+    <string name="network_search_partial">Résultats partiels. Certains dossiers n’ont pas pu être parcourus.</string>
+    <string name="network_favourite">Ajouter aux favoris</string>
+    <string name="network_unfavourite">Retirer des favoris</string>
+    <string name="network_dlna">Serveurs DLNA</string>
+    <string name="network_dlna_discover">Rechercher des serveurs DLNA</string>
+    <string name="network_dlna_empty">Aucun serveur DLNA trouvé sur ce réseau.</string>
+    <string name="network_dlna_failed">Impossible d’ouvrir le serveur DLNA.</string>
+    <string name="pref_poster_progress">Afficher la progression sous les affiches</string>
+    <string name="pref_map_dv7_summary">Essayez la couche de base HDR10 si une vidéo Dolby Vision de profil 7 se lit mal dans Media3.</string>
+    <string name="pref_map_dv7_hdr10_plus_active">La conversion vers HDR10+ est prioritaire pour les vidéos compatibles. Désactivez-la pour modifier ce réglage de secours.</string>
+    <string name="pref_dv_hdr10_plus">Convertir Dolby Vision en HDR10+ (expérimental)</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · Utiliser le HDR10+ dynamique sur les écrans compatibles pour les vidéos Dolby Vision de profils 7 et 8.1.</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · Nécessite un écran HDR10+ sans Dolby Vision.</string>
+    <string name="playback_offline">Aucune connexion réseau</string>
+    <string name="playback_connection_failed">Vidéo inaccessible</string>
+    <string name="playback_connection_help">Vérifiez la connexion Internet ou le serveur multimédia, puis rouvrez la vidéo.</string>
 </resources>

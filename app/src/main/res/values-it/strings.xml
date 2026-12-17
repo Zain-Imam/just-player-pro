@@ -536,7 +536,7 @@ L\'addon 1 è già impostato sull\'addon ufficiale di OpenSubtitles, che funzion
     <string name="tracking_send_question">Inviare a %2$s i %1$d video segnati come visti?</string>
     <string name="tracking_send" formatted="false">Invia</string>
     <string name="watched_auto" formatted="false">Segna come visto alla fine</string>
-    <string name="watched_auto_desc" formatted="false">Comunica anche a Simkl e AniList dove sei arrivato, se collegati</string>
+    <string name="watched_auto_desc">Sincronizza lo stato di visione con gli account Simkl, AniList e WeTrakr collegati</string>
     <string name="film_mark_watched" formatted="false">Segna come visto</string>
     <string name="film_watched" formatted="false">Visto</string>
     <string name="film_watched_on">Visto su %1$s</string>
@@ -654,4 +654,36 @@ L\'addon 1 è già impostato sull\'addon ufficiale di OpenSubtitles, che funzion
     <string name="network_name">Nome (facoltativo)</string>
     <string name="network_edit">Modifica server</string>
     <string name="network_opening_file">Apertura file…</string>
+    <string name="pref_backup_network">Connessioni di rete</string>
+    <string name="pref_backup_tracking">Account di tracciamento</string>
+    <string name="pref_backup_sensitive">⚠ Conserva il backup al sicuro. Potrebbe contenere informazioni che consentono l’accesso ai tuoi account.</string>
+    <string name="pref_backup_passphrase">Passphrase del backup</string>
+    <string name="pref_backup_passphrase_length">Inserisci almeno 8 caratteri.</string>
+    <string name="pref_backup_unlock_failed">La passphrase è errata o il backup è danneggiato.</string>
+    <string name="pref_backup_preview">Impostazioni ed elementi salvati: %1$d\nPosizioni di riproduzione: %2$d\nValori esistenti diversi: %3$d</string>
+    <string name="home_section_search_device">Su questo dispositivo</string>
+    <string name="film_link">Link</string>
+    <string name="film_copy_protected_link">Copia il link originale con credenziali</string>
+    <string name="network_move_up">Sposta su</string>
+    <string name="network_move_down">Sposta giù</string>
+    <string name="network_move_top">Sposta in cima</string>
+    <string name="network_search">Cerca in questa cartella</string>
+    <string name="network_search_subfolders">Includi le sottocartelle nella ricerca</string>
+    <string name="network_search_enter">Inserisci prima il nome di un file o di una cartella.</string>
+    <string name="network_search_partial">Risultati parziali. Alcune cartelle non sono state cercate.</string>
+    <string name="network_favourite">Aggiungi ai preferiti</string>
+    <string name="network_unfavourite">Rimuovi dai preferiti</string>
+    <string name="network_dlna">Server DLNA</string>
+    <string name="network_dlna_discover">Cerca server DLNA</string>
+    <string name="network_dlna_empty">Nessun server DLNA trovato sulla rete.</string>
+    <string name="network_dlna_failed">Impossibile aprire il server DLNA.</string>
+    <string name="pref_poster_progress">Mostra l’avanzamento sotto le locandine</string>
+    <string name="pref_map_dv7_summary">Prova il livello base HDR10 se un video Dolby Vision con profilo 7 non viene riprodotto correttamente in Media3.</string>
+    <string name="pref_map_dv7_hdr10_plus_active">La conversione a HDR10+ ha la priorità per i video supportati. Disattivala per modificare questa opzione di ripiego.</string>
+    <string name="pref_dv_hdr10_plus">Converti Dolby Vision in HDR10+ (sperimentale)</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · Usa HDR10+ dinamico sugli schermi compatibili per i video Dolby Vision con profilo 7 e 8.1.</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · Richiede uno schermo HDR10+ senza Dolby Vision.</string>
+    <string name="playback_offline">Nessuna connessione di rete</string>
+    <string name="playback_connection_failed">Video non raggiungibile</string>
+    <string name="playback_connection_help">Controlla la connessione a Internet o il server multimediale, poi riapri il video.</string>
 </resources>

@@ -536,7 +536,7 @@ PIN डाले जाने तक फ़ोन पर कुछ नहीं 
     <string name="tracking_send_question">देखे गए के रूप में मार्क किए %1$d वीडियो %2$s को भेजें?</string>
     <string name="tracking_send" formatted="false">भेजें</string>
     <string name="watched_auto" formatted="false">खत्म होने पर देखा हुआ मार्क करें</string>
-    <string name="watched_auto_desc" formatted="false">जुड़े होने पर Simkl और AniList को भी बताता है कि आप कहाँ तक पहुँचे</string>
+    <string name="watched_auto_desc">देखे गए वीडियो की स्थिति जुड़े हुए Simkl, AniList और WeTrakr खातों के साथ सिंक करता है</string>
     <string name="film_mark_watched" formatted="false">देखा हुआ मार्क करें</string>
     <string name="film_watched" formatted="false">देख लिया</string>
     <string name="film_watched_on">%1$s पर देखा गया</string>
@@ -654,4 +654,36 @@ PIN डाले जाने तक फ़ोन पर कुछ नहीं 
     <string name="network_name">नाम (वैकल्पिक)</string>
     <string name="network_edit">सर्वर संपादित करें</string>
     <string name="network_opening_file">फ़ाइल खुल रही है…</string>
+    <string name="pref_backup_network">नेटवर्क कनेक्शन</string>
+    <string name="pref_backup_tracking">ट्रैकिंग खाते</string>
+    <string name="pref_backup_sensitive">⚠ इस बैकअप को सुरक्षित रखें। इसमें आपके खातों तक पहुँच देने वाली जानकारी हो सकती है।</string>
+    <string name="pref_backup_passphrase">बैकअप पासफ़्रेज़</string>
+    <string name="pref_backup_passphrase_length">कम से कम 8 वर्ण डालें।</string>
+    <string name="pref_backup_unlock_failed">पासफ़्रेज़ गलत है या बैकअप खराब है।</string>
+    <string name="pref_backup_preview">सेटिंग और सहेजे गए आइटम: %1$d\nप्लेबैक की स्थितियाँ: %2$d\nअलग मौजूदा मान: %3$d</string>
+    <string name="home_section_search_device">इस डिवाइस पर</string>
+    <string name="film_link">लिंक</string>
+    <string name="film_copy_protected_link">लॉगिन जानकारी के साथ मूल लिंक कॉपी करें</string>
+    <string name="network_move_up">ऊपर ले जाएँ</string>
+    <string name="network_move_down">नीचे ले जाएँ</string>
+    <string name="network_move_top">सबसे ऊपर ले जाएँ</string>
+    <string name="network_search">इस फ़ोल्डर में खोजें</string>
+    <string name="network_search_subfolders">सबफ़ोल्डर भी खोजें</string>
+    <string name="network_search_enter">पहले फ़ाइल या फ़ोल्डर का नाम डालें।</string>
+    <string name="network_search_partial">आंशिक नतीजे। कुछ फ़ोल्डर खोजे नहीं जा सके।</string>
+    <string name="network_favourite">पसंदीदा में जोड़ें</string>
+    <string name="network_unfavourite">पसंदीदा से हटाएँ</string>
+    <string name="network_dlna">DLNA सर्वर</string>
+    <string name="network_dlna_discover">DLNA सर्वर खोजें</string>
+    <string name="network_dlna_empty">इस नेटवर्क पर कोई DLNA सर्वर नहीं मिला।</string>
+    <string name="network_dlna_failed">DLNA सर्वर नहीं खुल सका।</string>
+    <string name="pref_poster_progress">पोस्टर के नीचे प्लेबैक प्रगति दिखाएँ</string>
+    <string name="pref_map_dv7_summary">अगर Dolby Vision प्रोफ़ाइल 7 वाला वीडियो Media3 में ठीक से नहीं चलता, तो HDR10 बेस लेयर आज़माएँ।</string>
+    <string name="pref_map_dv7_hdr10_plus_active">समर्थित वीडियो के लिए HDR10+ रूपांतरण को प्राथमिकता दी जाती है। यह फ़ॉलबैक बदलने के लिए रूपांतरण बंद करें।</string>
+    <string name="pref_dv_hdr10_plus">Dolby Vision को HDR10+ में बदलें (प्रायोगिक)</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · समर्थित डिस्प्ले पर Dolby Vision प्रोफ़ाइल 7 और 8.1 वीडियो के लिए डायनमिक HDR10+ इस्तेमाल करें।</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · ऐसा HDR10+ डिस्प्ले चाहिए जो Dolby Vision का समर्थन न करता हो।</string>
+    <string name="playback_offline">नेटवर्क कनेक्शन नहीं है</string>
+    <string name="playback_connection_failed">वीडियो तक पहुँच नहीं मिली</string>
+    <string name="playback_connection_help">अपना इंटरनेट कनेक्शन या मीडिया सर्वर जाँचें, फिर वीडियो दोबारा खोलें।</string>
 </resources>

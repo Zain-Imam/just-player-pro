@@ -50,36 +50,20 @@
                 android:textStyle="bold"
                 android:visibility="gone" />
 
-            <!-- how far a film played on this device got -->
-            <ProgressBar
-                android:id="@+id/tile_progress"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="3dp"
-                android:layout_gravity="bottom"
-                android:max="1000"
-                android:maxHeight="3dp"
-                android:minHeight="3dp"
-                android:progressTint="?attr/accentColor"
-                android:visibility="gone" />
-        <TextView
-            android:id="@+id/video_subtitle_badge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom|start"
-            android:layout_marginStart="4dp"
-            android:layout_marginBottom="6dp"
-            android:background="@drawable/subtitle_badge_background"
-            android:fontFamily="sans-serif-medium"
-            android:includeFontPadding="false"
-            android:paddingHorizontal="4dp"
-            android:paddingVertical="2dp"
-            android:maxLines="2"
-            android:textColor="@android:color/white"
-            android:textSize="9sp"
-            android:visibility="gone" />
         </FrameLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <ProgressBar
+        android:id="@+id/tile_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:layout_marginTop="4dp"
+        android:max="1000"
+        android:maxHeight="3dp"
+        android:minHeight="3dp"
+        android:progressTint="?attr/accentColor"
+        android:visibility="gone" />
 
     <!-- two lines, cut at the end: a middle cut over two lines can render blank -->
     <TextView
@@ -92,6 +76,17 @@
         android:maxLines="2"
         android:textColor="?android:attr/textColorPrimary"
         android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/video_subtitle_badge"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:fontFamily="sans-serif-medium"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textSize="11sp"
+        android:visibility="gone" />
 
     <TextView
         android:id="@+id/tile_meta"

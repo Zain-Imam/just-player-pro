@@ -542,7 +542,7 @@ URL, открытые по сети, запоминаются, чтобы к н�
     <string name="tracking_send_question">Отправить в %2$s %1$d видео, отмеченных как просмотренные?</string>
     <string name="tracking_send" formatted="false">Отправить</string>
     <string name="watched_auto" formatted="false">Отмечать просмотренным в конце</string>
-    <string name="watched_auto_desc" formatted="false">Также сообщает Simkl и AniList, где вы остановились, если они подключены</string>
+    <string name="watched_auto_desc">Синхронизирует отметки о просмотре с подключёнными аккаунтами Simkl, AniList и WeTrakr</string>
     <string name="film_mark_watched" formatted="false">Отметить просмотренным</string>
     <string name="film_watched" formatted="false">Просмотрено</string>
     <string name="film_watched_on">Просмотрено в %1$s</string>
@@ -660,4 +660,36 @@ URL, открытые по сети, запоминаются, чтобы к н�
     <string name="network_name">Название (необязательно)</string>
     <string name="network_edit">Изменить сервер</string>
     <string name="network_opening_file">Открытие файла…</string>
+    <string name="pref_backup_network">Сетевые подключения</string>
+    <string name="pref_backup_tracking">Аккаунты отслеживания</string>
+    <string name="pref_backup_sensitive">⚠ Храните резервную копию в безопасном месте. Она может содержать данные для доступа к вашим аккаунтам.</string>
+    <string name="pref_backup_passphrase">Пароль резервной копии</string>
+    <string name="pref_backup_passphrase_length">Введите не менее 8 символов.</string>
+    <string name="pref_backup_unlock_failed">Пароль неверен или резервная копия повреждена.</string>
+    <string name="pref_backup_preview">Настройки и сохранённые записи: %1$d\nПозиции воспроизведения: %2$d\nОтличающиеся существующие значения: %3$d</string>
+    <string name="home_section_search_device">На этом устройстве</string>
+    <string name="film_link">Ссылка</string>
+    <string name="film_copy_protected_link">Скопировать исходную ссылку с учётными данными</string>
+    <string name="network_move_up">Переместить выше</string>
+    <string name="network_move_down">Переместить ниже</string>
+    <string name="network_move_top">Переместить в начало</string>
+    <string name="network_search">Поиск в этой папке</string>
+    <string name="network_search_subfolders">Искать также во вложенных папках</string>
+    <string name="network_search_enter">Сначала введите имя файла или папки.</string>
+    <string name="network_search_partial">Показаны неполные результаты. Некоторые папки не удалось обыскать.</string>
+    <string name="network_favourite">Добавить в избранное</string>
+    <string name="network_unfavourite">Удалить из избранного</string>
+    <string name="network_dlna">Серверы DLNA</string>
+    <string name="network_dlna_discover">Найти серверы DLNA</string>
+    <string name="network_dlna_empty">В этой сети не найдено серверов DLNA.</string>
+    <string name="network_dlna_failed">Не удалось открыть сервер DLNA.</string>
+    <string name="pref_poster_progress">Показывать прогресс под постерами</string>
+    <string name="pref_map_dv7_summary">Если видео Dolby Vision профиля 7 воспроизводится некорректно в Media3, попробуйте базовый слой HDR10.</string>
+    <string name="pref_map_dv7_hdr10_plus_active">Для поддерживаемых видео преобразование в HDR10+ имеет приоритет. Отключите его, чтобы изменить этот резервный режим.</string>
+    <string name="pref_dv_hdr10_plus">Преобразовывать Dolby Vision в HDR10+ (экспериментально)</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · Использовать динамический HDR10+ на совместимых экранах для видео Dolby Vision профилей 7 и 8.1.</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · Требуется экран HDR10+ без Dolby Vision.</string>
+    <string name="playback_offline">Нет подключения к сети</string>
+    <string name="playback_connection_failed">Не удалось открыть видео</string>
+    <string name="playback_connection_help">Проверьте подключение к интернету или медиасервер и снова откройте видео.</string>
 </resources>

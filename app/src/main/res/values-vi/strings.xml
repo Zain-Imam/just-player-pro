@@ -533,7 +533,7 @@ Tiện ích 1 được đặt sẵn là tiện ích OpenSubtitles chính thức,
     <string name="tracking_send_question">Gửi %1$d video bạn đã đánh dấu đã xem đến %2$s?</string>
     <string name="tracking_send" formatted="false">Gửi</string>
     <string name="watched_auto" formatted="false">Đánh dấu đã xem khi xem xong</string>
-    <string name="watched_auto_desc" formatted="false">Khi đã kết nối, cũng báo cho Simkl và AniList bạn đã xem tới đâu</string>
+    <string name="watched_auto_desc">Đồng bộ trạng thái đã xem với các tài khoản Simkl, AniList và WeTrakr đã kết nối</string>
     <string name="film_mark_watched" formatted="false">Đánh dấu đã xem</string>
     <string name="film_watched" formatted="false">Đã xem</string>
     <string name="film_watched_on">Đã xem trên %1$s</string>
@@ -651,4 +651,36 @@ Tiện ích 1 được đặt sẵn là tiện ích OpenSubtitles chính thức,
     <string name="network_name">Tên (không bắt buộc)</string>
     <string name="network_edit">Sửa máy chủ</string>
     <string name="network_opening_file">Đang mở tệp…</string>
+    <string name="pref_backup_network">Kết nối mạng</string>
+    <string name="pref_backup_tracking">Tài khoản theo dõi</string>
+    <string name="pref_backup_sensitive">⚠ Hãy giữ bản sao lưu này ở nơi an toàn. Bản sao có thể chứa thông tin cho phép truy cập tài khoản của bạn.</string>
+    <string name="pref_backup_passphrase">Mật khẩu bản sao lưu</string>
+    <string name="pref_backup_passphrase_length">Nhập ít nhất 8 ký tự.</string>
+    <string name="pref_backup_unlock_failed">Mật khẩu không đúng hoặc bản sao lưu bị hỏng.</string>
+    <string name="pref_backup_preview">Cài đặt và mục đã lưu: %1$d\nVị trí phát: %2$d\nGiá trị hiện tại khác biệt: %3$d</string>
+    <string name="home_section_search_device">Trên thiết bị này</string>
+    <string name="film_link">Liên kết</string>
+    <string name="film_copy_protected_link">Sao chép liên kết gốc kèm thông tin xác thực</string>
+    <string name="network_move_up">Di chuyển lên</string>
+    <string name="network_move_down">Di chuyển xuống</string>
+    <string name="network_move_top">Chuyển lên đầu</string>
+    <string name="network_search">Tìm trong thư mục này</string>
+    <string name="network_search_subfolders">Tìm cả trong thư mục con</string>
+    <string name="network_search_enter">Hãy nhập tên tệp hoặc thư mục trước.</string>
+    <string name="network_search_partial">Chỉ hiển thị một phần kết quả. Không thể tìm trong một số thư mục.</string>
+    <string name="network_favourite">Thêm vào yêu thích</string>
+    <string name="network_unfavourite">Xóa khỏi yêu thích</string>
+    <string name="network_dlna">Máy chủ DLNA</string>
+    <string name="network_dlna_discover">Tìm máy chủ DLNA</string>
+    <string name="network_dlna_empty">Không tìm thấy máy chủ DLNA trong mạng này.</string>
+    <string name="network_dlna_failed">Không thể mở máy chủ DLNA.</string>
+    <string name="pref_poster_progress">Hiện tiến độ phát bên dưới áp phích</string>
+    <string name="pref_map_dv7_summary">Thử dùng lớp cơ sở HDR10 nếu video Dolby Vision cấu hình 7 không phát đúng trong Media3.</string>
+    <string name="pref_map_dv7_hdr10_plus_active">Tính năng chuyển đổi sang HDR10+ được ưu tiên với video được hỗ trợ. Hãy tắt chuyển đổi để thay đổi tùy chọn dự phòng này.</string>
+    <string name="pref_dv_hdr10_plus">Chuyển Dolby Vision thành HDR10+ (thử nghiệm)</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · Dùng HDR10+ động trên màn hình được hỗ trợ cho video Dolby Vision cấu hình 7 và 8.1.</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · Cần màn hình HDR10+ không hỗ trợ Dolby Vision.</string>
+    <string name="playback_offline">Không có kết nối mạng</string>
+    <string name="playback_connection_failed">Không thể truy cập video</string>
+    <string name="playback_connection_help">Hãy kiểm tra kết nối Internet hoặc máy chủ phương tiện, rồi mở lại video.</string>
 </resources>

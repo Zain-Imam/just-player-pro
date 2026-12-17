@@ -542,7 +542,7 @@ Dodatek 1 jest ustawiony na oficjalny dodatek OpenSubtitles, który działa od r
     <string name="tracking_send_question">Wysłać do %2$s %1$d filmów oznaczonych jako obejrzane?</string>
     <string name="tracking_send" formatted="false">Wyślij</string>
     <string name="watched_auto" formatted="false">Oznacz jako obejrzane po zakończeniu</string>
-    <string name="watched_auto_desc" formatted="false">Informuje też Simkl i AniList, ile obejrzano, gdy są połączone</string>
+    <string name="watched_auto_desc">Synchronizuje stan obejrzenia z połączonymi kontami Simkl, AniList i WeTrakr</string>
     <string name="film_mark_watched" formatted="false">Oznacz jako obejrzane</string>
     <string name="film_watched" formatted="false">Obejrzane</string>
     <string name="film_watched_on">Obejrzane w %1$s</string>
@@ -660,4 +660,36 @@ Dodatek 1 jest ustawiony na oficjalny dodatek OpenSubtitles, który działa od r
     <string name="network_name">Nazwa (opcjonalna)</string>
     <string name="network_edit">Edytuj serwer</string>
     <string name="network_opening_file">Otwieranie pliku…</string>
+    <string name="pref_backup_network">Połączenia sieciowe</string>
+    <string name="pref_backup_tracking">Konta śledzenia</string>
+    <string name="pref_backup_sensitive">⚠ Przechowuj kopię zapasową w bezpiecznym miejscu. Może zawierać informacje umożliwiające dostęp do kont.</string>
+    <string name="pref_backup_passphrase">Hasło kopii zapasowej</string>
+    <string name="pref_backup_passphrase_length">Wpisz co najmniej 8 znaków.</string>
+    <string name="pref_backup_unlock_failed">Hasło jest nieprawidłowe lub kopia zapasowa jest uszkodzona.</string>
+    <string name="pref_backup_preview">Ustawienia i zapisane elementy: %1$d\nPozycje odtwarzania: %2$d\nRóżniące się istniejące wartości: %3$d</string>
+    <string name="home_section_search_device">Na tym urządzeniu</string>
+    <string name="film_link">Link</string>
+    <string name="film_copy_protected_link">Kopiuj oryginalny link z danymi logowania</string>
+    <string name="network_move_up">Przenieś w górę</string>
+    <string name="network_move_down">Przenieś w dół</string>
+    <string name="network_move_top">Przenieś na początek</string>
+    <string name="network_search">Szukaj w tym folderze</string>
+    <string name="network_search_subfolders">Szukaj także w podfolderach</string>
+    <string name="network_search_enter">Najpierw wpisz nazwę pliku lub folderu.</string>
+    <string name="network_search_partial">Wyniki częściowe. Nie udało się przeszukać niektórych folderów.</string>
+    <string name="network_favourite">Dodaj do ulubionych</string>
+    <string name="network_unfavourite">Usuń z ulubionych</string>
+    <string name="network_dlna">Serwery DLNA</string>
+    <string name="network_dlna_discover">Znajdź serwery DLNA</string>
+    <string name="network_dlna_empty">Nie znaleziono serwerów DLNA w tej sieci.</string>
+    <string name="network_dlna_failed">Nie można otworzyć serwera DLNA.</string>
+    <string name="pref_poster_progress">Pokazuj postęp pod plakatami</string>
+    <string name="pref_map_dv7_summary">Jeśli film Dolby Vision w profilu 7 jest nieprawidłowo odtwarzany w Media3, spróbuj użyć warstwy bazowej HDR10.</string>
+    <string name="pref_map_dv7_hdr10_plus_active">Konwersja do HDR10+ ma pierwszeństwo dla obsługiwanych filmów. Wyłącz ją, aby zmienić tę opcję awaryjną.</string>
+    <string name="pref_dv_hdr10_plus">Konwertuj Dolby Vision do HDR10+ (eksperymentalne)</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · Używaj dynamicznego HDR10+ na zgodnych ekranach dla filmów Dolby Vision z profilami 7 i 8.1.</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · Wymaga ekranu HDR10+ bez Dolby Vision.</string>
+    <string name="playback_offline">Brak połączenia sieciowego</string>
+    <string name="playback_connection_failed">Nie można uzyskać dostępu do filmu</string>
+    <string name="playback_connection_help">Sprawdź połączenie z internetem lub serwer multimediów, a następnie otwórz film ponownie.</string>
 </resources>

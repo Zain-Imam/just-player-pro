@@ -182,6 +182,11 @@
             app:title="@string/pref_subtitle_badge"
             app:defaultValue="false" />
 
+        <SwitchPreferenceCompat
+            app:key="showPosterProgress"
+            app:title="@string/pref_poster_progress"
+            app:defaultValue="false" />
+
     </PreferenceScreen>
 
     <PreferenceScreen
@@ -701,6 +706,11 @@
                 app:persistent="false"
                 app:title="@string/anilist_title" />
 
+            <Preference
+                app:key="trackingWeTrakr"
+                app:persistent="false"
+                app:title="WeTrakr" />
+
             <SwitchPreferenceCompat
                 app:defaultValue="true"
                 app:key="watchedAuto"
@@ -782,9 +792,15 @@
         <SwitchPreferenceCompat
             app:key="mapDV7ToHevc"
             app:defaultValue="false"
-            app:summaryOff="@string/pref_map_dv7_off"
-            app:summaryOn="@string/pref_map_dv7_on"
+            app:summary="@string/pref_map_dv7_summary"
             app:title="@string/pref_map_dv7" />
+
+        <SwitchPreferenceCompat
+            app:key="convertDvToHdr10Plus"
+            app:defaultValue="false"
+            app:singleLineTitle="false"
+            app:title="@string/pref_dv_hdr10_plus"
+            app:summary="@string/pref_dv_hdr10_plus_summary" />
 
     </PreferenceScreen>
 

@@ -533,7 +533,7 @@ PINを入力するまで、スマートフォンには何も表示されませ�
     <string name="tracking_send_question">視聴済みにした %1$d 本の動画を %2$s に送りますか？</string>
     <string name="tracking_send" formatted="false">送信</string>
     <string name="watched_auto" formatted="false">見終わったら視聴済みにする</string>
-    <string name="watched_auto_desc" formatted="false">接続していれば、Simkl と AniList にも視聴の進み具合を伝えます</string>
+    <string name="watched_auto_desc">接続済みの Simkl、AniList、WeTrakr アカウントと視聴済みの状態を同期します</string>
     <string name="film_mark_watched" formatted="false">視聴済みにする</string>
     <string name="film_watched" formatted="false">視聴済み</string>
     <string name="film_watched_on">%1$s で視聴済み</string>
@@ -651,4 +651,36 @@ PINを入力するまで、スマートフォンには何も表示されませ�
     <string name="network_name">名前（任意）</string>
     <string name="network_edit">サーバーを編集</string>
     <string name="network_opening_file">ファイルを開いています…</string>
+    <string name="pref_backup_network">ネットワーク接続</string>
+    <string name="pref_backup_tracking">視聴履歴サービスのアカウント</string>
+    <string name="pref_backup_sensitive">⚠ このバックアップは安全な場所に保管してください。アカウントへのアクセスに使える情報が含まれている場合があります。</string>
+    <string name="pref_backup_passphrase">バックアップのパスフレーズ</string>
+    <string name="pref_backup_passphrase_length">8文字以上を入力してください。</string>
+    <string name="pref_backup_unlock_failed">パスフレーズが違うか、バックアップが破損しています。</string>
+    <string name="pref_backup_preview">設定と保存された項目: %1$d\n再生位置: %2$d\n異なる既存の値: %3$d</string>
+    <string name="home_section_search_device">このデバイス内</string>
+    <string name="film_link">リンク</string>
+    <string name="film_copy_protected_link">認証情報を含む元のリンクをコピー</string>
+    <string name="network_move_up">上へ移動</string>
+    <string name="network_move_down">下へ移動</string>
+    <string name="network_move_top">先頭へ移動</string>
+    <string name="network_search">このフォルダを検索</string>
+    <string name="network_search_subfolders">サブフォルダも検索</string>
+    <string name="network_search_enter">先にファイル名またはフォルダ名を入力してください。</string>
+    <string name="network_search_partial">一部のフォルダを検索できなかったため、結果は一部のみです。</string>
+    <string name="network_favourite">お気に入りに追加</string>
+    <string name="network_unfavourite">お気に入りから削除</string>
+    <string name="network_dlna">DLNA サーバー</string>
+    <string name="network_dlna_discover">DLNA サーバーを検索</string>
+    <string name="network_dlna_empty">このネットワークに DLNA サーバーが見つかりません。</string>
+    <string name="network_dlna_failed">DLNA サーバーを開けませんでした。</string>
+    <string name="pref_poster_progress">ポスターの下に再生進捗を表示</string>
+    <string name="pref_map_dv7_summary">Media3 で Dolby Vision プロファイル 7 の動画が正しく再生されない場合は、HDR10 のベースレイヤーを試します。</string>
+    <string name="pref_map_dv7_hdr10_plus_active">対応動画では HDR10+ への変換が優先されます。このフォールバックを変更するには変換をオフにしてください。</string>
+    <string name="pref_dv_hdr10_plus">Dolby Vision を HDR10+ に変換（試験的）</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · 対応画面で Dolby Vision プロファイル 7 と 8.1 の映像にダイナミック HDR10+ を使用します。</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · Dolby Vision 非対応の HDR10+ ディスプレイが必要です。</string>
+    <string name="playback_offline">ネットワークに接続されていません</string>
+    <string name="playback_connection_failed">動画にアクセスできません</string>
+    <string name="playback_connection_help">インターネット接続またはメディアサーバーを確認し、動画を開き直してください。</string>
 </resources>

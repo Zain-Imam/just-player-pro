@@ -536,7 +536,7 @@
     <string name="tracking_send_question">%1$d ویدیویی که دیده‌شده علامت زدید به %2$s فرستاده شود؟</string>
     <string name="tracking_send" formatted="false">فرستادن</string>
     <string name="watched_auto" formatted="false">وقتی تمام شد، دیده‌شده علامت بزن</string>
-    <string name="watched_auto_desc" formatted="false">در صورت اتصال، به Simkl و AniList هم می‌گوید تا کجا دیده‌اید</string>
+    <string name="watched_auto_desc">وضعیت تماشا را با حساب‌های متصل Simkl، AniList و WeTrakr همگام می‌کند</string>
     <string name="film_mark_watched" formatted="false">علامت دیده‌شده</string>
     <string name="film_watched" formatted="false">دیده‌شده</string>
     <string name="film_watched_on">دیده‌شده در %1$s</string>
@@ -654,4 +654,36 @@
     <string name="network_name">نام (اختیاری)</string>
     <string name="network_edit">ویرایش سرور</string>
     <string name="network_opening_file">در حال باز کردن فایل…</string>
+    <string name="pref_backup_network">اتصال‌های شبکه</string>
+    <string name="pref_backup_tracking">حساب‌های پیگیری</string>
+    <string name="pref_backup_sensitive">⚠ این نسخه پشتیبان را در جای امن نگه دارید. ممکن است اطلاعاتی برای دسترسی به حساب‌هایتان داشته باشد.</string>
+    <string name="pref_backup_passphrase">عبارت عبور نسخه پشتیبان</string>
+    <string name="pref_backup_passphrase_length">حداقل ۸ نویسه وارد کنید.</string>
+    <string name="pref_backup_unlock_failed">عبارت عبور نادرست است یا نسخه پشتیبان آسیب دیده است.</string>
+    <string name="pref_backup_preview">تنظیمات و موارد ذخیره‌شده: %1$d\nموقعیت‌های پخش: %2$d\nمقادیر موجود متفاوت: %3$d</string>
+    <string name="home_section_search_device">در این دستگاه</string>
+    <string name="film_link">پیوند</string>
+    <string name="film_copy_protected_link">کپی پیوند اصلی با اطلاعات ورود</string>
+    <string name="network_move_up">انتقال به بالا</string>
+    <string name="network_move_down">انتقال به پایین</string>
+    <string name="network_move_top">انتقال به ابتدای فهرست</string>
+    <string name="network_search">جست‌وجو در این پوشه</string>
+    <string name="network_search_subfolders">جست‌وجو در زیرپوشه‌ها هم</string>
+    <string name="network_search_enter">ابتدا نام فایل یا پوشه‌ای را وارد کنید.</string>
+    <string name="network_search_partial">نتایج ناقص است. برخی پوشه‌ها جست‌وجو نشدند.</string>
+    <string name="network_favourite">افزودن به علاقه‌مندی‌ها</string>
+    <string name="network_unfavourite">حذف از علاقه‌مندی‌ها</string>
+    <string name="network_dlna">سرورهای DLNA</string>
+    <string name="network_dlna_discover">یافتن سرورهای DLNA</string>
+    <string name="network_dlna_empty">در این شبکه سرور DLNA پیدا نشد.</string>
+    <string name="network_dlna_failed">سرور DLNA باز نشد.</string>
+    <string name="pref_poster_progress">نمایش پیشرفت پخش زیر پوستر</string>
+    <string name="pref_map_dv7_summary">اگر ویدیوی Dolby Vision نمایهٔ ۷ در Media3 درست پخش نمی‌شود، لایهٔ پایهٔ HDR10 را امتحان کنید.</string>
+    <string name="pref_map_dv7_hdr10_plus_active">برای ویدیوهای پشتیبانی‌شده، تبدیل به HDR10+ اولویت دارد. برای تغییر گزینهٔ جایگزین، تبدیل را خاموش کنید.</string>
+    <string name="pref_dv_hdr10_plus">تبدیل Dolby Vision به HDR10+ (آزمایشی)</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · استفاده از HDR10+ پویا برای ویدیوهای Dolby Vision با نمایه‌های ۷ و ۸٫۱ در نمایشگرهای سازگار.</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · به نمایشگر HDR10+ بدون Dolby Vision نیاز دارد.</string>
+    <string name="playback_offline">اتصال شبکه برقرار نیست</string>
+    <string name="playback_connection_failed">دسترسی به ویدیو ممکن نیست</string>
+    <string name="playback_connection_help">اتصال اینترنت یا سرور رسانه را بررسی کنید و دوباره ویدیو را باز کنید.</string>
 </resources>

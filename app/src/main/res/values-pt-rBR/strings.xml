@@ -536,7 +536,7 @@ O complemento 1 vem com o oficial do OpenSubtitles, que funciona como está. Os 
     <string name="tracking_send_question">Enviar ao %2$s os %1$d vídeos marcados como assistidos?</string>
     <string name="tracking_send" formatted="false">Enviar</string>
     <string name="watched_auto" formatted="false">Marcar como assistido ao terminar</string>
-    <string name="watched_auto_desc" formatted="false">Também informa ao Simkl e ao AniList até onde você assistiu, quando conectados</string>
+    <string name="watched_auto_desc">Sincroniza o status de reprodução com as contas conectadas do Simkl, AniList e WeTrakr</string>
     <string name="film_mark_watched" formatted="false">Marcar como assistido</string>
     <string name="film_watched" formatted="false">Assistido</string>
     <string name="film_watched_on">Assistido no %1$s</string>
@@ -654,4 +654,36 @@ O complemento 1 vem com o oficial do OpenSubtitles, que funciona como está. Os 
     <string name="network_name">Nome (opcional)</string>
     <string name="network_edit">Editar servidor</string>
     <string name="network_opening_file">Abrindo arquivo…</string>
+    <string name="pref_backup_network">Conexões de rede</string>
+    <string name="pref_backup_tracking">Contas de acompanhamento</string>
+    <string name="pref_backup_sensitive">⚠ Guarde este backup em local seguro. Ele pode conter informações que dão acesso às suas contas.</string>
+    <string name="pref_backup_passphrase">Senha do backup</string>
+    <string name="pref_backup_passphrase_length">Digite pelo menos 8 caracteres.</string>
+    <string name="pref_backup_unlock_failed">A senha está incorreta ou o backup está corrompido.</string>
+    <string name="pref_backup_preview">Configurações e itens salvos: %1$d\nPosições de reprodução: %2$d\nValores existentes diferentes: %3$d</string>
+    <string name="home_section_search_device">Neste dispositivo</string>
+    <string name="film_link">Link</string>
+    <string name="film_copy_protected_link">Copiar link original com credenciais</string>
+    <string name="network_move_up">Mover para cima</string>
+    <string name="network_move_down">Mover para baixo</string>
+    <string name="network_move_top">Mover para o início</string>
+    <string name="network_search">Buscar nesta pasta</string>
+    <string name="network_search_subfolders">Incluir subpastas na busca</string>
+    <string name="network_search_enter">Digite primeiro o nome de um arquivo ou pasta.</string>
+    <string name="network_search_partial">Resultados parciais. Não foi possível buscar em algumas pastas.</string>
+    <string name="network_favourite">Adicionar aos favoritos</string>
+    <string name="network_unfavourite">Remover dos favoritos</string>
+    <string name="network_dlna">Servidores DLNA</string>
+    <string name="network_dlna_discover">Buscar servidores DLNA</string>
+    <string name="network_dlna_empty">Nenhum servidor DLNA encontrado nesta rede.</string>
+    <string name="network_dlna_failed">Não foi possível abrir o servidor DLNA.</string>
+    <string name="pref_poster_progress">Mostrar progresso abaixo dos pôsteres</string>
+    <string name="pref_map_dv7_summary">Tente usar a camada base HDR10 se um vídeo Dolby Vision de perfil 7 não for reproduzido corretamente no Media3.</string>
+    <string name="pref_map_dv7_hdr10_plus_active">A conversão para HDR10+ tem prioridade nos vídeos compatíveis. Desative-a para alterar esta opção alternativa.</string>
+    <string name="pref_dv_hdr10_plus">Converter Dolby Vision para HDR10+ (experimental)</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · Usar HDR10+ dinâmico em telas compatíveis para vídeos Dolby Vision dos perfis 7 e 8.1.</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · Requer uma tela HDR10+ sem Dolby Vision.</string>
+    <string name="playback_offline">Sem conexão de rede</string>
+    <string name="playback_connection_failed">Não foi possível acessar o vídeo</string>
+    <string name="playback_connection_help">Verifique sua conexão com a Internet ou o servidor de mídia e abra o vídeo novamente.</string>
 </resources>

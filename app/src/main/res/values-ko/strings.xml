@@ -533,7 +533,7 @@ PIN을 입력하기 전에는 휴대전화에 아무것도 표시되지 않습�
     <string name="tracking_send_question">시청함으로 표시한 동영상 %1$d개를 %2$s에 보낼까요?</string>
     <string name="tracking_send" formatted="false">보내기</string>
     <string name="watched_auto" formatted="false">다 보면 시청함으로 표시</string>
-    <string name="watched_auto_desc" formatted="false">연결되어 있으면 Simkl과 AniList에도 어디까지 봤는지 알립니다</string>
+    <string name="watched_auto_desc">연결된 Simkl, AniList, WeTrakr 계정과 시청 상태를 동기화합니다</string>
     <string name="film_mark_watched" formatted="false">시청함으로 표시</string>
     <string name="film_watched" formatted="false">시청함</string>
     <string name="film_watched_on">%1$s에서 시청함</string>
@@ -651,4 +651,36 @@ PIN을 입력하기 전에는 휴대전화에 아무것도 표시되지 않습�
     <string name="network_name">이름(선택 사항)</string>
     <string name="network_edit">서버 편집</string>
     <string name="network_opening_file">파일 여는 중…</string>
+    <string name="pref_backup_network">네트워크 연결</string>
+    <string name="pref_backup_tracking">시청 기록 계정</string>
+    <string name="pref_backup_sensitive">⚠ 백업을 안전하게 보관하세요. 계정에 접근할 수 있는 정보가 들어 있을 수 있습니다.</string>
+    <string name="pref_backup_passphrase">백업 암호</string>
+    <string name="pref_backup_passphrase_length">8자 이상 입력하세요.</string>
+    <string name="pref_backup_unlock_failed">암호가 틀렸거나 백업이 손상되었습니다.</string>
+    <string name="pref_backup_preview">설정 및 저장된 항목: %1$d\n재생 위치: %2$d\n서로 다른 기존 값: %3$d</string>
+    <string name="home_section_search_device">이 기기에서</string>
+    <string name="film_link">링크</string>
+    <string name="film_copy_protected_link">인증 정보를 포함한 원본 링크 복사</string>
+    <string name="network_move_up">위로 이동</string>
+    <string name="network_move_down">아래로 이동</string>
+    <string name="network_move_top">맨 위로 이동</string>
+    <string name="network_search">이 폴더에서 검색</string>
+    <string name="network_search_subfolders">하위 폴더도 검색</string>
+    <string name="network_search_enter">파일 또는 폴더 이름을 먼저 입력하세요.</string>
+    <string name="network_search_partial">일부 폴더를 검색할 수 없어 결과가 일부만 표시됩니다.</string>
+    <string name="network_favourite">즐겨찾기에 추가</string>
+    <string name="network_unfavourite">즐겨찾기에서 제거</string>
+    <string name="network_dlna">DLNA 서버</string>
+    <string name="network_dlna_discover">DLNA 서버 찾기</string>
+    <string name="network_dlna_empty">이 네트워크에서 DLNA 서버를 찾을 수 없습니다.</string>
+    <string name="network_dlna_failed">DLNA 서버를 열 수 없습니다.</string>
+    <string name="pref_poster_progress">포스터 아래에 재생 진행률 표시</string>
+    <string name="pref_map_dv7_summary">Media3에서 Dolby Vision 프로필 7 동영상이 제대로 재생되지 않으면 HDR10 기본 레이어를 사용해 보세요.</string>
+    <string name="pref_map_dv7_hdr10_plus_active">지원되는 동영상에서는 HDR10+ 변환이 우선합니다. 이 대체 옵션을 변경하려면 변환을 끄세요.</string>
+    <string name="pref_dv_hdr10_plus">Dolby Vision을 HDR10+로 변환(실험적)</string>
+    <string name="pref_dv_hdr10_plus_summary">Media3 · 지원 디스플레이에서 Dolby Vision 프로필 7 및 8.1 영상에 동적 HDR10+를 사용합니다.</string>
+    <string name="pref_dv_hdr10_plus_unsupported">Media3 · Dolby Vision을 지원하지 않는 HDR10+ 디스플레이가 필요합니다.</string>
+    <string name="playback_offline">네트워크에 연결되어 있지 않음</string>
+    <string name="playback_connection_failed">동영상에 연결할 수 없음</string>
+    <string name="playback_connection_help">인터넷 연결 또는 미디어 서버를 확인한 다음 동영상을 다시 여세요.</string>
 </resources>

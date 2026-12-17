@@ -247,6 +247,27 @@
 
                 <!-- under the file, not in the row above: four buttons do not fit across -->
                 <TextView
+                    android:id="@+id/film_link_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="@string/film_link"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/film_link"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:breakStrategy="simple"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textDirection="ltr"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
+                <TextView
                     android:id="@+id/film_copy_link"
                     style="@style/FilmInfoButton"
                     android:layout_width="wrap_content"
@@ -255,6 +276,15 @@
                     android:paddingStart="24dp"
                     android:paddingEnd="24dp"
                     android:text="@string/film_copy_link"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/film_copy_protected_link"
+                    style="@style/FilmInfoButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/film_copy_protected_link"
                     android:visibility="gone" />
 
                 <!-- films on this device: what their Recent card shows -->
