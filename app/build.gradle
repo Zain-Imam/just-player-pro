@@ -25,7 +25,7 @@ def envField = { String name -> "\"" + (envValues[name] ?: "").replace("\"", "")
 
 android {
     namespace 'com.brouken.player'
-    compileSdk = 36
+    compileSdk = 37
     ndkVersion '29.0.14206865'
 
     signingConfigs {
@@ -50,12 +50,13 @@ android {
         applicationId "app.justplayerpro.android"
         minSdkVersion 25
         targetSdkVersion 36
-        versionCode 11
-        versionName "5.4.0"
+        versionCode 12
+        versionName "5.5.0"
         buildConfigField "String", "TRAKT_CLIENT_ID", envField("TRAKT_CLIENT_ID")
         buildConfigField "String", "TRAKT_CLIENT_SECRET", envField("TRAKT_CLIENT_SECRET")
         buildConfigField "String", "SIMKL_CLIENT_ID", envField("SIMKL_CLIENT_ID")
         buildConfigField "String", "ANILIST_CLIENT_ID", envField("ANILIST_CLIENT_ID")
+        buildConfigField "String", "WETRAKR_CLIENT_ID", envField("WETRAKR_CLIENT_ID")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         if (abiFilter) {
             def abiCodeMap = ["x86": 1, "x86_64": 2, "armeabi-v7a": 3, "arm64-v8a": 4]
@@ -224,7 +225,7 @@ dependencies {
     // folder access; newer appcompat no longer brings it along
     implementation 'androidx.documentfile:documentfile:1.1.0'
     // libmpv for the mpv engine; adds about 25 MB per ABI
-    implementation 'dev.jdtech.mpv:libmpv:1.0.0'
+    implementation 'dev.jdtech.mpv:libmpv:1.1.0'
     implementation 'com.squareup.okhttp3:okhttp:5.4.0'
     implementation 'commons-net:commons-net:3.12.0'
     implementation 'com.github.mwiede:jsch:2.27.3'

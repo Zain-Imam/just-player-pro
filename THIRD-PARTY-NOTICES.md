@@ -4,6 +4,11 @@ The network browser uses Apache Commons Net (Apache-2.0) for FTP,
 mwiede JSch (BSD-3-Clause) for SFTP and jCIFS-ng (LGPL-2.1) for SMB.
 Their notices and licence texts are included under `licenses/`.
 
+The experimental Media3 HDR10+ converter is adapted from
+[JustPlayerDV](https://github.com/imperatore31/JustPlayerDV/tree/148b8a00320e1c3df571d75396c095ddf9fb9ae2).
+Its integration code is covered by the [Unlicense](licenses/JustPlayerDV-Unlicense.txt).
+The RPU and HDR10+ metadata parsers include the MIT notices for quietvoid's dovi_tool and hdr10plus_tool in their source files.
+
 Just Player Pro is distributed under the GNU General Public License v3.0 (see
 `LICENSE`). It ships other people's work alongside its own, and that work keeps
 its own licence. This file lists what is inside a release build and where to
@@ -33,6 +38,8 @@ the APK.
 | **FFmpeg** — libavcodec, libavformat, libavutil, libavfilter, libavdevice, libswscale, libswresample | LGPL-2.1-or-later (GPL-2.0-or-later if built with `--enable-gpl`) | https://ffmpeg.org/download.html |
 | **libass** | ISC | https://github.com/libass/libass |
 | **libplacebo** | LGPL-2.1-or-later | https://code.videolan.org/videolan/libplacebo |
+| **curl** | curl (see `licenses/curl.txt`) | https://curl.se/ |
+| **Mbed TLS** | Apache-2.0 OR GPL-2.0-or-later | https://github.com/Mbed-TLS/mbedtls |
 | **libmpv Android wrapper** (`dev.jdtech.mpv:libmpv`) | MIT | https://github.com/jarnedemeulemeester/libmpv-android |
 | **libc++_shared** (LLVM libc++) | Apache-2.0 with LLVM exception | https://libcxx.llvm.org/ |
 
