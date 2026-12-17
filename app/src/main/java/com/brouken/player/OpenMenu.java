@@ -164,6 +164,14 @@ final class OpenMenu {
 
         dialog.show();
         PlayerStyle.dress(dialog);
+        if (activity instanceof HomeActivity && AppTheme.isAmoled(activity) && dialog.getWindow() != null) {
+            final android.graphics.drawable.GradientDrawable background =
+                    new android.graphics.drawable.GradientDrawable();
+            background.setColor(android.graphics.Color.BLACK);
+            background.setCornerRadius(Utils.dpToPx(28));
+            dialog.getWindow().setBackgroundDrawable(
+                    new android.graphics.drawable.InsetDrawable(background, Utils.dpToPx(16)));
+        }
 
         final android.widget.Button paste = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
         if (paste != null) {

@@ -1,5 +1,6 @@
 package com.brouken.player;
 
+import android.content.Context;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -370,6 +371,7 @@ public class SettingsActivity extends AppCompatActivity {
         private ActivityResultLauncher<Uri> subtitleFolderPicker;
         private ActivityResultLauncher<String> backupExportPicker;
         private ActivityResultLauncher<String[]> backupImportPicker;
+        private static final java.util.concurrent.ExecutorService BACKUPS = Background.pool("backup", 1);
         private java.util.Set<Backup.Part> pendingExportParts;
         private Preference subtitleFolderChoose;
         private boolean pendingCustomFontFallbackPermission;
@@ -393,6 +395,22 @@ public class SettingsActivity extends AppCompatActivity {
                     new ActivityResultContracts.OpenDocument(),
                     this::readBackupFrom
             );
+            if (savedInstanceState != null) {
+                final String[] parts = savedInstanceState.getStringArray("backupParts");
+                if (parts != null) {
+                    pendingExportParts = java.util.EnumSet.noneOf(Backup.Part.class);
+                    for (final String part : parts) pendingExportParts.add(Backup.Part.valueOf(part));
+                }
+            }
+        }
+
+        @Override
+        public void onSaveInstanceState(@NonNull final Bundle state) {
+            super.onSaveInstanceState(state);
+            if (pendingExportParts != null) {
+                state.putStringArray("backupParts",
+                        pendingExportParts.stream().map(Enum::name).toArray(String[]::new));
+            }
         }
 
         @SuppressLint("InflateParams")
@@ -402,6 +420,8 @@ public class SettingsActivity extends AppCompatActivity {
             final android.widget.CheckBox keys = body.findViewById(R.id.backup_keys);
             final android.widget.CheckBox history = body.findViewById(R.id.backup_history);
             final android.widget.CheckBox perFile = body.findViewById(R.id.backup_per_file);
+            final android.widget.CheckBox network = body.findViewById(R.id.backup_network);
+            final android.widget.CheckBox tracking = body.findViewById(R.id.backup_tracking);
 
             new android.app.AlertDialog.Builder(requireContext())
                     .setTitle(R.string.pref_backup_choose)
@@ -421,6 +441,8 @@ public class SettingsActivity extends AppCompatActivity {
                         if (perFile.isChecked()) {
                             pendingExportParts.add(Backup.Part.PER_FILE);
                         }
+                        if (network.isChecked()) pendingExportParts.add(Backup.Part.NETWORK);
+                        if (tracking.isChecked()) pendingExportParts.add(Backup.Part.TRACKING);
                         if (pendingExportParts.isEmpty()) {
                             Toast.makeText(requireContext(), R.string.pref_backup_nothing,
                                     Toast.LENGTH_SHORT).show();
@@ -437,71 +459,183 @@ public class SettingsActivity extends AppCompatActivity {
         }
 
         private void writeBackupTo(@Nullable final Uri uri) {
-            if (uri == null || pendingExportParts == null) {
-                return;
-            }
             final java.util.Set<Backup.Part> parts = pendingExportParts;
             pendingExportParts = null;
-            try {
-                final String json = Backup.export(requireContext(), parts);
-                try (java.io.OutputStream out =
-                             requireContext().getContentResolver().openOutputStream(uri, "wt")) {
-                    if (out == null) {
-                        throw new java.io.IOException("nothing to write to");
-                    }
-                    out.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                }
-                final int count = new org.json.JSONObject(json).getJSONObject("values").length();
-                Toast.makeText(requireContext(),
-                        getString(R.string.pref_backup_exported, count),
-                        Toast.LENGTH_LONG).show();
-            } catch (Exception e) {
-                Utils.log("The backup could not be written: " + e);
-                Toast.makeText(requireContext(), R.string.pref_backup_failed,
-                        Toast.LENGTH_LONG).show();
+            if (uri == null || parts == null) return;
+            if (Backup.needsPassphrase(parts)) {
+                askBackupPassphrase(true, password -> writeBackup(uri, parts, password));
+            } else {
+                writeBackup(uri, parts, null);
             }
         }
 
-        private void readBackupFrom(@Nullable final Uri uri) {
-            if (uri == null) {
-                return;
-            }
-            final String json;
-            try (java.io.InputStream in =
-                         requireContext().getContentResolver().openInputStream(uri)) {
-                if (in == null) {
-                    throw new java.io.IOException("nothing to read from");
-                }
-                final java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
-                final byte[] chunk = new byte[8192];
-                int read;
-                while ((read = in.read(chunk)) > 0) {
-                    buffer.write(chunk, 0, read);
-                    if (buffer.size() > 4 * 1024 * 1024) {
-                        // a backup is a few kilobytes
-                        throw new java.io.IOException("far too big to be a backup");
+        private void writeBackup(final Uri uri, final java.util.Set<Backup.Part> parts,
+                                 @Nullable final char[] password) {
+            final android.app.Activity activity = requireActivity();
+            final Context context = activity.getApplicationContext();
+            final android.app.AlertDialog busy = backupBusy(R.string.pref_backup_export_go);
+            BACKUPS.execute(() -> {
+                try {
+                    final Backup.Exported backup = Backup.portable(context, parts, password);
+                    try (java.io.OutputStream out = context.getContentResolver().openOutputStream(uri, "wt")) {
+                        if (out == null) throw new java.io.IOException("Cannot open backup");
+                        out.write(backup.contents.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                     }
+                    activity.runOnUiThread(() -> {
+                        if (activity.isDestroyed()) return;
+                        busy.dismiss();
+                        backupMessage(R.string.pref_backup_exported, backup.count);
+                    });
+                } catch (Exception unavailable) {
+                    activity.runOnUiThread(() -> {
+                        if (activity.isDestroyed()) return;
+                        busy.dismiss();
+                        backupMessage(R.string.pref_backup_failed);
+                    });
+                } finally {
+                    if (password != null) java.util.Arrays.fill(password, '\0');
                 }
-                json = buffer.toString("UTF-8");
-            } catch (Exception e) {
-                Utils.log("The backup could not be read: " + e);
-                Toast.makeText(requireContext(), R.string.pref_backup_failed,
-                        Toast.LENGTH_LONG).show();
-                return;
-            }
+            });
+        }
 
-            final Backup.Result result = Backup.restore(requireContext(), json);
-            if (!result.recognised) {
-                Toast.makeText(requireContext(), R.string.pref_backup_not_ours,
-                        Toast.LENGTH_LONG).show();
-                return;
+        private void readBackupFrom(@Nullable final Uri uri) {
+            if (uri == null) return;
+            final android.app.Activity activity = requireActivity();
+            final Context context = activity.getApplicationContext();
+            BACKUPS.execute(() -> {
+                try (java.io.InputStream in = context.getContentResolver().openInputStream(uri)) {
+                    if (in == null) throw new java.io.IOException("Cannot open backup");
+                    final java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+                    final byte[] chunk = new byte[8192];
+                    int read;
+                    while ((read = in.read(chunk)) != -1) {
+                        bytes.write(chunk, 0, read);
+                        if (bytes.size() > 8 * 1024 * 1024) throw new java.io.IOException("Backup is too large");
+                    }
+                    final org.json.JSONObject document = new org.json.JSONObject(bytes.toString("UTF-8"));
+                    activity.runOnUiThread(() -> {
+                        if (!isAdded()) return;
+                        if (BackupEncryption.sealed(document)) {
+                            askBackupPassphrase(false, password -> previewBackup(document, password));
+                        } else {
+                            previewBackup(document, null);
+                        }
+                    });
+                } catch (Exception unavailable) {
+                    activity.runOnUiThread(() -> backupMessage(R.string.pref_backup_failed));
+                }
+            });
+        }
+
+        private void askBackupPassphrase(final boolean creating,
+                                         final java.util.function.Consumer<char[]> use) {
+            final android.widget.LinearLayout body = new android.widget.LinearLayout(requireContext());
+            body.setOrientation(android.widget.LinearLayout.VERTICAL);
+            final int padding = Utils.dpToPx(24);
+            body.setPadding(padding, 0, padding, 0);
+            final android.widget.EditText field = new android.widget.EditText(requireContext());
+            field.setSingleLine(true);
+            field.setHint(R.string.pref_backup_passphrase);
+            field.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                    | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            body.addView(field);
+            final android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.pref_backup_passphrase)
+                    .setMessage(creating ? getString(R.string.pref_backup_sensitive) : null)
+                    .setView(body).setPositiveButton(android.R.string.ok, null)
+                    .setNegativeButton(android.R.string.cancel, null).show();
+            dialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+                final android.text.Editable text = field.getText();
+                if (text.length() < (creating ? 8 : 1)) {
+                    field.setError(getString(creating ? R.string.pref_backup_passphrase_length
+                            : R.string.pref_backup_passphrase));
+                    return;
+                }
+                final char[] password = new char[text.length()];
+                text.getChars(0, text.length(), password, 0);
+                text.clear();
+                dialog.dismiss();
+                use.accept(password);
+            });
+        }
+
+        private void previewBackup(final org.json.JSONObject envelope, @Nullable final char[] password) {
+            final android.app.Activity activity = requireActivity();
+            final Context context = activity.getApplicationContext();
+            final android.app.AlertDialog busy = backupBusy(R.string.pref_backup_import);
+            BACKUPS.execute(() -> {
+                try {
+                    final org.json.JSONObject document = password == null
+                            ? envelope : BackupEncryption.open(envelope, password);
+                    final Backup.Preview preview = Backup.inspect(context, document, password != null);
+                    activity.runOnUiThread(() -> {
+                        if (activity.isDestroyed()) return;
+                        busy.dismiss();
+                        if (!isAdded()) return;
+                        if (preview == null) backupMessage(R.string.pref_backup_not_ours);
+                        else confirmBackup(preview);
+                    });
+                } catch (Exception invalid) {
+                    activity.runOnUiThread(() -> {
+                        if (activity.isDestroyed()) return;
+                        busy.dismiss();
+                        backupMessage(password == null ? R.string.pref_backup_failed
+                                : R.string.pref_backup_unlock_failed);
+                    });
+                } finally {
+                    if (password != null) java.util.Arrays.fill(password, '\0');
+                }
+            });
+        }
+
+        private void confirmBackup(final Backup.Preview preview) {
+            final StringBuilder details = new StringBuilder(getString(R.string.pref_backup_preview,
+                    preview.values.size(), preview.positions.size(), preview.conflicts));
+            if (preview.network != null) details.append('\n').append(getText(R.string.pref_backup_network));
+            if (preview.tracking != null) details.append('\n').append(getText(R.string.pref_backup_tracking));
+            details.append("\n\n").append(getText(R.string.pref_backup_note));
+            new android.app.AlertDialog.Builder(requireContext()).setTitle(R.string.pref_backup_import)
+                    .setMessage(details)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> restoreBackup(preview))
+                    .show();
+        }
+
+        private void restoreBackup(final Backup.Preview preview) {
+            final android.app.Activity activity = requireActivity();
+            final Context context = activity.getApplicationContext();
+            BACKUPS.execute(() -> {
+                try {
+                    final Backup.Result result = Backup.restore(context, preview);
+                    activity.runOnUiThread(() -> {
+                        if (!isAdded()) return;
+                        backupMessage(R.string.pref_backup_imported, result.applied + preview.positions.size());
+                        AppTheme.apply(requireContext());
+                        requireActivity().recreate();
+                    });
+                } catch (Exception failure) {
+                    activity.runOnUiThread(() -> backupMessage(R.string.pref_backup_failed));
+                }
+            });
+        }
+
+        private void backupMessage(final int text, final Object... args) {
+            if (isAdded()) {
+                Toast.makeText(requireContext(), getString(text, args), Toast.LENGTH_LONG).show();
             }
-            Toast.makeText(requireContext(),
-                    getString(R.string.pref_backup_imported, result.applied),
-                    Toast.LENGTH_LONG).show();
-            // a restored light or dark recreates the open screens itself
-            AppTheme.apply(requireContext());
-            requireActivity().recreate();
+        }
+
+        private android.app.AlertDialog backupBusy(final int title) {
+            final android.widget.FrameLayout body = new android.widget.FrameLayout(requireContext());
+            final android.widget.ProgressBar spinner = new android.widget.ProgressBar(requireContext());
+            final int size = Utils.dpToPx(42);
+            final android.widget.FrameLayout.LayoutParams layout = new android.widget.FrameLayout.LayoutParams(
+                    size, size, android.view.Gravity.CENTER);
+            layout.setMargins(0, Utils.dpToPx(14), 0, Utils.dpToPx(20));
+            body.addView(spinner, layout);
+            return new android.app.AlertDialog.Builder(requireContext()).setTitle(title)
+                    .setView(body).setCancelable(false).show();
         }
 
         private void useFullWidth(final androidx.preference.PreferenceGroup group) {
@@ -1022,6 +1156,14 @@ public class SettingsActivity extends AppCompatActivity {
             // the engine row may be on another page; its value decides what greys out here
             applyEngineDependentState(PreferenceManager.getDefaultSharedPreferences(requireContext())
                     .getString("playbackEngine", "auto"));
+            final Preference hdrConversion = findPreference("convertDvToHdr10Plus");
+            if (hdrConversion != null) {
+                hdrConversion.setOnPreferenceChangeListener((preference, newValue) -> {
+                    applyEngineDependentState(PreferenceManager.getDefaultSharedPreferences(requireContext())
+                            .getString("playbackEngine", "auto"), Boolean.TRUE.equals(newValue));
+                    return true;
+                });
+            }
 
             final Preference controlsOrder = findPreference("controlsOrder");
             if (controlsOrder != null) {
@@ -1424,11 +1566,20 @@ public class SettingsActivity extends AppCompatActivity {
         }
 
         private void applyEngineDependentState(final String engine) {
+            applyEngineDependentState(engine, PreferenceManager.getDefaultSharedPreferences(requireContext())
+                    .getBoolean("convertDvToHdr10Plus", false));
+        }
+
+        private void applyEngineDependentState(final String engine, final boolean hdrConversion) {
             final boolean media3 = !"mpv".equals(engine);
+            final boolean hdrSupported = media3 && findPreference("convertDvToHdr10Plus") != null
+                    && com.brouken.player.dovi.DoviDeviceSupport.isDisplayHdr10Plus(requireContext())
+                    && !com.brouken.player.dovi.DoviDeviceSupport.isDisplayDolbyVision(requireContext());
 
             final String[] media3OnlyKeys = {
                     "tunneling",
                     "mapDV7ToHevc",
+                    "convertDvToHdr10Plus",
                     "skipSilence",
             };
 
@@ -1443,11 +1594,17 @@ public class SettingsActivity extends AppCompatActivity {
                     originalSummaryProviders.put(key, preference.getSummaryProvider());
                 }
 
-                preference.setEnabled(media3 && isNormallyEnabled(key));
+                final boolean hdrUnsupported = "convertDvToHdr10Plus".equals(key) && !hdrSupported;
+                final boolean fallbackLocked = "mapDV7ToHevc".equals(key) && hdrSupported && hdrConversion;
+                preference.setEnabled(media3 && !hdrUnsupported && !fallbackLocked && isNormallyEnabled(key));
 
                 if (!media3) {
                     preference.setSummaryProvider(null);
                     preference.setSummary(R.string.pref_media3_only);
+                } else if (hdrUnsupported) {
+                    preference.setSummary(R.string.pref_dv_hdr10_plus_unsupported);
+                } else if (fallbackLocked) {
+                    preference.setSummary(R.string.pref_map_dv7_hdr10_plus_active);
                 } else {
                     final Preference.SummaryProvider<?> provider =
                             originalSummaryProviders.get(key);

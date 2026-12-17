@@ -576,6 +576,45 @@ public class Utils {
         return Math.max(Math.max(left, right), 0);
     }
 
+    static boolean playbackIsOffline(Context context, Uri uri) {
+        if (uri == null || (!isSupportedNetworkUri(uri)
+                && !com.brouken.player.network.NetworkProvider.isRemote(uri))) return false;
+        final String host = uri.getHost();
+        if ("localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host)
+                || "::1".equals(host) || "[::1]".equals(host)) return false;
+        final android.net.ConnectivityManager connectivity =
+                context.getSystemService(android.net.ConnectivityManager.class);
+        return connectivity != null && connectivity.getActiveNetwork() == null;
+    }
+
+    static void showPlaybackConnectionError(android.app.Activity activity, boolean offline) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        showFocused(new android.app.AlertDialog.Builder(activity)
+                .setTitle(offline ? R.string.playback_offline : R.string.playback_connection_failed)
+                .setMessage(R.string.playback_connection_help)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create(), android.app.AlertDialog.BUTTON_NEGATIVE);
+    }
+
+    static void watchResumeConnection(android.app.Activity activity, Uri uri, android.app.AlertDialog dialog) {
+        if (!isSupportedNetworkUri(uri)
+                && !com.brouken.player.network.NetworkProvider.isRemote(uri)) return;
+        final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+        final Runnable check = new Runnable() {
+            @Override public void run() {
+                if (!dialog.isShowing() || activity.isFinishing() || activity.isDestroyed()) return;
+                if (playbackIsOffline(activity, uri)) {
+                    dialog.dismiss();
+                    showPlaybackConnectionError(activity, true);
+                } else {
+                    handler.postDelayed(this, 1000);
+                }
+            }
+        };
+        dialog.setOnDismissListener(ignored -> handler.removeCallbacks(check));
+        handler.postDelayed(check, 1000);
+    }
+
     public static boolean isSupportedNetworkUri(final Uri uri) {
         if (uri == null)
             return false;

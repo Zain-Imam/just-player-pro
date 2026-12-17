@@ -347,6 +347,29 @@ public class SubtitleUtils {
         return suffixed != null ? Uri.fromFile(suffixed) : null;
     }
 
+    static List<Uri> subtitleFilesBeside(final Context context, final Uri video) {
+        final List<Uri> subtitles = new ArrayList<>();
+        final Uri first = findBeside(context, video);
+        if (first == null) return subtitles;
+        subtitles.add(first);
+        if (!ContentResolver.SCHEME_FILE.equals(first.getScheme()) || first.getPath() == null) {
+            return subtitles;
+        }
+        final String name = Utils.getFileName(context, video, true);
+        final File parent = new File(first.getPath()).getParentFile();
+        if (parent == null || name == null) return subtitles;
+        final String base = getFileBaseName(name);
+        final File[] siblings = parent.listFiles((dir, file) -> matchesSubtitleName(base, file)
+                && SubtitleFiles.hasSubtitleExtension(file));
+        if (siblings == null) return subtitles;
+        Arrays.sort(siblings);
+        for (final File sibling : siblings) {
+            final Uri candidate = Uri.fromFile(sibling);
+            if (!candidate.equals(first) && sibling.isFile() && sibling.canRead()) subtitles.add(candidate);
+        }
+        return subtitles;
+    }
+
     public static DocumentFile findNext(DocumentFile video) {
         DocumentFile dir = video.getParentFile();
         return findNext(video, dir);

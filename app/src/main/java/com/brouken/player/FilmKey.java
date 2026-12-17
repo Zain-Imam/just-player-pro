@@ -61,4 +61,17 @@ public final class FilmKey {
         }
         return true;
     }
+
+    static boolean sharedOnlinePath(@NonNull final Uri uri) {
+        if (!"http".equalsIgnoreCase(uri.getScheme()) && !"https".equalsIgnoreCase(uri.getScheme())) return false;
+        if (com.brouken.player.ytdlp.WebVideo.youTubePlace(uri) != null) return false;
+        final String name = uri.getLastPathSegment();
+        return !identifiesOnlineFile(name);
+    }
+
+    static boolean identifiesOnlineFile(@Nullable final String name) {
+        if (name == null || !identifies(name)) return false;
+        final String lower = name.toLowerCase(Locale.ROOT);
+        return !lower.endsWith(".m3u8") && !lower.endsWith(".m3u") && !lower.endsWith(".mpd");
+    }
 }

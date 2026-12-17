@@ -383,24 +383,6 @@ public class Prefs {
         updatePosition(position, 0L);
     }
 
-    // the newest place saved under any of these older links moves to this film's link
-    public void carryPosition(final java.util.List<String> oldLinks) {
-        if (mediaUri == null || oldLinks.isEmpty() || positions.containsKey(mediaUri.toString())) {
-            return;
-        }
-        String newest = null;
-        for (final Object key : positions.keySet()) {
-            if (oldLinks.contains(key) && positions.get(key) instanceof Long && (Long) positions.get(key) > 0) {
-                newest = (String) key;
-            }
-        }
-        if (newest == null) {
-            return;
-        }
-        final Object duration = durations.get(newest);
-        updatePosition((Long) positions.get(newest), duration instanceof Long ? (Long) duration : 0L);
-    }
-
     // told when a film plays to its end, for Watched
     public interface OnFinished {
         void finished(Uri uri);
@@ -419,15 +401,31 @@ public class Prefs {
 
         final String key = mediaUri.toString();
         // also kept in the player's own list so a launcher's film can be resumed here
-        remember(positions, key, watchedThrough(position, duration) ? 0L : position, MAX_POSITIONS);
-        if (duration > 0) {
-            remember(durations, key, duration, MAX_POSITIONS);
+        synchronized (STORE) {
+            loadPositions();
+            remember(positions, key, watchedThrough(position, duration) ? 0L : position, MAX_POSITIONS);
+            if (duration > 0) remember(durations, key, duration, MAX_POSITIONS);
+            durations.keySet().retainAll(positions.keySet());
+            savePositions();
         }
-        durations.keySet().retainAll(positions.keySet());
-        savePositions();
         if (!persistentMode) {
             nonPersitentPosition = position;
         }
+    }
+
+    void clearPlaybackCache(@NonNull final Uri uri, @Nullable final String title) {
+        synchronized (STORE) {
+            loadPositions();
+            final String link = uri.toString();
+            // Explicit zero prevents an older alias from restoring the position.
+            remember(positions, link, 0L, MAX_POSITIONS);
+            remember(durations, link, 0L, MAX_POSITIONS);
+            durations.keySet().retainAll(positions.keySet());
+            savePositions();
+        }
+        final LaunchMemory.Record launch = LaunchMemory.load(mSharedPreferences, uri);
+        forgetMpv(uri, title, launch == null ? null : launch.title);
+        com.brouken.player.ytdlp.WebVideo.clearLookup(mContext, uri);
     }
 
     // re-inserted on every save, so the cap drops the film left longest
@@ -589,6 +587,38 @@ public class Prefs {
         return played;
     }
 
+    @SuppressWarnings("unchecked")
+    static void restorePlayed(final Context context, final List<Played> imported) {
+        ensureStored(context);
+        synchronized (STORE) {
+            final LinkedHashMap<String, Long> positions = new LinkedHashMap<>();
+            final LinkedHashMap<String, Long> durations = new LinkedHashMap<>();
+            for (final Map.Entry<?, ?> existing : storedPositions.entrySet()) {
+                if (!(existing.getKey() instanceof String) || !(existing.getValue() instanceof Long)) continue;
+                final String key = (String) existing.getKey();
+                remember(positions, key, existing.getValue(), MAX_POSITIONS);
+                final Object duration = storedDurations.get(key);
+                if (duration instanceof Long) durations.put(key, (Long) duration);
+            }
+            for (final Played item : imported) {
+                // Keep the device's position for a link it already knows, even at the storage limit.
+                final Object position = storedPositions.get(item.link);
+                final Object duration = storedDurations.get(item.link);
+                remember(positions, item.link, position instanceof Long ? (Long) position : item.position,
+                        MAX_POSITIONS);
+                if (duration instanceof Long) durations.put(item.link, (Long) duration);
+                else if (item.duration > 0) durations.put(item.link, item.duration);
+            }
+            durations.keySet().retainAll(positions.keySet());
+            storedPositions = positions;
+            storedDurations = durations;
+            WRITER.execute(() -> {
+                writeAtomically(context, "positions", positions);
+                writeAtomically(context, "durations", durations);
+            });
+        }
+    }
+
     private static Map<?, ?> savedMap(final Context context, final String file) {
         ensureStored(context);
         synchronized (STORE) {
@@ -696,7 +726,9 @@ public class Prefs {
         }
         final String place = withoutQuery(link);
         final String name = fileName(place);
-        final boolean byName = name != null && FilmKey.identifies(name);
+        final boolean online = link.startsWith("http://") || link.startsWith("https://");
+        final boolean byName = online ? FilmKey.identifiesOnlineFile(name) : name != null && FilmKey.identifies(name);
+        if (online && !place.startsWith("https://www.youtube.com/watch?v=") && !byName) return null;
         String samePlace = null;
         String sameName = null;
         for (final Object key : keys) {
@@ -755,6 +787,7 @@ public class Prefs {
         if (!persistentMode && nonPersitentPosition >= 0) {
             return nonPersitentPosition;
         }
+        loadPositions();
 
         Object val = positions.get(mediaUri.toString());
         if (val != null)
@@ -970,12 +1003,23 @@ public class Prefs {
     private final java.util.LinkedHashSet<String> mpvFilms = new java.util.LinkedHashSet<>();
 
     public boolean startsOnMpv() {
-        final String key = filmKey();
+        loadMpvFilms();
+        final String key = mpvKey(mediaUri, mediaTitle);
         return key != null && mpvFilms.contains(key);
     }
 
+    @Nullable
+    private String mpvKey(@Nullable final Uri uri, @Nullable final String title) {
+        if (uri != null && FilmKey.sharedOnlinePath(uri)) {
+            return "link:" + java.util.UUID.nameUUIDFromBytes(uri.toString()
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        return FilmKey.of(mContext, uri, title);
+    }
+
     public void rememberMpv() {
-        final String key = filmKey();
+        loadMpvFilms();
+        final String key = mpvKey(mediaUri, mediaTitle);
         if (key == null) {
             return;
         }
@@ -993,7 +1037,8 @@ public class Prefs {
     private final java.util.LinkedHashSet<String> mpvStrikes = new java.util.LinkedHashSet<>();
 
     public void strikeMpv() {
-        final String key = filmKey();
+        loadMpvFilms();
+        final String key = mpvKey(mediaUri, mediaTitle);
         if (key == null) {
             return;
         }
@@ -1011,12 +1056,15 @@ public class Prefs {
 
     // mpv failed too: the next try starts on Media3 again
     public void forgetMpv() {
-        forgetMpv(mediaUri);
+        forgetMpv(mediaUri, mediaTitle, null);
     }
 
-    void forgetMpv(final Uri uri) {
-        final String key = filmKeyFor(uri);
-        if (key != null && (mpvFilms.remove(key) | mpvStrikes.remove(key))) {
+    private void forgetMpv(final Uri uri, @Nullable String title, @Nullable String launchTitle) {
+        loadMpvFilms();
+        final java.util.List<String> keys = java.util.Arrays.asList(mpvKey(uri, title),
+                FilmKey.of(mContext, uri, null), FilmKey.of(mContext, uri, title),
+                FilmKey.of(mContext, uri, launchTitle));
+        if (mpvFilms.removeAll(keys) | mpvStrikes.removeAll(keys)) {
             saveKeys(PREF_KEY_MPV_FILMS, mpvFilms);
             saveKeys(PREF_KEY_MPV_STRIKES, mpvStrikes);
         }

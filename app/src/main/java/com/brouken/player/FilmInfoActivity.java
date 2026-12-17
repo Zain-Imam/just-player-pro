@@ -337,15 +337,43 @@ public class FilmInfoActivity extends AppCompatActivity {
         });
     }
 
+    private void bindLink(final Uri address, final TextView copy, final int accent) {
+        final boolean sensitive = Clipboard.isProtectedLink(address);
+        final String visible = sensitive ? address.buildUpon()
+                .encodedAuthority(address.getEncodedAuthority() == null ? null
+                        : address.getEncodedAuthority().replaceFirst("^.*@", ""))
+                .clearQuery().fragment(null).build().toString() : address.toString();
+        final TextView text = findViewById(R.id.film_link);
+        findViewById(R.id.film_link_label).setVisibility(View.VISIBLE);
+        text.setText(visible);
+        text.setTextIsSelectable(!Utils.isTvBox(this));
+        text.setVisibility(View.VISIBLE);
+        copy.setBackground(button(0, themeColour(android.R.attr.textColorSecondary), accent));
+        copy.setVisibility(View.VISIBLE);
+        copy.setOnClickListener(v -> Clipboard.copyText(this, visible, title.getText(), false));
+        if (sensitive) {
+            final TextView protectedCopy = findViewById(R.id.film_copy_protected_link);
+            protectedCopy.setBackground(button(0, themeColour(android.R.attr.textColorSecondary), accent));
+            protectedCopy.setVisibility(View.VISIBLE);
+            protectedCopy.setOnClickListener(v ->
+                    Clipboard.copyText(this, address.toString(), title.getText(), true));
+        }
+    }
+
     private void setUpAdditions(final int accent, final int onAccent) {
         recentAccent = accent;
         recentOnAccent = onAccent;
         showRecentPicture();
         final TextView copy = findViewById(R.id.film_copy_link);
-        if (Utils.isSupportedNetworkUri(uri) || History.isNetworkUri(uri)) {
-            copy.setBackground(button(0, themeColour(android.R.attr.textColorSecondary), accent));
-            copy.setVisibility(View.VISIBLE);
-            copy.setOnClickListener(v -> Clipboard.copy(this, uri, title.getText(), true));
+        if (com.brouken.player.network.NetworkProvider.isRemote(uri)) {
+            worker.execute(() -> {
+                final Uri address = com.brouken.player.network.NetworkProvider.addressOf(this, uri);
+                if (address != null) runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) bindLink(address, copy, accent);
+                });
+            });
+        } else if (Utils.isSupportedNetworkUri(uri) || History.isNetworkUri(uri)) {
+            bindLink(uri, copy, accent);
         }
 
         final TextView yes = findViewById(R.id.film_confirm_yes);

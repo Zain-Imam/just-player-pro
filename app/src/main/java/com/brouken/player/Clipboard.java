@@ -57,7 +57,6 @@ final class Clipboard {
                 }
             }
         } catch (Exception unavailable) {
-            // no path exposed; the URI is used instead
         }
         return null;
     }
@@ -66,10 +65,38 @@ final class Clipboard {
         copy(context, uri, label, false);
     }
 
+    static boolean isProtectedLink(final Uri uri) {
+        if (!uri.isHierarchical()) return false;
+        if (uri.getUserInfo() != null) return true;
+        for (final String name : uri.getQueryParameterNames()) {
+            if (isCredentialParameter(name)) return true;
+        }
+        final String fragment = uri.getFragment();
+        if (fragment != null) {
+            for (final String pair : fragment.split("&")) {
+                final int separator = pair.indexOf('=');
+                if (separator > 0 && isCredentialParameter(pair.substring(0, separator))) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isCredentialParameter(final String name) {
+        final String key = name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        return key.contains("token") || key.contains("signature") || key.contains("credential")
+                || key.contains("password") || key.contains("apikey") || key.equals("sig")
+                || key.equals("auth") || key.equals("authorization") || key.equals("key")
+                || key.equals("policy") || key.equals("pwd");
+    }
+
     // Android 13+ confirms copies itself; a sensitive link stays out of its preview
     static void copy(final Context context, @Nullable final Uri uri, final CharSequence label,
                      final boolean sensitive) {
-        final String text = textFor(context, uri);
+        copyText(context, textFor(context, uri), label, sensitive);
+    }
+
+    static void copyText(final Context context, @Nullable final String text,
+                         final CharSequence label, final boolean sensitive) {
         if (text == null) {
             Toast.makeText(context, R.string.copy_nothing, Toast.LENGTH_SHORT).show();
             return;

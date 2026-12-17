@@ -176,7 +176,7 @@ final class History {
 
         final List<Entry> entries = load(preferences);
         final String key = uri.toString();
-        final String place = withoutQuery(uri);
+        final String place = recentPlace(uri);
 
         // keep the best earlier name and poster; the newest wins a tie
         String name = displayName(uri);
@@ -191,7 +191,7 @@ final class History {
         Entry lastPlayed = null;
         for (int i = entries.size() - 1; i >= 0; i--) {
             final Entry existing = entries.get(i);
-            if (key.equals(existing.uri.toString()) || place.equals(withoutQuery(existing.uri))) {
+            if (key.equals(existing.uri.toString()) || place.equals(recentPlace(existing.uri))) {
                 if (list && existing.played) {
                     lastPlayed = existing;
                 }
@@ -281,9 +281,8 @@ final class History {
         save(preferences, entries);
     }
 
-    // the same film, its link's token aside
     private static boolean samePlace(@NonNull final Uri a, @NonNull final Uri b) {
-        return a.toString().equals(b.toString()) || withoutQuery(a).equals(withoutQuery(b));
+        return a.toString().equals(b.toString()) || recentPlace(a).equals(recentPlace(b));
     }
 
 
@@ -294,14 +293,14 @@ final class History {
         if (uri == null) {
             return null;
         }
-        final String place = withoutQuery(uri);
+        final String place = recentPlace(uri);
         final java.util.List<Entry> entries = load(preferences);
         for (final Entry entry : entries) {
-            if (place.equals(withoutQuery(entry.uri)) && resolved(entry)) {
+            if (place.equals(recentPlace(entry.uri)) && resolved(entry)) {
                 return entry.name;
             }
         }
-        // a regenerated link shares only the file name with the stored one
+        if (isWeb(uri)) return null;
         final String file = lastSegment(uri);
         if (file != null) {
             for (final Entry entry : entries) {
@@ -330,6 +329,14 @@ final class History {
         final String name = slash < 0 ? path : path.substring(slash + 1);
         return name.isEmpty() ? null : name;
     }
+    private static String recentPlace(@NonNull final Uri uri) {
+        if (isWeb(uri) && com.brouken.player.ytdlp.WebVideo.youTubePlace(uri) == null
+                && com.brouken.player.ytdlp.WebQueue.listOf(uri) == null) {
+            return uri.toString();
+        }
+        return withoutQuery(uri);
+    }
+
     static String withoutQuery(@NonNull final Uri uri) {
         // a playlist is one entry, at the video played last
         final String list = com.brouken.player.ytdlp.WebQueue.listOf(uri);
@@ -382,61 +389,9 @@ final class History {
         }
     }
 
-    // an app like TorBox makes a new link for each play; the file name it sends ties them together,
-    // so the older entries fold into this one and their links are returned for the saved place
-    static List<String> mergeSameName(final SharedPreferences preferences, @Nullable final Uri uri,
-                                      @Nullable final String name) {
-        final List<String> merged = new ArrayList<>();
-        if (uri == null || name == null || !FilmKey.identifies(name) || !isWeb(uri) || !hasFileEnding(name)) {
-            return merged;
-        }
-        final String wanted = name.trim();
-        final List<Entry> entries = load(preferences);
-        int current = -1;
-        for (int i = 0; i < entries.size(); i++) {
-            if (uri.toString().equals(entries.get(i).uri.toString())) {
-                current = i;
-                break;
-            }
-        }
-        if (current < 0) {
-            return merged;
-        }
-        Entry kept = entries.get(current);
-        for (int i = entries.size() - 1; i >= 0; i--) {
-            final Entry other = entries.get(i);
-            if (i == current || other.nameKind == NAME_RAW || other.name == null
-                    || !wanted.equalsIgnoreCase(other.name.trim()) || samePlace(other.uri, uri)
-                    || !isWeb(other.uri)) {
-                continue;
-            }
-            merged.add(other.uri.toString());
-            kept = new Entry(kept.uri, kept.name, kept.type, kept.time, kept.played || other.played,
-                    kept.nameKind, kept.poster != null ? kept.poster : other.poster,
-                    kept.title != null ? kept.title : other.title, kept.pinned || other.pinned);
-            entries.remove(i);
-            if (i < current) {
-                current--;
-            }
-        }
-        if (!merged.isEmpty()) {
-            entries.set(current, kept);
-            save(preferences, entries);
-        }
-        return merged;
-    }
-
-    // only links fold together: a file on the device keeps its own entry
     private static boolean isWeb(final Uri uri) {
         final String scheme = uri.getScheme();
         return "http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme);
-    }
-
-    // a real file name ("Film.2023.mkv"), not a title with dots in it ("S.W.A.T. S01E02")
-    private static boolean hasFileEnding(final String name) {
-        final String trimmed = name.trim();
-        final String ending = trimmed.substring(trimmed.lastIndexOf('.') + 1);
-        return ending.matches("[A-Za-z0-9]{2,4}");
     }
 
     static void rename(final SharedPreferences preferences, @Nullable final Uri uri,
@@ -465,7 +420,6 @@ final class History {
             save(preferences, entries);
         }
     }
-    // its link with a new token too; returns where it was, or -1
     static int remove(final SharedPreferences preferences, @NonNull final Uri uri) {
         final List<Entry> entries = load(preferences);
         int at = -1;
@@ -487,11 +441,11 @@ final class History {
             return;
         }
         final List<Entry> entries = load(preferences);
-        final String place = withoutQuery(uri);
+        final String place = recentPlace(uri);
         boolean changed = false;
         for (int i = 0; i < entries.size(); i++) {
             final Entry entry = entries.get(i);
-            if (place.equals(withoutQuery(entry.uri)) && (entry.poster != null || entry.title != null)) {
+            if (place.equals(recentPlace(entry.uri)) && (entry.poster != null || entry.title != null)) {
                 entries.set(i, entry.withIdentified(null, null));
                 changed = true;
             }
@@ -509,11 +463,11 @@ final class History {
             return;
         }
         final List<Entry> entries = load(preferences);
-        final String place = withoutQuery(uri);
+        final String place = recentPlace(uri);
         boolean changed = false;
         for (int i = 0; i < entries.size(); i++) {
             final Entry entry = entries.get(i);
-            if (place.equals(withoutQuery(entry.uri))
+            if (place.equals(recentPlace(entry.uri))
                     && (!java.util.Objects.equals(poster, entry.poster)
                     || !java.util.Objects.equals(title, entry.title))) {
                 entries.set(i, entry.withIdentified(poster, title));
@@ -534,10 +488,10 @@ final class History {
     static void playedInList(final SharedPreferences preferences, final Uri uri,
                              @Nullable final String poster, @Nullable final String title) {
         final List<Entry> entries = load(preferences);
-        final String place = withoutQuery(uri);
+        final String place = recentPlace(uri);
         for (int i = 0; i < entries.size(); i++) {
             final Entry entry = entries.get(i);
-            if (place.equals(withoutQuery(entry.uri))) {
+            if (place.equals(recentPlace(entry.uri))) {
                 entries.set(i, new Entry(uri, entry.name, entry.type, entry.time, true, entry.nameKind,
                         poster, title, entry.pinned));
                 save(preferences, entries);
@@ -567,8 +521,11 @@ final class History {
 
     @NonNull
     static List<Entry> load(final SharedPreferences preferences) {
+        return parse(preferences.getString(PREF_KEY, null));
+    }
+
+    private static List<Entry> parse(@Nullable final String stored) {
         final List<Entry> entries = new ArrayList<>();
-        final String stored = preferences.getString(PREF_KEY, null);
         if (stored == null || stored.isEmpty()) {
             return entries;
         }
@@ -612,6 +569,33 @@ final class History {
     }
 
     private static void save(final SharedPreferences preferences, final List<Entry> entries) {
+        final String json = encode(entries);
+        if (json != null) preferences.edit().putString(PREF_KEY, json).apply();
+    }
+
+    static String merge(final String existing, final String imported) {
+        final List<Entry> entries = parse(existing);
+        for (final Entry candidate : parse(imported)) {
+            boolean found = false;
+            for (int i = 0; i < entries.size(); i++) {
+                final Entry previous = entries.get(i);
+                if (samePlace(previous.uri, candidate.uri)) {
+                    final Entry newest = previous.time >= candidate.time ? previous : candidate;
+                    entries.set(i, newest.withPinned(previous.pinned || candidate.pinned));
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) entries.add(candidate);
+        }
+        entries.sort(java.util.Comparator.comparingLong((Entry entry) -> entry.time).reversed());
+        trim(entries);
+        final String merged = encode(entries);
+        return merged == null ? existing : merged;
+    }
+
+    @Nullable
+    private static String encode(final List<Entry> entries) {
         final JSONArray array = new JSONArray();
         try {
             for (final Entry entry : entries) {
@@ -637,8 +621,8 @@ final class History {
             }
         } catch (JSONException e) {
             Utils.log("Could not write history: " + e);
-            return;
+            return null;
         }
-        preferences.edit().putString(PREF_KEY, array.toString()).apply();
+        return array.toString();
     }
 }

@@ -326,12 +326,18 @@ public class HomeActivity extends AppCompatActivity {
             return;
         }
 
-        Utils.showFocused(new AlertDialog.Builder(this)
+        if (Utils.playbackIsOffline(this, uri)) {
+            Utils.showPlaybackConnectionError(this, true);
+            return;
+        }
+        final AlertDialog resume = new AlertDialog.Builder(this)
                 .setTitle(R.string.resume_title)
                 .setMessage(name)
                 .setNegativeButton(R.string.resume_decline, null)
                 .setPositiveButton(R.string.resume_accept, (dialog, which) -> startPlayer(uri, type))
-                .create(), AlertDialog.BUTTON_POSITIVE);
+                .create();
+        Utils.showFocused(resume, AlertDialog.BUTTON_POSITIVE);
+        Utils.watchResumeConnection(this, uri, resume);
     }
 
     // a folder id: a full file list could exceed the intent size limit
@@ -361,6 +367,10 @@ public class HomeActivity extends AppCompatActivity {
             return;
         }
 
+        if (Utils.playbackIsOffline(this, uri)) {
+            Utils.showPlaybackConnectionError(this, true);
+            return;
+        }
         final Intent intent = new Intent(this, PlayerActivity.class);
         intent.putExtra(EXTRA_FROM_HOME, true);
         if (fromStart) {
@@ -582,6 +592,10 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private com.brouken.player.online.Identity filmOf(final Uri uri) {
+        return films().rememberedForCard(uri);
+    }
+
+    private com.brouken.player.online.OnlineController films() {
         if (films == null) {
             films = new com.brouken.player.online.OnlineController(this, new com.brouken.player.online.OnlineController.Host() {
                 @Nullable
@@ -601,8 +615,10 @@ public class HomeActivity extends AppCompatActivity {
                 }
             });
         }
-        return films.rememberedForCard(uri);
+        return films;
     }
+
+    private final java.util.Map<String, Prefs.Played> posterPositions = new java.util.HashMap<>();
 
     private void render() {
         com.brouken.player.home.Frames.better = preferences.getBoolean("homeBetterFrames", false);
@@ -611,10 +627,19 @@ public class HomeActivity extends AppCompatActivity {
         // a list row shows folder pictures too, so they are found again on every visit
         folderFrames.clear();
         folderLengths.clear();
+        posterPositions.clear();
         if (wall) {
             videoAt.clear();
             for (final Library.Video video : everything) {
                 videoAt.put(video.uri, video);
+            }
+            if (preferences.getBoolean("showPosterProgress", false)) {
+                for (final Prefs.Played played : Prefs.playedNewestFirst(this)) {
+                    posterPositions.put(played.link, played);
+                    if (History.isNetworkUri(Uri.parse(played.link))) {
+                        posterPositions.putIfAbsent(Prefs.withoutQuery(played.link), played);
+                    }
+                }
             }
         }
 
@@ -672,39 +697,16 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void renderRoot() {
-        // no history while picking: entries may be network addresses
-        final List<History.Entry> recent = picking || !preferences.getBoolean(PREF_SHOW_ONLINE, true)
-                ? java.util.Collections.<History.Entry>emptyList()
-                : History.load(preferences);
         final boolean posters = preferences.getBoolean("recentPosters", false);
-        final int limit = Math.max(1, Math.min(History.MAX_RECENT, preferences.getInt("recentCount", 10)));
-        final List<History.Entry> pinnedRecent = new ArrayList<>();
-        final List<History.Entry> newest = new ArrayList<>();
-        final boolean audio = audioShown();
-        for (final History.Entry entry : recent) {
-            if (!entry.played) {
-                continue;
-            }
-            if (!audio && Library.isAudio(entry.uri, entry.type)) {
-                continue;
-            }
-            if (entry.pinned) {
-                pinnedRecent.add(entry);
-            } else if (newest.size() < limit) {
-                newest.add(entry);
-            }
-        }
+        final List<History.Entry> recent = visibleOnlineRecents();
         final List<Row> here = picking || !preferences.getBoolean(PREF_SHOW_HERE, true)
                 ? java.util.Collections.<Row>emptyList() : playedHere();
         // two lists, so each says which it is
-        if (!pinnedRecent.isEmpty() || !newest.isEmpty()) {
+        if (!recent.isEmpty()) {
             rows.add(Row.header(getString(here.isEmpty()
                     ? R.string.home_section_recent : R.string.home_section_recent_online)));
         }
-        for (final History.Entry entry : pinnedRecent) {
-            rows.add(recentRow(entry, posters));
-        }
-        for (final History.Entry entry : newest) {
+        for (final History.Entry entry : recent) {
             rows.add(recentRow(entry, posters));
         }
         if (!here.isEmpty()) {
@@ -747,6 +749,26 @@ public class HomeActivity extends AppCompatActivity {
         if (!picking && preferences.getBoolean(PREF_SWITCHES, true)) {
             rows.add(0, Row.chips());
         }
+    }
+
+    private List<History.Entry> visibleOnlineRecents() {
+        if (picking || !preferences.getBoolean(PREF_SHOW_ONLINE, true)) {
+            return java.util.Collections.emptyList();
+        }
+        final List<History.Entry> pinned = new ArrayList<>();
+        final List<History.Entry> newest = new ArrayList<>();
+        final int limit = recentHereLimit();
+        final boolean audio = audioShown();
+        for (final History.Entry entry : History.load(preferences)) {
+            if (!entry.played || !audio && Library.isAudio(entry.uri, entry.type)) continue;
+            if (entry.pinned) {
+                pinned.add(entry);
+            } else if (newest.size() < limit) {
+                newest.add(entry);
+            }
+        }
+        pinned.addAll(newest);
+        return pinned;
     }
 
     private void intoShelves() {
@@ -851,6 +873,58 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void renderSearch() {
+        if (picking) {
+            renderFileSearch();
+            return;
+        }
+        final String term = searchText(query);
+        final Set<Uri> fileMatches = new java.util.HashSet<>();
+        for (final Library.Video video : Library.matching(everything, query)) {
+            fileMatches.add(video.uri);
+        }
+        final List<Row> device = new ArrayList<>();
+        final List<Library.Video> sorted = new ArrayList<>(everything);
+        Sort.apply(sorted, Sort.videos(preferences), Sort.videosReversed(preferences));
+        final boolean linked = films().titlesAreLinked();
+        for (final Library.Video video : sorted) {
+            final com.brouken.player.online.Identity film = films().rememberedForSearch(video.uri, video.name, linked);
+            final String title = film != null ? film.heading() : video.name;
+            final String episode = film != null && film.isSeries ? film.episodeCode() : null;
+            if (fileMatches.contains(video.uri) || matchesSearch(term, title, video.name, episode)) {
+                final Row row = Row.video(video.uri, title, video.folderName + "  ·  " + metaOf(video), null);
+                row.episode = episode;
+                device.add(row);
+            }
+        }
+        addSearchResults(R.string.home_section_search_device, device, term);
+
+        final List<Row> online = new ArrayList<>();
+        final boolean posters = preferences.getBoolean("recentPosters", false);
+        for (final History.Entry entry : visibleOnlineRecents()) {
+            final Row row = recentRow(entry, posters);
+            if (matchesSearch(term, row.text, entry.name, row.episode)) online.add(row);
+        }
+        addSearchResults(R.string.home_section_recent_online, online, term);
+
+        final List<Row> favourites = new ArrayList<>();
+        final List<Row> folders = new ArrayList<>();
+        final boolean showFavourites = preferences.getBoolean(PREF_SHOW_FAVOURITES, true);
+        final boolean showFolders = preferences.getBoolean(PREF_SHOW_FOLDERS, true);
+        final Set<String> pinned = Pinned.load(preferences);
+        for (final Library.Folder folder : Library.folders(everything)) {
+            if (!matchesSearch(term, folder.name)) continue;
+            final boolean favourite = pinned.contains(folder.id);
+            if (favourite && showFavourites) {
+                favourites.add(Row.folder(folder, true));
+            } else if (showFolders) {
+                folders.add(Row.folder(folder, favourite));
+            }
+        }
+        addSearchResults(R.string.home_section_pinned, favourites, term);
+        addSearchResults(R.string.home_section_folders, folders, term);
+    }
+
+    private void renderFileSearch() {
         final List<Library.Video> matches = Library.matching(everything, query);
         if (matches.isEmpty()) {
             return;
@@ -861,6 +935,31 @@ public class HomeActivity extends AppCompatActivity {
             rows.add(Row.video(video.uri, video.name,
                     video.folderName + "  ·  " + metaOf(video), null));
         }
+    }
+
+    private static String searchText(@Nullable final String value) {
+        return value == null ? "" : value.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private static boolean matchesSearch(final String term, final String... labels) {
+        for (final String word : term.split("\\s+")) {
+            boolean found = false;
+            for (final String label : labels) {
+                if (searchText(label).contains(word)) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) return false;
+        }
+        return true;
+    }
+
+    private void addSearchResults(final int heading, final List<Row> matches, final String term) {
+        if (matches.isEmpty()) return;
+        matches.sort(java.util.Comparator.comparing(row -> !searchText(row.text).equals(term)));
+        rows.add(Row.header(getString(heading)));
+        rows.addAll(matches);
     }
 
     private void setTitleText() {
@@ -1030,8 +1129,8 @@ public class HomeActivity extends AppCompatActivity {
         });
         content.findViewById(R.id.recent_menu_cache).setOnClickListener(view -> {
             sheet.dismiss();
-            com.brouken.player.ytdlp.WebVideo.clearLookup(this, uri);
-            new Prefs(this).forgetMpv(uri);
+            new Prefs(this).clearPlaybackCache(uri, entry == null ? null : entry.title);
+            render();
             Toast.makeText(this, R.string.playback_cache_cleared, Toast.LENGTH_SHORT).show();
         });
         final TextView info = content.findViewById(R.id.recent_menu_info);
@@ -1781,25 +1880,25 @@ public class HomeActivity extends AppCompatActivity {
             showSubtitleBadge(badge, known);
             return;
         }
-        final int played = SubtitleBadges.fromStored(preferences.getString("subtitleFormats:" + uri, NO_BADGE));
+        final SubtitleBadges available = new SubtitleBadges(
+                preferences.getString("subtitleFormats:" + uri, NO_BADGE));
         if (Utils.isSupportedNetworkUri(uri) || com.brouken.player.network.NetworkProvider.isRemote(uri)) {
-            showSubtitleBadge(badge, SubtitleBadges.text(played));
+            showSubtitleBadge(badge, available.label());
             return;
         }
         worker.execute(() -> {
-            int available = played;
-            if ((available & SubtitleBadges.EXTERNAL) == 0 && SubtitleUtils.findBeside(this, uri) != null) {
-                available |= SubtitleBadges.EXTERNAL;
+            for (final Uri sidecar : SubtitleUtils.subtitleFilesBeside(this, uri)) {
+                available.add(SubtitleBadges.fileFormat(Utils.getFileName(this, sidecar, true)),
+                        SubtitleBadges.EXTERNAL);
             }
-            if ((available & SubtitleBadges.INTEGRATED) == 0) {
+            if (!available.hasFormat(SubtitleBadges.INTEGRATED)) {
                 final android.media.MediaExtractor extractor = new android.media.MediaExtractor();
                 try {
                     extractor.setDataSource(this, uri, null);
                     for (int index = 0; index < extractor.getTrackCount(); index++) {
                         final String mime = extractor.getTrackFormat(index).getString(android.media.MediaFormat.KEY_MIME);
                         if (mime != null && androidx.media3.common.MimeTypes.isText(mime)) {
-                            available |= SubtitleBadges.INTEGRATED;
-                            break;
+                            available.add(SubtitleBadges.format(mime), SubtitleBadges.INTEGRATED);
                         }
                     }
                 } catch (Exception ignored) {
@@ -1807,7 +1906,7 @@ public class HomeActivity extends AppCompatActivity {
                     extractor.release();
                 }
             }
-            final String result = SubtitleBadges.text(available);
+            final String result = available.label();
             runOnUiThread(() -> {
                 subtitleBadges.put(uri, result);
                 if (uri.equals(badge.getTag()) && preferences.getBoolean("showSubtitleBadge", false)) {
@@ -1820,7 +1919,28 @@ public class HomeActivity extends AppCompatActivity {
     private void showSubtitleBadge(TextView badge, String text) {
         if (text.isEmpty()) return;
         badge.setText(text);
+        badge.setTextColor(AppTheme.isNight(this) ? 0xff79baff : 0xff175ca8);
         badge.setVisibility(View.VISIBLE);
+    }
+
+    private void bindPosterProgress(final android.widget.ProgressBar progress, final Row row) {
+        int value = row.progress;
+        if (!preferences.getBoolean("showPosterProgress", false) || row.uri == null) {
+            value = -1;
+        } else if (value < 0) {
+            final String link = row.uri.toString();
+            Prefs.Played played = posterPositions.get(link);
+            if (played == null && row.recent) played = posterPositions.get(Prefs.withoutQuery(link));
+            final long position = played == null ? 0L : played.position;
+            final Library.Video video = videoAt.get(row.uri);
+            final long savedDuration = played == null ? 0L : played.duration;
+            final long duration = savedDuration > 0 ? savedDuration : video != null ? video.duration : 0L;
+            if (position > 0 && position < duration) {
+                value = Math.max(1, (int) (position * 1000.0 / duration));
+            }
+        }
+        progress.setVisibility(value > 0 ? View.VISIBLE : View.GONE);
+        progress.setProgress(Math.max(0, value));
     }
 
     private final class VideoHolder extends RecyclerView.ViewHolder {
@@ -2247,8 +2367,7 @@ public class HomeActivity extends AppCompatActivity {
                         HomeActivity.this, image, row.icon());
                 com.brouken.player.online.Posters.load(image, row.poster, row.icon());
             }
-            progress.setVisibility(row.progress >= 0 ? View.VISIBLE : View.GONE);
-            progress.setProgress(Math.max(0, row.progress));
+            bindPosterProgress(progress, row);
             pin.setVisibility(row.pinned ? View.VISIBLE : View.GONE);
             watched.setVisibility(watched(row) ? View.VISIBLE : View.GONE);
             itemView.setOnClickListener(view -> startPlayer(row.uri, row.mediaType));
@@ -2295,8 +2414,7 @@ public class HomeActivity extends AppCompatActivity {
                 image.setTag(null);
                 com.brouken.player.home.Frames.placeholder(HomeActivity.this, image, row.icon());
             }
-            progress.setVisibility(row.progress >= 0 ? View.VISIBLE : View.GONE);
-            progress.setProgress(Math.max(0, row.progress));
+            bindPosterProgress(progress, row);
             itemView.setOnClickListener(view -> startPlayer(row.uri, row.mediaType));
             itemView.setOnLongClickListener(null);
             itemView.setLongClickable(false);
@@ -2360,8 +2478,7 @@ public class HomeActivity extends AppCompatActivity {
                     : where != null ? where : size;
             meta.setVisibility(TextUtils.isEmpty(line) ? View.GONE : View.VISIBLE);
             meta.setText(line);
-            progress.setVisibility(row.progress >= 0 ? View.VISIBLE : View.GONE);
-            progress.setProgress(Math.max(0, row.progress));
+            bindPosterProgress(progress, row);
 
             itemView.setOnClickListener(view -> startPlayer(row.uri, row.mediaType));
             if (row.local) {
