@@ -32,12 +32,13 @@ import okhttp3.RequestBody;
 import okhttp3.Response;
 
 // Simkl, as Nuvio does it: playback is reported as it goes and the watched list is fetched
-// now and then for the ticks. Accounts live in their own file, so a backup never carries a login.
+// now and then for the ticks.
 public final class Tracking {
 
     public static final String SIMKL = "Simkl";
     public static final String TRAKT = "Trakt";
     public static final String ANILIST = "AniList";
+    public static final String WETRAKR = "WeTrakr";
 
     public static final String START = "start";
     public static final String PAUSE = "pause";
@@ -93,11 +94,49 @@ public final class Tracking {
         final List<Service> all = new ArrayList<>();
         all.add(Simkl.INSTANCE);
         all.add(AniList.INSTANCE);
+        all.add(WeTrakr.INSTANCE);
         return all;
     }
 
     static SharedPreferences prefs(final Context context) {
         return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    public static JSONObject exportAccounts(final Context context) throws org.json.JSONException {
+        final JSONObject accounts = new JSONObject();
+        final SharedPreferences stored = prefs(context);
+        for (final Service service : services()) {
+            final String key = service.name() + ".";
+            final String token = stored.getString(key + "token", null);
+            if (token == null || token.isEmpty()) continue;
+            accounts.put(service.name(), new JSONObject().put("token", token)
+                    .put("refresh", stored.getString(key + "refresh", ""))
+                    .put("user", stored.getString(key + "user", ""))
+                    .put("expires", stored.getLong(key + "expires", 0L)));
+        }
+        return accounts;
+    }
+
+    public static void restoreAccounts(final Context context, final JSONObject accounts) {
+        final SharedPreferences stored = prefs(context);
+        final SharedPreferences.Editor editor = stored.edit();
+        for (final Service service : services()) {
+            final JSONObject account = accounts.optJSONObject(service.name());
+            if (account == null) continue;
+            final String key = service.name() + ".";
+            final String token = account.optString("token");
+            final String refresh = account.optString("refresh");
+            final long expires = account.optLong("expires");
+            if (token.isEmpty() || (refresh.isEmpty() && expires > 0L && expires <= System.currentTimeMillis())
+                    || service.connected(context)) continue;
+            editor.putString(key + "token", token);
+            if (!refresh.isEmpty()) editor.putString(key + "refresh", refresh);
+            else editor.remove(key + "refresh");
+            editor.putString(key + "user", account.optString("user")).putLong(key + "expires", expires)
+                    .putBoolean(key + "offered", true)
+                    .remove(key + "watched").remove(key + "activity").remove(key + "listed");
+        }
+        editor.apply();
     }
 
     public static boolean anyConnected(@NonNull final Context context) {
@@ -292,6 +331,14 @@ public final class Tracking {
 
     public interface OnRefreshed {
         void refreshed();
+    }
+
+    static void lookupWeTrakrUser(final Context context, final OnRefreshed done) {
+        final Context app = context.getApplicationContext();
+        worker.execute(Background.safely(() -> {
+            WeTrakr.loadUser(app);
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(done::refreshed);
+        }));
     }
 
     // each connected service's watched list, kept on the device; at most every 15 minutes

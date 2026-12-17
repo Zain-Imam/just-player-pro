@@ -41,7 +41,7 @@ public class TrackingLogin extends Activity {
             aniList(activity, done);
             return;
         }
-        if (Utils.isTvBox(activity) || Tracking.TRAKT.equals(service)) {
+        if (Utils.isTvBox(activity) || Tracking.TRAKT.equals(service) || Tracking.WETRAKR.equals(service)) {
             withCode(activity, service, done);
             return;
         }
@@ -63,6 +63,8 @@ public class TrackingLogin extends Activity {
             Simkl.signOut(context);
         } else if (Tracking.ANILIST.equals(service)) {
             AniList.signOut(context);
+        } else if (Tracking.WETRAKR.equals(service)) {
+            WeTrakr.signOut(context);
         } else {
             Trakt.signOut(context);
         }
@@ -78,7 +80,8 @@ public class TrackingLogin extends Activity {
 
     private static Tracking.Service service(final String name) {
         return Tracking.SIMKL.equals(name) ? Simkl.INSTANCE
-                : Tracking.ANILIST.equals(name) ? AniList.INSTANCE : Trakt.INSTANCE;
+                : Tracking.ANILIST.equals(name) ? AniList.INSTANCE
+                : Tracking.WETRAKR.equals(name) ? WeTrakr.INSTANCE : Trakt.INSTANCE;
     }
 
     // for the phone setup page, which signs a TV in
@@ -230,7 +233,8 @@ public class TrackingLogin extends Activity {
         final Handler main = new Handler(Looper.getMainLooper());
         new Thread(() -> {
             try {
-                final JSONObject code = Tracking.SIMKL.equals(service) ? Simkl.deviceCode() : Trakt.deviceCode();
+                final JSONObject code = Tracking.SIMKL.equals(service) ? Simkl.deviceCode()
+                        : Tracking.WETRAKR.equals(service) ? WeTrakr.deviceCode() : Trakt.deviceCode();
                 final String userCode = code.getString("user_code");
                 final String where = codePage(code, service);
                 // on the phone itself, a page with the code already filled in where there is one
@@ -239,18 +243,18 @@ public class TrackingLogin extends Activity {
                 final long interval = Math.max(3, code.optLong("interval", 5)) * 1000;
                 final long until = System.currentTimeMillis() + Math.max(60, code.optLong("expires_in", 600)) * 1000;
                 final AlertDialog[] dialog = new AlertDialog[1];
-                final boolean[] cancelled = new boolean[1];
+                final java.util.concurrent.atomic.AtomicBoolean cancelled = new java.util.concurrent.atomic.AtomicBoolean();
                 main.post(() -> {
                     if (activity.isFinishing()) {
-                        cancelled[0] = true;
+                        cancelled.set(true);
                         return;
                     }
                     final AlertDialog.Builder builder = new AlertDialog.Builder(activity)
                             .setTitle(activity.getString(R.string.tracking_connect_title, service))
                             .setMessage(activity.getString(R.string.tracking_code_message,
                                     where.replaceFirst("^https?://", ""), userCode))
-                            .setNegativeButton(android.R.string.cancel, (d, w) -> cancelled[0] = true)
-                            .setOnCancelListener(d -> cancelled[0] = true);
+                            .setNegativeButton(android.R.string.cancel, (d, w) -> cancelled.set(true))
+                            .setOnCancelListener(d -> cancelled.set(true));
                     // on a phone the page opens here; the dialog waits behind it
                     if (!Utils.isTvBox(activity)) {
                         builder.setPositiveButton(R.string.tracking_open_page, null);
@@ -269,14 +273,19 @@ public class TrackingLogin extends Activity {
                 });
                 final String device = code.getString("device_code");
                 boolean signedIn = false;
-                while (!cancelled[0] && System.currentTimeMillis() < until) {
+                while (!cancelled.get() && !activity.isDestroyed() && System.currentTimeMillis() < until) {
                     Thread.sleep(interval);
-                    if (cancelled[0]) {
+                    if (cancelled.get() || activity.isDestroyed()) {
                         break;
                     }
                     try {
                         signedIn = Tracking.SIMKL.equals(service)
-                                ? Simkl.deviceDone(app, device) : Trakt.deviceDone(app, device);
+                                ? Simkl.deviceDone(app, device)
+                                : Tracking.WETRAKR.equals(service) ? WeTrakr.deviceDone(app, device)
+                                : Trakt.deviceDone(app, device);
+                    } catch (Tracking.HttpError refused) {
+                        if (Tracking.WETRAKR.equals(service) && refused.code >= 400
+                                && refused.code < 500 && refused.code != 429) break;
                     } catch (Exception e) {
                         // not yet, or a short network drop
                     }
@@ -296,6 +305,9 @@ public class TrackingLogin extends Activity {
                         if (done != null) {
                             done.done();
                         }
+                    } else if (!cancelled.get() && Tracking.WETRAKR.equals(service)) {
+                        Toast.makeText(app, app.getString(R.string.tracking_failed, service),
+                                Toast.LENGTH_LONG).show();
                     }
                 });
             } catch (Exception e) {
@@ -316,7 +328,8 @@ public class TrackingLogin extends Activity {
         if (trakt != null) {
             return trakt;
         }
-        return Tracking.SIMKL.equals(service) ? "https://simkl.com/pin" : "https://trakt.tv/activate";
+        return Tracking.SIMKL.equals(service) ? "https://simkl.com/pin"
+                : Tracking.WETRAKR.equals(service) ? "https://wetrakr.com/activate" : "https://trakt.tv/activate";
     }
 
     // after connecting: the films marked in this app before, sent once if wanted

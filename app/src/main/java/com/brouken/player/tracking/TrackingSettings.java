@@ -13,6 +13,7 @@ public final class TrackingSettings {
 
     private static final String KEY_SIMKL = "trackingSimkl";
     private static final String KEY_ANILIST = "trackingAniList";
+    private static final String KEY_WETRAKR = "trackingWeTrakr";
 
     private TrackingSettings() {
     }
@@ -20,6 +21,7 @@ public final class TrackingSettings {
     public static void wire(final PreferenceFragmentCompat fragment) {
         wire(fragment, KEY_SIMKL, Tracking.SIMKL);
         wire(fragment, KEY_ANILIST, Tracking.ANILIST);
+        wire(fragment, KEY_WETRAKR, Tracking.WETRAKR);
         show(fragment);
     }
 
@@ -58,6 +60,7 @@ public final class TrackingSettings {
     public static void show(final PreferenceFragmentCompat fragment) {
         show(fragment, KEY_SIMKL, Tracking.SIMKL);
         show(fragment, KEY_ANILIST, Tracking.ANILIST);
+        show(fragment, KEY_WETRAKR, Tracking.WETRAKR);
     }
 
     private static void show(final PreferenceFragmentCompat fragment, final String key, final String service) {
@@ -73,7 +76,17 @@ public final class TrackingSettings {
         }
         if (TrackingLogin.connected(context, service)) {
             final String user = Tracking.user(context, service);
-            row.setSummary(context.getString(R.string.tracking_connected, user != null ? user : service));
+            if (Tracking.WETRAKR.equals(service) && (user == null || user.isEmpty())) {
+                row.setSummary(R.string.tracking_disconnect);
+                Tracking.lookupWeTrakrUser(context, () -> {
+                    final String account = Tracking.user(context, service);
+                    if (fragment.isAdded() && account != null && !account.isEmpty()) {
+                        row.setSummary(context.getString(R.string.tracking_connected, account));
+                    }
+                });
+            } else {
+                row.setSummary(context.getString(R.string.tracking_connected, user != null ? user : service));
+            }
             // a sign-in finished in the browser: offered once, now that Settings is back
             TrackingLogin.offerMarked(fragment.requireActivity(), service);
         } else {
