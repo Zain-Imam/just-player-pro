@@ -20,7 +20,7 @@ driven by a finger on a phone or by a D-pad from across the room, and behaves th
 
 
 
-https://github.com/user-attachments/assets/ac1c2efd-51da-45e7-965f-1902aa67bcad
+https://github.com/user-attachments/assets/8c4cc597-23fa-4702-bf5a-f140599cddb4
 
 
 
@@ -47,6 +47,34 @@ https://github.com/user-attachments/assets/ac1c2efd-51da-45e7-965f-1902aa67bcad
 </div>
 
 ---
+
+## New in 5.5.0
+
+- Discover DLNA servers on your local network, search network folders, and save files or folders as favourites.
+- Search your device library and Online Recents from Home. Turn on **Show poster progress** to see where you left off.
+- Sync watched movies and episodes with WeTrakr, alongside Simkl and AniList.
+- Export network connections, favourites and supported tracking accounts in a passphrase-protected backup.
+- Try experimental Dolby Vision to HDR10+ conversion in Media3 on compatible displays. Enable it in **Settings → Advanced**.
+
+<details>
+<summary>5.5.0 screenshots</summary>
+
+<table>
+<tr>
+<td width="33%"><img src="docs/screenshots/5.5.0/01-search-and-progress.png" alt="Home search results and poster progress"></td>
+<td width="33%"><img src="docs/screenshots/5.5.0/02-network-servers-and-favourites.png" alt="Saved network servers and favourite folders"></td>
+<td width="33%"><img src="docs/screenshots/5.5.0/03-dlna-browsing.png" alt="Browsing videos on a local DLNA server"></td>
+</tr>
+<tr>
+<td width="33%"><img src="docs/screenshots/5.5.0/05-encrypted-backup.png" alt="Backup options for settings, network connections and tracking accounts"></td>
+<td width="33%"><img src="docs/screenshots/5.5.0/06-wetrakr-tracking.png" alt="WeTrakr in the tracking settings"></td>
+<td width="33%"><img src="docs/screenshots/5.5.0/07-home-display-settings.png" alt="Home display settings including poster progress"></td>
+</tr>
+</table>
+
+</details>
+
+[Full 5.5.0 release notes](docs/5.5.0-release-notes.md)
 
 Built on [Just Player](https://github.com/moneytoo/Player) by Marcel Dopita, whose strengths are
 kept intact: no ads, no tracking, barely any permissions, and playback that hands the bitstream
@@ -101,7 +129,7 @@ gallery or cards, hands the bitstream straight to the device's decoders, and car
 engine for the files the first one cannot manage.
 Where you want more than playback it will look a film up for its title, poster and
 synopsis, search several sources for subtitles, skip past intros, play YouTube and other sites,
-and keep track of what you have watched with Simkl or AniList — each of those optional, and
+and keep track of what you have watched with Simkl, AniList or WeTrakr — each of those optional, and
 none of it touching the network until you ask.
 
 ## ✨ Key features
@@ -110,11 +138,11 @@ none of it touching the network until you ask.
 |---|---|---|
 | ⚡ | **Two engines, one app** | Media3 hands the bitstream to the device's own decoders. A bundled mpv carries 501 of its own. On *Auto* the player starts on Media3 and moves to mpv for a file Media3 cannot take |
 | 🌐 | **YouTube and 1,800 other sites** *(optional)* | Share a link from YouTube or a browser, or paste one. yt-dlp finds the video and either engine plays it, with a Quality button, audio only, the site's captions and playlists. A download in Settings → Integrations (about 13 MB, so the app itself stays small), kept up to date from yt-dlp's own releases |
-| ☁️ | **Network servers** | Browse WebDAV, SMB, SFTP and FTP from Home. Stream and seek on either engine, and pick up played files from Online Recents |
+| ☁️ | **Network servers** | Browse WebDAV, SMB, SFTP, FTP and DLNA from Home. Search folders, star favourites and pick up played files from Online Recents |
 | 📺 | **Touch and remote, one build** | The same APK on a phone, a tablet and an Android TV. Every control a finger reaches, a D-pad reaches |
-| 🏠 | **A home screen for your films** | What you played online and on the device, then the folders that hold videos, as a list, a gallery or cards. Hold a film to pin it, start it over or open its page, with the cast and its scores. Search by file name across the device, or sort four ways |
+| 🏠 | **A home screen for your films** | What you played online and on the device, then the folders that hold videos, as a list, a gallery or cards. Search titles and filenames, pin a film, or show playback progress under its poster |
 | 🎵 | **Music from your device** | Turn on Audio on Home to browse songs, including M4A. Start a song to play through its folder with Previous, Next and Shuffle |
-| ✅ | **What you have watched** | A green tick in Recent and Mark as watched in Film info, at 95% or wherever you set it. Connect Simkl and it follows your Simkl history both ways; connect AniList and anime episodes count up there too |
+| ✅ | **What you have watched** | A green tick in Recent and Mark as watched in Film info, at 95% or wherever you set it. Sync with Simkl or WeTrakr, or send anime episode progress to AniList |
 | 🔒 | **Sound with the screen off** | Films and streams play on behind the lock screen, with the player's controls, poster and title in the notification shade and on the lock screen |
 | 🎨 | **Three looks, eleven colours** | Classic, Glass or Material You for the player, with eleven accent colours and a choice of Dark, Black AMOLED, Light or system theme for the app |
 | 🖼 | **Previews while seeking** | Drag the bar, or hold an arrow on a remote, and the frame you are heading for follows along. Files and streams alike |
@@ -124,7 +152,7 @@ none of it touching the network until you ask.
 | ⏩ | **Skip intros and credits** *(experimental)* | Chapter marks where the file carries them; where it does not, community timings from IntroDB, TheIntroDB, SkipDB and AniSkip |
 | ⚙️ | **Settings you can search** | Eleven sections that show what they are set to, a search box on every page, two panes on a TV. Keys can be typed on your phone through a PIN-gated page |
 | 🌍 | **Nineteen languages** | English plus Spanish, Portuguese, French, German, Russian, Ukrainian, Polish, Italian, Turkish, Arabic, Hindi, Indonesian, Chinese (both scripts), Japanese, Korean, Vietnamese and Persian, worded to fit the same screens |
-| 💾 | **Export and import** | Settings, keys, history and the per-file delays and speeds, in one file. The export asks what goes in it |
+| 💾 | **Export and import** | Back up settings, history, per-file preferences, network connections and supported tracking accounts. Protect sensitive exports with a passphrase |
 | 🛡 | **Stays offline until you ask** | No ads, no tracking, no account needed, barely any permissions. Every online feature waits until you turn it on |
 
 ## Download
@@ -298,6 +326,9 @@ Open **Network servers** from Home on a phone or TV. Choose **WebDAV**, **SMB**,
 enter the address and any credentials, and give the connection a name if you like. Saved servers
 can be edited or removed from the same screen.
 
+Use **Discover DLNA servers** to find media servers on your local network. Search within a network
+folder or its subfolders, and star a file or folder to keep it near the top of **Network servers**.
+
 Open a folder and pick a video to stream it with Media3 or mpv. When the server supports seeking,
 you can jump to a different point without downloading the whole file first. Played network files
 appear in **Online Recents**.
@@ -329,7 +360,7 @@ languages. Either engine then plays it like any other stream.
 * **What does not play.** A video protected by DRM says so, and sites that only show videos to a
   signed-in account (Instagram, Reddit) fail with a short message.
 
-## Watch tracking with Simkl and AniList
+## Watch tracking with Simkl, AniList and WeTrakr
 
 <div align="center">
   <img src="docs/screenshots/24-tracking.jpg" alt="Sintel marked Watched, beside the Simkl and AniList connection options">
@@ -349,8 +380,10 @@ languages. Either engine then plays it like any other stream.
   or from a computer through *Set up from your phone* on a TV. Episode progress is sent only for an
   anime matched by its ID, never goes down, and never touches an entry marked Completed or Dropped;
   Unwatch undoes only this app's own change.
-* **Your account stays on the device.** The sign-in is kept on the phone, never in a backup, and
-  nothing runs on a server of ours. Without an account all of it works on the phone alone.
+* **[WeTrakr](https://wetrakr.com) for movies and episodes.** Select WeTrakr in Settings → Integrations
+  and enter the displayed code at wetrakr.com/activate. The connected row shows your account name.
+* **Account backups are optional.** Sign-in stays on the device by default. To transfer a supported
+  tracking session, select **Tracking accounts** when exporting a passphrase-protected backup.
 
 </details>
 
@@ -559,10 +592,10 @@ in: one that stopped answering last week still looked fine until the evening it 
 * **Leaving settings does not restart the film.** It is held at the frame it was on for the length
   of the trip, and only the handful decided when a player is built — the engine, the buffering, the
   decoders, tunneling, Dolby Vision mapping — reopen the file. Each of those rows says so.
-* **Export and import** — settings, keys and addons, history, and the per-file delays and speeds,
-  written to one JSON file through the system file picker. The export asks which parts to include,
-  so a file can be shared without the keys in it; the import takes whatever the file holds. Folder
-  permissions cannot travel between devices, and the dialog says so rather than failing quietly.
+* **Export and import** lets you choose which settings, keys, history, per-file preferences,
+  network connections and tracking accounts to include. Sensitive exports use passphrase
+  protection. Import shows a preview before applying the backup. Grant folder access again on the
+  new device when Android prompts you.
 
 ### Make it yours
 
@@ -671,13 +704,14 @@ phones in either orientation, on tablets, and on televisions.
 
 ## Settings that belong to one engine
 
-Most things work identically on both. These four are Media3's alone, and the settings screen
+Most things work identically on both. These settings belong to Media3, and the settings screen
 disables them and says so when mpv is selected:
 
 * Tunneled playback
 * Display frame-rate matching
 * Skip silence
 * Dolby Vision profile 7 → HEVC mapping
+* Experimental Dolby Vision → HDR10+ conversion
 
 Custom subtitle *fonts* are also Media3-only; mpv uses its own font handling. The system equalizer
 hook is Media3-only too, because mpv opens its own audio output and exposes no session to attach to.
@@ -799,8 +833,8 @@ instead of four:
 ./gradlew :app:assembleLatestUniversalRelease -PabiFilter=x86
 ```
 
-Requirements: Android SDK 36, NDK 29, JDK 11+. Minimum supported device is Android 7.1 (API 25);
-the mpv engine additionally needs Android 8.0, and is offered only there.
+Building requires Android SDK 37, NDK 29 and JDK 17 or newer. The app supports Android 7.1
+(API 25) and later. The mpv engine requires Android 8.0 (API 26) or later.
 
 Release builds are signed from `keystore.properties`, which is not in the repository. Without it the
 build falls back to the debug key, which is fine for building and testing but produces an APK that
