@@ -17,6 +17,18 @@ public final class NetworkProvider extends ContentProvider {
                 && (com.brouken.player.BuildConfig.APPLICATION_ID + ".network").equals(uri.getAuthority());
     }
 
+    public static Uri addressOf(Context context, Uri uri) {
+        if (!isRemote(uri)) return uri;
+        List<String> path = uri.getPathSegments();
+        if (path.size() < 2) return null;
+        try {
+            Server server = Server.load(context, path.get(0));
+            return server.child(path.subList(1, path.size()));
+        } catch (Exception unavailable) {
+            return null;
+        }
+    }
+
     @Override public boolean onCreate() { return true; }
 
     static Uri file(Context context, Server server, List<String> path, RemoteFiles.Entry entry) {
