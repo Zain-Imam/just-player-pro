@@ -1,3 +1,16 @@
+# 5.5.0
+
+**DLNA, WeTrakr and smoother streaming**
+
+- Discover DLNA servers, search network folders, save favourites, and reorder connections.
+- Search Online Recents from Home and optionally show watch progress below posters.
+- Sync watched movies and episodes with WeTrakr.
+- Move network connections, tracking accounts and playback settings to another device with a passphrase-protected backup.
+- Enable experimental Dolby Vision to HDR10+ conversion in Media3 on compatible displays.
+- Improved live-stream recovery, per-link playback cache clearing, subtitle labels and mpv playback on older TVs.
+
+[Full 5.5.0 release notes](docs/5.5.0-release-notes.md)
+
 # 5.4.0
 
 **Network servers and steadier playback**
