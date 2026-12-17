@@ -39,7 +39,7 @@ https://github.com/user-attachments/assets/8c4cc597-23fa-4702-bf5a-f140599cddb4
 </tr>
 <tr>
 <td width="33%"><img src="docs/screenshots/16-websites.jpg" alt="A YouTube video playing with its Quality list open, and the Integrations page with YouTube and other sites ready"></td>
-<td width="33%"><img src="docs/screenshots/21-network-servers.jpg" alt="Network servers with Discover DLNA servers and Add server, favourite files and folders, and a browsed DLNA folder"></td>
+<td width="33%"><img src="docs/screenshots/21-network-servers.jpg" alt="DLNA discovery, the WebDAV, SMB, SFTP and FTP picker, a blank WebDAV setup form, and network favourites"></td>
 <td width="33%"><img src="docs/screenshots/24-tracking.jpg" alt="Sintel marked Watched beside the WeTrakr, Simkl and AniList connection options"></td>
 </tr>
 </table>
@@ -47,34 +47,6 @@ https://github.com/user-attachments/assets/8c4cc597-23fa-4702-bf5a-f140599cddb4
 </div>
 
 ---
-
-## New in 5.5.0
-
-- Discover DLNA servers on your local network, search network folders, and save files or folders as favourites.
-- Search your device library and Online Recents from Home. Turn on **Show poster progress** to see where you left off.
-- Sync watched movies and episodes with WeTrakr, alongside Simkl and AniList.
-- Export network connections, favourites and supported tracking accounts in a passphrase-protected backup.
-- Try experimental Dolby Vision to HDR10+ conversion in Media3 on compatible displays. Enable it in **Settings → Advanced**.
-
-<details>
-<summary>5.5.0 screenshots</summary>
-
-<table>
-<tr>
-<td width="33%"><img src="docs/screenshots/5.5.0/01-search-and-progress.png" alt="Home search results and poster progress"></td>
-<td width="33%"><img src="docs/screenshots/5.5.0/02-network-servers-and-favourites.png" alt="Saved network servers and favourite folders"></td>
-<td width="33%"><img src="docs/screenshots/5.5.0/03-dlna-browsing.png" alt="Browsing videos on a local DLNA server"></td>
-</tr>
-<tr>
-<td width="33%"><img src="docs/screenshots/5.5.0/05-encrypted-backup.png" alt="Backup options for settings, network connections and tracking accounts"></td>
-<td width="33%"><img src="docs/screenshots/5.5.0/06-wetrakr-tracking.png" alt="WeTrakr in the tracking settings"></td>
-<td width="33%"><img src="docs/screenshots/5.5.0/07-home-display-settings.png" alt="Home display settings including poster progress"></td>
-</tr>
-</table>
-
-</details>
-
-[Full 5.5.0 release notes](docs/5.5.0-release-notes.md)
 
 Built on [Just Player](https://github.com/moneytoo/Player) by Marcel Dopita, whose strengths are
 kept intact: no ads, no tracking, barely any permissions, and playback that hands the bitstream
@@ -138,7 +110,7 @@ none of it touching the network until you ask.
 |---|---|---|
 | ⚡ | **Two engines, one app** | Media3 hands the bitstream to the device's own decoders. A bundled mpv carries 501 of its own. On *Auto* the player starts on Media3 and moves to mpv for a file Media3 cannot take |
 | 🌐 | **YouTube and 1,800 other sites** *(optional)* | Share a link from YouTube or a browser, or paste one. yt-dlp finds the video and either engine plays it, with a Quality button, audio only, the site's captions and playlists. A download in Settings → Integrations (about 13 MB, so the app itself stays small), kept up to date from yt-dlp's own releases |
-| ☁️ | **Network servers** | Browse WebDAV, SMB, SFTP, FTP and DLNA from Home. Search folders, star favourites and pick up played files from Online Recents |
+| ☁️ | **Network servers** | Browse WebDAV, SMB, SFTP, FTP and DLNA from Home. Search folders, star files and folders, reorder saved servers, and pick up played files from Online Recents |
 | 📺 | **Touch and remote, one build** | The same APK on a phone, a tablet and an Android TV. Every control a finger reaches, a D-pad reaches |
 | 🏠 | **A home screen for your films** | What you played online and on the device, then the folders that hold videos, as a list, a gallery or cards. Search titles and filenames, pin a film, or show playback progress under its poster |
 | 🎵 | **Music from your device** | Turn on Audio on Home to browse songs, including M4A. Start a song to play through its folder with Previous, Next and Shuffle |
@@ -180,7 +152,7 @@ Open **[Downloader by AFTVnews](https://www.aftvnews.com/downloader/)** and type
 
 Both always fetch the newest release.
 
-Every version, and what was fixed in each, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
+Every version, and what was fixed in each, is in the [release notes](docs/RELEASE_NOTES.md).
 
 ---
 
@@ -838,8 +810,8 @@ Building requires Android SDK 37, NDK 29 and JDK 17 or newer. The app supports A
 
 Release builds are signed from `keystore.properties`, which is not in the repository. Without it the
 build falls back to the debug key, which is fine for building and testing but produces an APK that
-cannot be installed over a released one. Copy `keystore.properties.example` and point it at your own
-keystore if you are building your own releases.
+cannot be installed over a released one. Copy the [signing example](docs/keystore.properties.example) to `keystore.properties` in the
+repository root and point it at your keystore if you are building your own releases.
 
 ### Media3 is pinned to the aars, and cannot be raised on its own
 
@@ -897,7 +869,7 @@ This stands on other people's work, and it would be poor form not to say so.
   which turned out to be the whole of the difference in battery and heat on the mpv engine here.
 
 Smaller borrowings — a parser's shape, the way one app or another hands subtitles over on an intent
-— are credited in [the release notes](RELEASE_NOTES.md) alongside the change they arrived with.
+— are credited in [the release notes](docs/RELEASE_NOTES.md) alongside the change they arrived with.
 
 ### Libraries and services
 

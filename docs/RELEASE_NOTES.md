@@ -9,7 +9,7 @@
 - Enable experimental Dolby Vision to HDR10+ conversion in Media3 on compatible displays.
 - Improved live-stream recovery, per-link playback cache clearing, subtitle labels and mpv playback on older TVs.
 
-[Full 5.5.0 release notes](docs/5.5.0-release-notes.md)
+[Full 5.5.0 release notes](5.5.0-release-notes.md)
 
 # 5.4.0
 
