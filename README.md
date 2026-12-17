@@ -28,7 +28,7 @@ https://github.com/user-attachments/assets/8c4cc597-23fa-4702-bf5a-f140599cddb4
 
 <table>
 <tr>
-<td width="33%"><img src="docs/screenshots/02-library.jpg" alt="Recent on the home screen as cards with posters and ticks, and a folder of films as cards"></td>
+<td width="33%"><img src="docs/screenshots/02-library.jpg" alt="Home and folder poster grids, with Online Recents search and poster progress"></td>
 <td width="33%"><img src="docs/screenshots/09-appearance.jpg" alt="One frame in the Classic, Glass and Material You styles"></td>
 <td width="33%"><img src="docs/screenshots/08-online-setup.jpg" alt="The poster wall on a TV and the setup form on a phone, with credential fields empty"></td>
 </tr>
@@ -39,8 +39,8 @@ https://github.com/user-attachments/assets/8c4cc597-23fa-4702-bf5a-f140599cddb4
 </tr>
 <tr>
 <td width="33%"><img src="docs/screenshots/16-websites.jpg" alt="A YouTube video playing with its Quality list open, and the Integrations page with YouTube and other sites ready"></td>
-<td width="33%"><img src="docs/screenshots/21-network-servers.jpg" alt="The protocol picker, a blank connection form, a saved demo WebDAV server, and its Movies folder"></td>
-<td width="33%"><img src="docs/screenshots/24-tracking.jpg" alt="Sintel marked Watched, beside the Simkl and AniList connection options"></td>
+<td width="33%"><img src="docs/screenshots/21-network-servers.jpg" alt="Network servers with Discover DLNA servers and Add server, favourite files and folders, and a browsed DLNA folder"></td>
+<td width="33%"><img src="docs/screenshots/24-tracking.jpg" alt="Sintel marked Watched beside the WeTrakr, Simkl and AniList connection options"></td>
 </tr>
 </table>
 
@@ -111,11 +111,11 @@ player you already use.
 
 ### Finding and keeping things
 
-<img src="docs/screenshots/03-search.jpg" alt="Searching by file name, a film's own page with its scores and cast, and the menu a held Recent film opens">
+<img src="docs/screenshots/03-search.jpg" alt="Searching Online Recents by filename, Film info, and the menu opened by holding a recent item">
 <img src="docs/screenshots/15-folder-views.jpg" alt="One folder as a list, as a gallery and as cards">
-<img src="docs/screenshots/23-home-sections.jpg" alt="The section switches at the top of the Home screen">
+<img src="docs/screenshots/23-home-sections.jpg" alt="Home section switches and display settings, including Show poster progress">
 <img src="docs/screenshots/17-watched.jpg" alt="Recent with green ticks on watched films, and a film's page marked Watched with an Unwatch button">
-<img src="docs/screenshots/10-backup-and-history.jpg" alt="Settings in sections, the storage and backup page, and Settings in Arabic">
+<img src="docs/screenshots/10-backup-and-history.jpg" alt="Settings categories, protected backup options, and Settings in Arabic">
 
 </details>
 
@@ -363,7 +363,7 @@ languages. Either engine then plays it like any other stream.
 ## Watch tracking with Simkl, AniList and WeTrakr
 
 <div align="center">
-  <img src="docs/screenshots/24-tracking.jpg" alt="Sintel marked Watched, beside the Simkl and AniList connection options">
+  <img src="docs/screenshots/24-tracking.jpg" alt="Sintel marked Watched beside the WeTrakr, Simkl and AniList connection options">
 </div>
 
 * **A tick for what you have watched.** A film counts as watched at 95%, or wherever you set it
@@ -578,7 +578,7 @@ what is on screen at that moment.
 ### Settings you can search
 
 <div align="center">
-  <img src="docs/screenshots/10-backup-and-history.jpg" alt="Settings in sections, the storage and backup page, and Settings in Arabic">
+  <img src="docs/screenshots/10-backup-and-history.jpg" alt="Settings categories, protected backup options, and Settings in Arabic">
 </div>
 
 Eleven sections, each showing what it is set to before you open it, and a search box on every page
