@@ -73,6 +73,7 @@ final class MpvCodecs {
             case "ssa":
                 return MimeTypes.TEXT_SSA;
             case "webvtt":
+            case "webvtt-webm":
                 return MimeTypes.TEXT_VTT;
             case "mov_text":
                 return MimeTypes.APPLICATION_TX3G;

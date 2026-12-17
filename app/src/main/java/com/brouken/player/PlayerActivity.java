@@ -32,6 +32,7 @@ import android.media.audiofx.LoudnessEnhancer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.os.Parcelable;
 import android.provider.DocumentsContract;
 import android.provider.Settings;
@@ -82,6 +83,7 @@ import androidx.media3.common.TrackSelectionOverride;
 import androidx.media3.common.TrackSelectionParameters;
 import androidx.media3.common.Tracks;
 import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.exoplayer.mediacodec.MediaCodecUtil;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlaybackException;
 import androidx.media3.exoplayer.ExoPlayer;
@@ -111,6 +113,9 @@ import com.brouken.player.subtitle.CueModifier;
 import com.brouken.player.subtitle.parser.EnhancedSubtitleParserFactory;
 import com.brouken.player.subtitle.parser.SamiSplit;
 import com.brouken.player.render.DelayRenderersFactory;
+import com.brouken.player.dovi.DoviConvertingExtractorsFactory;
+import com.brouken.player.dovi.DoviDeviceSupport;
+import com.brouken.player.dovi.DoviSampleConverter;
 import com.brouken.player.online.ApiKeys;
 import com.getkeepsafe.taptargetview.TapTarget;
 import com.getkeepsafe.taptargetview.TapTargetView;
@@ -1339,24 +1344,38 @@ public class PlayerActivity extends Activity {
 
     private static final long ASK_FROM_MS = 10_000;
     private boolean askWhereToStart;
+    private AlertDialog startPositionDialog;
 
     private void askWhereToStart(final long position) {
         final Player asked = player;
+        final Uri uri = mPrefs.mediaUri;
+        if (Utils.playbackIsOffline(this, uri)) {
+            Utils.showPlaybackConnectionError(this, true);
+            return;
+        }
         final String name = apiTitle != null ? apiTitle : rememberedName(mPrefs.mediaUri);
-        Utils.showFocused(new AlertDialog.Builder(this)
+        startPositionDialog = new AlertDialog.Builder(this)
                 .setTitle(name)
                 .setNegativeButton(R.string.film_play_start, (dialog, which) -> {
-                    if (player == asked && player != null) {
+                    if (player == asked && player != null && canOpenPlayback(uri)) {
                         player.seekTo(0);
                         player.play();
                     }
                 })
                 .setPositiveButton(getString(R.string.film_resume, Utils.formatMilis(position)), (dialog, which) -> {
-                    if (player == asked && player != null) {
+                    if (player == asked && player != null && canOpenPlayback(uri)) {
                         player.play();
                     }
                 })
-                .create(), AlertDialog.BUTTON_POSITIVE);
+                .create();
+        Utils.showFocused(startPositionDialog, AlertDialog.BUTTON_POSITIVE);
+        Utils.watchResumeConnection(this, uri, startPositionDialog);
+    }
+
+    private boolean canOpenPlayback(Uri uri) {
+        if (!Utils.playbackIsOffline(this, uri)) return true;
+        Utils.showPlaybackConnectionError(this, true);
+        return false;
     }
 
     private void askResumeLastVideo() {
@@ -1368,12 +1387,15 @@ public class PlayerActivity extends Activity {
         deferredResumeUri = null;
         deferredResumeType = null;
 
-        Utils.showFocused(new AlertDialog.Builder(this)
+        if (!canOpenPlayback(uri)) return;
+        final AlertDialog resume = new AlertDialog.Builder(this)
                 .setTitle(R.string.resume_title)
                 .setMessage(rememberedName(uri))
                 .setNegativeButton(R.string.resume_decline, null)
                 .setPositiveButton(R.string.resume_accept, (dialog, which) -> playMedia(uri, type))
-                .create(), AlertDialog.BUTTON_POSITIVE);
+                .create();
+        Utils.showFocused(resume, AlertDialog.BUTTON_POSITIVE);
+        Utils.watchResumeConnection(this, uri, resume);
     }
 
     private String rememberedName(final Uri uri) {
@@ -2238,7 +2260,9 @@ public class PlayerActivity extends Activity {
     @Nullable
     Uri handleSubtitles(Uri uri) {
         // keep copies this film or a remembered one still uses
-        SubtitleUtils.clearCache(this, subtitleFilesInUse());
+        final List<Uri> inUse = subtitleFilesInUse();
+        if (uri != null) inUse.add(uri);
+        SubtitleUtils.clearCache(this, inUse);
         // pictures, not text: no UTF-8 copy, and only mpv can show them
         if (uri != null && PictureSubtitles.isPicture(this, uri)) {
             if (!pictureSubtitlesPlayable()) {
@@ -2338,9 +2362,6 @@ public class PlayerActivity extends Activity {
     }
 
     private boolean tryMpvFallback(@Nullable final String reason, final int message, final boolean remember) {
-        if (pictureSeen) {
-            return false;
-        }
         if (BuildConfig.DEBUG) {
             Utils.log("mpv fallback check: engine=" + mPrefs.playbackEngine
                     + " active=" + mpvFallbackActive
@@ -2348,6 +2369,7 @@ public class PlayerActivity extends Activity {
         }
         if (!"auto".equals(mPrefs.playbackEngine)
                 || mpvFallbackActive
+                || pictureSeen
                 || !com.brouken.player.mpv.MpvPlayer.isSupported()
                 || mPrefs.mediaUri == null) {
             return false;
@@ -2367,7 +2389,7 @@ public class PlayerActivity extends Activity {
     }
 
     private boolean useMpvEngine() {
-        if (!com.brouken.player.mpv.MpvPlayer.isSupported()) {
+        if (mPrefs.mediaUri == null || !com.brouken.player.mpv.MpvPlayer.isSupported()) {
             return false;
         }
         return "mpv".equals(mPrefs.playbackEngine)
@@ -2654,7 +2676,30 @@ public class PlayerActivity extends Activity {
         return exo == null ? 0 : exo.getAudioSessionId();
     }
 
+    @Nullable private ManifestExtractorsFactory manifestExtractors;
+    @Nullable private Uri detectedManifestUri;
+    @Nullable private String detectedManifestMime;
+    private boolean waitingForMpvRelease;
+    private boolean initializeAfterMpvRelease;
+    private final Runnable mpvReleaseTimeout = () -> {
+        if (!initializeAfterMpvRelease) return;
+        initializeAfterMpvRelease = false;
+        updateLoading(false);
+        showStreamRetry(Utils.playbackIsOffline(this, mPrefs.mediaUri));
+    };
+
     public void initializePlayer() {
+        if (ownsPlayer() && player instanceof com.brouken.player.mpv.MpvPlayer) {
+            releasePlayer(false);
+        }
+        if (waitingForMpvRelease) {
+            if (!initializeAfterMpvRelease) {
+                coordinatorLayout.postDelayed(mpvReleaseTimeout, BUFFER_NO_PROGRESS_MS);
+            }
+            initializeAfterMpvRelease = true;
+            updateLoading(mPrefs.mediaUri != null);
+            return;
+        }
         boolean isNetworkUri = Utils.isSupportedNetworkUri(mPrefs.mediaUri)
                 || com.brouken.player.network.NetworkProvider.isRemote(mPrefs.mediaUri);
         haveMedia = mPrefs.mediaUri != null;
@@ -2736,6 +2781,24 @@ public class PlayerActivity extends Activity {
         androidx.media3.extractor.ExtractorsFactory extractorsFactory =
                 new com.brouken.player.subtitle.WebmVttExtractorsFactory(defaultExtractorsFactory,
                         subtitleParserFactory);
+        hdrTracks = null;
+        if (!useMpvEngine() && web == null && !BufferProfile.looksLive(mPrefs.mediaUri)) {
+            final boolean convertHdr = mPrefs.mSharedPreferences.getBoolean("convertDvToHdr10Plus", false)
+                    && DoviDeviceSupport.isDisplayHdr10Plus(this) && !DoviDeviceSupport.isDisplayDolbyVision(this);
+            hdrTracks = new DoviConvertingExtractorsFactory(extractorsFactory,
+                    convertHdr ? DoviSampleConverter.Mode.HDR10_PLUS : null, () -> runOnUiThread(() -> {
+                        if (ownsPlayer()) updateMetaLine();
+                    }));
+            extractorsFactory = hdrTracks;
+        }
+        manifestExtractors = null;
+        if (web == null && mPrefs.mediaUri != null && !useMpvEngine()
+                && ("https".equalsIgnoreCase(mPrefs.mediaUri.getScheme())
+                || "http".equalsIgnoreCase(mPrefs.mediaUri.getScheme()))
+                && !mPrefs.mediaUri.equals(detectedManifestUri)) {
+            manifestExtractors = new ManifestExtractorsFactory(extractorsFactory);
+            extractorsFactory = manifestExtractors;
+        }
 
         if (sideloadedCues != null) {
             sideloadedCues.release();
@@ -2958,7 +3021,8 @@ public class PlayerActivity extends Activity {
             }
             MediaItem.Builder mediaItemBuilder = web != null ? web.item() : new MediaItem.Builder()
                     .setUri(playbackUri)
-                    .setMimeType(mPrefs.mediaType);
+                    .setMimeType(mPrefs.mediaUri.equals(detectedManifestUri)
+                            ? detectedManifestMime : mPrefs.mediaType);
             String title;
             if (apiTitle != null) {
                 title = apiTitle;
@@ -2985,9 +3049,8 @@ public class PlayerActivity extends Activity {
             if (sideloadedCues != null && !(player instanceof com.brouken.player.mpv.MpvPlayer)) {
                 sideloadedCues.use(subtitles);
             }
-            // a film just opened (not a rebuild) may start over or ask, as Settings says
             final boolean freshOpen = playOnLoad && !apiAccess && !(web != null && web.live)
-                    && !rebuiltMidFilm;
+                    && !rebuiltMidFilm && reconnectAttempt < 0;
             rebuiltMidFilm = false;
             final String startPlace = mPrefs.startPlace();
             if (freshOpen && Prefs.START_OVER.equals(startPlace) && mPrefs.getPosition() > 0) {
@@ -2996,8 +3059,12 @@ public class PlayerActivity extends Activity {
             askWhereToStart = freshOpen && Prefs.START_ASK.equals(startPlace)
                     && mPrefs.getPosition() >= ASK_FROM_MS;
             // a live stream starts at now, not where it was last left
+            final boolean resumeLive = mPrefs.mediaUri.equals(knownLiveUri) || (web != null && web.live);
+            final long savedPosition = mPrefs.getPosition();
+            if (resumeLive) askWhereToStart = false;
+            checkSavedLivePosition = !resumeLive && isNetworkUri && savedPosition > 0;
             player.setMediaItem(mediaItemBuilder.build(),
-                    web != null && web.live ? C.TIME_UNSET : mPrefs.getPosition());
+                    resumeLive || savedPosition <= 0 ? C.TIME_UNSET : savedPosition);
 
             try {
                 if (loudnessEnhancer != null) {
@@ -3078,7 +3145,7 @@ public class PlayerActivity extends Activity {
 
         player.addListener(playerListener);
         player.prepare();
-        if (askWhereToStart) {
+        if (askWhereToStart && !isNetworkUri) {
             askWhereToStart = false;
             askWhereToStart(mPrefs.getPosition());
         }
@@ -3101,7 +3168,7 @@ public class PlayerActivity extends Activity {
             // nothing loaded yet while a website link is looked up
             if (haveMedia && player.getCurrentMediaItem() != null) {
                 // don't overwrite the position of temporarily inaccessible media
-                if (player.isCurrentMediaItemSeekable()) {
+                if (player.isCurrentMediaItemSeekable() && !playingLive()) {
                     final long duration = player.getDuration() == C.TIME_UNSET ? 0L : player.getDuration();
                     // a film that ended in place may stop a few seconds short; it is still watched
                     mPrefs.updatePosition(playbackFinished && duration > 0
@@ -3165,17 +3232,23 @@ public class PlayerActivity extends Activity {
     }
 
     // Media3 knows from the stream, a website from yt-dlp; mpv watches its length grow
+    @Nullable private Uri knownLiveUri;
+    private long liveRecoveredAt;
+    private boolean checkSavedLivePosition;
+
     private boolean playingLive() {
         if (player == null) {
             return false;
         }
         final com.brouken.player.ytdlp.WebVideo web = webVideoFor(mPrefs.mediaUri);
-        return player.isCurrentMediaItemLive() || (web != null && web.live)
+        if (player.isCurrentMediaItemLive() || (web != null && web.live)
                 || (player instanceof com.brouken.player.mpv.MpvPlayer
-                    && ((com.brouken.player.mpv.MpvPlayer) player).isLiveStream());
+                    && ((com.brouken.player.mpv.MpvPlayer) player).isLiveStream())) {
+            knownLiveUri = mPrefs.mediaUri;
+        }
+        return knownLiveUri != null && knownLiveUri.equals(mPrefs.mediaUri);
     }
 
-    // the app's own mark; the Simkl list the film sat on is kept with it for Unwatch
     private void markWatchedHere(final Uri uri) {
         // a live stream has no end to reach
         if (uri == null || !mPrefs.mSharedPreferences.getBoolean("watchedAuto", true)
@@ -3198,10 +3271,15 @@ public class PlayerActivity extends Activity {
     }
 
     public void releasePlayer(boolean save) {
-        releasePlayer(save, null);
-    }
-
-    private void releasePlayer(boolean save, @Nullable Runnable afterMpv) {
+        if (coordinatorLayout != null) {
+            coordinatorLayout.removeCallbacks(checkBuffering);
+            coordinatorLayout.removeCallbacks(showLoading);
+        }
+        askWhereToStart = false;
+        if (startPositionDialog != null) {
+            startPositionDialog.dismiss();
+            startPositionDialog = null;
+        }
         cancelWebLookup();
         // the next film starts centred, and a pause here is not its pause
         pausedSince = 0;
@@ -3254,8 +3332,17 @@ public class PlayerActivity extends Activity {
                 playerView.setPlayer(null);
             }
             closeNetworkPlayback();
-            if (afterMpv != null && player instanceof com.brouken.player.mpv.MpvPlayer) {
-                ((com.brouken.player.mpv.MpvPlayer) player).release(afterMpv);
+            if (player instanceof com.brouken.player.mpv.MpvPlayer) {
+                waitingForMpvRelease = true;
+                ((com.brouken.player.mpv.MpvPlayer) player).release(() -> {
+                    coordinatorLayout.removeCallbacks(mpvReleaseTimeout);
+                    waitingForMpvRelease = false;
+                    final boolean reopen = initializeAfterMpvRelease;
+                    initializeAfterMpvRelease = false;
+                    if (reopen && (alive || keptPlayingInBackground) && !isFinishing() && player == null) {
+                        initializePlayer();
+                    }
+                });
             } else {
                 player.release();
             }
@@ -3384,6 +3471,11 @@ public class PlayerActivity extends Activity {
         // mpv says it plays before it knows the length: the start goes once the length is in
         @Override
         public void onTimelineChanged(@NonNull final androidx.media3.common.Timeline timeline, final int reason) {
+            if (playingLive() && checkSavedLivePosition && !readyOnce && player instanceof ExoPlayer) {
+                checkSavedLivePosition = false;
+                askWhereToStart = false;
+                player.seekToDefaultPosition();
+            }
             if (player != null && player.isPlaying()
                     && (reportedAction == null || !mPrefs.mediaUri.equals(reportedUri))) {
                 reportWatching(com.brouken.player.tracking.Tracking.START);
@@ -3395,8 +3487,10 @@ public class PlayerActivity extends Activity {
         public void onPlaybackStateChanged(int state) {
             // delayed so the brief rebuffer after a seek does not flash the spinner
             coordinatorLayout.removeCallbacks(showLoading);
+            coordinatorLayout.removeCallbacks(checkBuffering);
             if (state == Player.STATE_BUFFERING) {
                 coordinatorLayout.postDelayed(showLoading, 300);
+                watchNetworkBuffering();
             } else {
                 updateLoading(false);
             }
@@ -3412,6 +3506,11 @@ public class PlayerActivity extends Activity {
             setEndControlsVisible(haveMedia && (state == Player.STATE_ENDED || isNearEnd));
 
             if (state == Player.STATE_READY) {
+                if (playingLive()) askWhereToStart = false;
+                if (askWhereToStart) {
+                    askWhereToStart = false;
+                    askWhereToStart(mPrefs.getPosition());
+                }
                 readyOnce = true;
                 frameRendered = true;
                 seekUnconfirmed = false;
@@ -3509,6 +3608,16 @@ public class PlayerActivity extends Activity {
                     playerView.post(PlayerActivity.this::addPreparedSami);
                 }
             } else if (state == Player.STATE_ENDED) {
+                if (playingLive() && Utils.isSupportedNetworkUri(mPrefs.mediaUri)) {
+                    final boolean endedPlaylist = player instanceof ExoPlayer && player.isCurrentMediaItemLive()
+                            && !player.isCurrentMediaItemDynamic()
+                            || player instanceof com.brouken.player.mpv.MpvPlayer
+                            && ((com.brouken.player.mpv.MpvPlayer) player).isLivePlaylistFinished();
+                    if (!endedPlaylist && !reconnectBrokenStream("live playlist ended")) {
+                        showStreamRetry(false);
+                    }
+                    return;
+                }
                 // mpv also ends a stream that broke off; only near the end is it the film's
                 if (player.getDuration() == C.TIME_UNSET || nearTheEnd()) {
                     onFilmEnded();
@@ -3529,6 +3638,7 @@ public class PlayerActivity extends Activity {
             if (reconnectAttempt >= 0) {
                 android.util.Log.i(Utils.TAG, "Stream back after " + (reconnectAttempt + 1) + " tries");
                 reconnectAttempt = -1;
+                if (playingLive()) liveRecoveredAt = SystemClock.elapsedRealtime();
             }
             stopNoPictureWatch();
             if (player instanceof com.brouken.player.mpv.MpvPlayer) {
@@ -3575,17 +3685,18 @@ public class PlayerActivity extends Activity {
         @Override
         public void onTracksChanged(@NonNull Tracks tracks) {
             if (mPrefs.mediaUri != null && tracks.containsType(C.TRACK_TYPE_TEXT)) {
-                int subtitles = 0;
+                final SubtitleBadges subtitles = new SubtitleBadges("");
                 for (Tracks.Group group : tracks.getGroups()) {
                     if (group.getType() != C.TRACK_TYPE_TEXT) continue;
                     for (int index = 0; index < group.length; index++) {
                         final Format format = group.getTrackFormat(index);
                         final boolean loaded = (format.roleFlags & C.ROLE_FLAG_SUPPLEMENTARY) != 0;
-                        subtitles |= loaded ? SubtitleBadges.EXTERNAL : SubtitleBadges.INTEGRATED;
+                        subtitles.add(SubtitleBadges.trackFormat(format.sampleMimeType, format.codecs),
+                                loaded ? SubtitleBadges.EXTERNAL : SubtitleBadges.INTEGRATED);
                     }
                 }
                 final String key = "subtitleFormats:" + mPrefs.mediaUri;
-                final String badge = SubtitleBadges.text(subtitles);
+                final String badge = subtitles.label();
                 if (!badge.equals(mPrefs.mSharedPreferences.getString(key, ""))) {
                     mPrefs.mSharedPreferences.edit().putString(key, badge).apply();
                 }
@@ -3661,6 +3772,43 @@ public class PlayerActivity extends Activity {
         }
         @Override
         public void onPlayerError(PlaybackException error) {
+            if (!pictureSeen && manifestExtractors != null
+                    && error.getCause() instanceof androidx.media3.exoplayer.source.UnrecognizedInputFormatException) {
+                final String mime = manifestExtractors.manifestMime();
+                if (mime != null && mPrefs.mediaUri != null) {
+                    detectedManifestUri = mPrefs.mediaUri;
+                    detectedManifestMime = mime;
+                    final boolean startPlaying = play || askWhereToStart || player.getPlayWhenReady();
+                    final Player failed = player;
+                    coordinatorLayout.post(() -> {
+                        if ((alive || keptPlayingInBackground) && player == failed && ownsPlayer()) {
+                            releasePlayer(false);
+                            playOnLoad = startPlaying;
+                            initializePlayer();
+                        }
+                    });
+                    return;
+                }
+            }
+            final boolean offline = Utils.playbackIsOffline(PlayerActivity.this, mPrefs.mediaUri);
+            if (playingLive() && Utils.isSupportedNetworkUri(mPrefs.mediaUri)
+                    && (pictureSeen || readyOnce || reconnectAttempt >= 0)
+                    && (isConnectionError(error) || error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+                        || error instanceof ExoPlaybackException
+                            && ((ExoPlaybackException) error).type == ExoPlaybackException.TYPE_SOURCE)) {
+                if (!reconnectBrokenStream(error.getErrorCodeName())) showStreamRetry(offline);
+                return;
+            }
+            final boolean waitingToResume = askWhereToStart
+                    || (startPositionDialog != null && startPositionDialog.isShowing());
+            if (isConnectionError(error) && (offline || waitingToResume)) {
+                askWhereToStart = false;
+                if (startPositionDialog != null) startPositionDialog.dismiss();
+                reconnectAttempt = -1;
+                updateLoading(false);
+                Utils.showPlaybackConnectionError(PlayerActivity.this, offline);
+                return;
+            }
             // a reopen that fails while the host is still down: try again, later
             if (reconnectAttempt >= 0) {
                 if (reconnectBrokenStream(error.getErrorCodeName())) {
@@ -4100,7 +4248,13 @@ public class PlayerActivity extends Activity {
     }
 
     private boolean reconnectBrokenStream(final String why) {
-        final long safe = player != null && ownsPlayer() && pictureSeen
+        final Uri interrupted = mPrefs.mediaUri;
+        final boolean live = playingLive();
+        if (live && liveRecoveredAt > 0 && SystemClock.elapsedRealtime() - liveRecoveredAt > RECOVERED_AFTER_MS) {
+            dropsInARow = 0;
+        }
+        liveRecoveredAt = 0;
+        final long safe = !live && player != null && ownsPlayer() && pictureSeen
                 ? (seekUnconfirmed ? positionBeforeSeek : player.getCurrentPosition()) : C.TIME_UNSET;
         if (brokeOffAtMs != C.TIME_UNSET && safe != C.TIME_UNSET
                 && Math.abs(safe - brokeOffAtMs) > RECOVERED_AFTER_MS) {
@@ -4131,22 +4285,34 @@ public class PlayerActivity extends Activity {
                     player.getDuration() == C.TIME_UNSET ? 0L : player.getDuration());
             brokeOffAtMs = safe;
         }
+        if (stopReconnectWhileOffline(interrupted)) return true;
         seekUnconfirmed = false;
         // posted, so it runs outside the engine's listener dispatch
         // also behind the lock screen, where the playback service keeps the network on
         coordinatorLayout.post(() -> {
-            if (!alive && !keptPlayingInBackground) {
+            if ((!alive && !keptPlayingInBackground) || reconnectAttempt < 0
+                    || !java.util.Objects.equals(interrupted, mPrefs.mediaUri)) {
                 return;
             }
             releasePlayer(false);
             updateLoading(true);
             coordinatorLayout.postDelayed(() -> {
-                if ((alive || keptPlayingInBackground) && player == null && haveMedia) {
+                if ((alive || keptPlayingInBackground) && player == null && haveMedia
+                        && reconnectAttempt >= 0 && java.util.Objects.equals(interrupted, mPrefs.mediaUri)
+                        && !stopReconnectWhileOffline(interrupted)) {
                     playOnLoad = reconnectPlaying;
                     initializePlayer();
                 }
             }, wait);
         });
+        return true;
+    }
+
+    private boolean stopReconnectWhileOffline(Uri uri) {
+        if (!Utils.playbackIsOffline(this, uri)) return false;
+        reconnectAttempt = -1;
+        updateLoading(false);
+        if (alive) Utils.showPlaybackConnectionError(this, true);
         return true;
     }
 
@@ -4159,6 +4325,7 @@ public class PlayerActivity extends Activity {
             endInPlace(error);
             return;
         }
+        final Uri interrupted = mPrefs.mediaUri;
         final boolean wasPlaying = player != null && player.getPlayWhenReady();
         if (player != null && ownsPlayer()) {
             final long safe = seekUnconfirmed ? positionBeforeSeek : player.getCurrentPosition();
@@ -4176,7 +4343,10 @@ public class PlayerActivity extends Activity {
             Utils.log("Source error, rebuilding once: " + error.getMessage());
             // posted, so it runs outside the failed player's listener dispatch
             coordinatorLayout.post(() -> {
-                if ((alive || keptPlayingInBackground) && player == null && haveMedia) {
+                if ((alive || keptPlayingInBackground) && player == null && haveMedia
+                        && java.util.Objects.equals(interrupted, mPrefs.mediaUri)
+                        && !stopReconnectWhileOffline(interrupted)) {
+                    rebuiltMidFilm = true;
                     playOnLoad = wasPlaying;
                     initializePlayer();
                 }
@@ -4264,7 +4434,7 @@ public class PlayerActivity extends Activity {
     }
 
     private void playMedia(final Uri uri, final String type, final boolean fromStart) {
-        if (uri == null) {
+        if (uri == null || !canOpenPlayback(uri)) {
             return;
         }
         playOnLoad = true;
@@ -4665,10 +4835,6 @@ public class PlayerActivity extends Activity {
                 // a stand-in until the file's own name is known; see History
                 History.rename(androidx.preference.PreferenceManager
                         .getDefaultSharedPreferences(this), uri, apiTitle, History.NAME_LAUNCHER);
-                if (!intent.getBooleanExtra(EXTRA_FROM_START, false)) {
-                    mPrefs.carryPosition(History.mergeSameName(androidx.preference.PreferenceManager
-                            .getDefaultSharedPreferences(this), uri, apiTitle));
-                }
                 rememberFileName(uri);
             }
             // after updateMedia, which clears the previous film's folder
@@ -4748,7 +4914,7 @@ public class PlayerActivity extends Activity {
         noPictureHits = 0;
         skipLoadedFor = null;
         capabilityAsked = false;
-        mpvLagSeen = false;
+        decoderLagSeen = false;
         mpvFallbackActive = false;
         rememberMpvOnFrame = false;
         strikeMpvOnFrame = false;
@@ -4780,11 +4946,13 @@ public class PlayerActivity extends Activity {
     }
 
     private void setMedia(final Uri uri, final String type) {
+        if (!java.util.Objects.equals(uri, mPrefs.mediaUri)) knownLiveUri = null;
+        liveRecoveredAt = 0;
         PlaybackRecovery.begin(this, this, uri);
         retriedWebSource = false;
         skipLoadedFor = null;
         capabilityAsked = false;
-        mpvLagSeen = false;
+        decoderLagSeen = false;
         mpvFallbackActive = false;
         rememberMpvOnFrame = false;
         strikeMpvOnFrame = false;
@@ -5744,6 +5912,73 @@ public class PlayerActivity extends Activity {
 
     private final Runnable showLoading = () -> updateLoading(true);
 
+    private static final long BUFFER_POLL_MS = 5_000L;
+    private static final long BUFFER_NO_PROGRESS_MS = 30_000L;
+    private long bufferProgressAt;
+    private long watchedBufferPosition;
+    private long watchedPlaybackPosition;
+
+    private void watchNetworkBuffering() {
+        if (!Utils.isSupportedNetworkUri(mPrefs.mediaUri)
+                && !com.brouken.player.network.NetworkProvider.isRemote(mPrefs.mediaUri)) return;
+        bufferProgressAt = SystemClock.elapsedRealtime();
+        watchedBufferPosition = player.getBufferedPosition();
+        watchedPlaybackPosition = player.getCurrentPosition();
+        coordinatorLayout.postDelayed(checkBuffering, BUFFER_POLL_MS);
+    }
+
+    private final Runnable checkBuffering = new Runnable() {
+        @Override
+        public void run() {
+            if (!ownsPlayer() || (!alive && !keptPlayingInBackground)
+                    || player.getPlaybackState() != Player.STATE_BUFFERING) return;
+            final long now = SystemClock.elapsedRealtime();
+            final long buffered = player.getBufferedPosition();
+            final long position = player.getCurrentPosition();
+            if (buffered - watchedBufferPosition >= 250 || position - watchedPlaybackPosition >= 250) {
+                bufferProgressAt = now;
+                watchedBufferPosition = buffered;
+                watchedPlaybackPosition = position;
+            }
+            if (now - bufferProgressAt < BUFFER_NO_PROGRESS_MS) {
+                coordinatorLayout.postDelayed(this, BUFFER_POLL_MS);
+                return;
+            }
+            stopStalledStream();
+        }
+    };
+
+    private void stopStalledStream() {
+        final boolean offline = Utils.playbackIsOffline(this, mPrefs.mediaUri);
+        if (!offline && (readyOnce || reconnectAttempt >= 0)
+                && reconnectBrokenStream("buffering timed out")) return;
+        if (!offline && !readyOnce && !mpvFallbackActive && "auto".equals(mPrefs.playbackEngine)
+                && player instanceof com.brouken.player.mpv.MpvPlayer && mPrefs.startsOnMpv()) {
+            mPrefs.forgetMpv();
+            playOnLoad = true;
+            rebuildPlayer();
+            return;
+        }
+        if (!offline && exo() != null && !readyOnce
+                && tryMpvFallback("buffering timed out", R.string.engine_fallback_mpv, false)) return;
+        releasePlayer(readyOnce);
+        updateLoading(false);
+        showStreamRetry(offline);
+    }
+
+    private void showStreamRetry(boolean offline) {
+        if (!alive) return;
+        playerView.showController();
+        Utils.showFocused(new AlertDialog.Builder(this)
+                .setTitle(offline ? R.string.playback_offline : R.string.playback_connection_failed)
+                .setMessage(R.string.playback_connection_help)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.network_retry, (dialog, which) -> {
+                    playOnLoad = true;
+                    rebuildPlayer();
+                }).create(), AlertDialog.BUTTON_POSITIVE);
+    }
+
     private void updateLoading(final boolean enableLoading) {
         if (enableLoading) {
             // kept in place, so the buttons either side stay clear of the spinner
@@ -6327,6 +6562,8 @@ public class PlayerActivity extends Activity {
     }
 
     // e.g. 3840×2160 · HEVC · HDR · E-AC-3 5.1, from the selected tracks
+    private DoviConvertingExtractorsFactory hdrTracks;
+
     void updateMetaLine() {
         if (metaView == null) {
             return;
@@ -6366,7 +6603,9 @@ public class PlayerActivity extends Activity {
                 Utils.log("Details line from " + video + " colour " + video.colorInfo);
             }
             appendMeta(line, TrackNames.codec(video));
-            final String range = TrackNames.dynamicRange(video);
+            final String hdrLabel = hdrTracks == null || player instanceof com.brouken.player.mpv.MpvPlayer
+                    ? null : hdrTracks.hdrLabel(video);
+            final String range = hdrLabel != null ? hdrLabel : TrackNames.dynamicRange(video);
             appendMeta(line, range != null ? range : TrackNames.dynamicRange(measuredTransfer));
             // Media3 reads no rate from MKV or TS; the measured one stands in
             final float fps = video.frameRate > 0 ? video.frameRate : measuredFrameRate;
@@ -6400,28 +6639,25 @@ public class PlayerActivity extends Activity {
 
     private static final long LAG_SETTLE_MS = 3000;
     private static final long LAG_WINDOW_MS = 6000;
-    private boolean mpvLagSeen;
+    private boolean decoderLagSeen;
 
     // falling behind: more than one frame in seven thrown away, or the picture 0.3 s off the sound
-    private void watchMpvLag() {
+    private void watchDecoderLag(float frameRate) {
         final Player watched = player;
         playerView.postDelayed(() -> {
-            if (player != watched || !(player instanceof com.brouken.player.mpv.MpvPlayer)) {
-                return;
-            }
-            final int start = ((com.brouken.player.mpv.MpvPlayer) player).droppedFrames();
+            if (player != watched || !ownsPlayer()) return;
+            final int start = droppedFrames(watched);
             playerView.postDelayed(() -> {
-                if (player != watched || !player.isPlaying() || start < 0) {
+                if (player != watched || !ownsPlayer() || !watched.isPlaying() || start < 0) {
                     return;
                 }
-                final com.brouken.player.mpv.MpvPlayer mpvPlayer = (com.brouken.player.mpv.MpvPlayer) player;
-                final int dropped = mpvPlayer.droppedFrames() - start;
-                Utils.log("mpv lag check: " + dropped + " frames dropped in " + (LAG_WINDOW_MS / 1000)
-                        + " s, picture " + mpvPlayer.avSync() + " s from the sound");
-                // mpv often cannot drop a late frame, so the picture slips behind the sound instead
-                if (dropped > mpvPlayer.frameRate() * LAG_WINDOW_MS / 1000.0 / 7
-                        || Math.abs(mpvPlayer.avSync()) > 0.3) {
-                    mpvLagSeen = true;
+                final int dropped = droppedFrames(watched) - start;
+                final double fps = watched instanceof com.brouken.player.mpv.MpvPlayer
+                        ? ((com.brouken.player.mpv.MpvPlayer) watched).frameRate() : frameRate;
+                final boolean pictureBehind = watched instanceof com.brouken.player.mpv.MpvPlayer
+                        && Math.abs(((com.brouken.player.mpv.MpvPlayer) watched).avSync()) > 0.3;
+                if (dropped > (fps > 0 ? fps : 24) * LAG_WINDOW_MS / 1000.0 / 7 || pictureBehind) {
+                    decoderLagSeen = true;
                     capabilityAsked = false;
                     maybeWarnAboutCapability();
                 }
@@ -6429,7 +6665,17 @@ public class PlayerActivity extends Activity {
         }, LAG_SETTLE_MS);
     }
 
-    // a decoder that cannot keep up stops producing frames without any error
+    private static int droppedFrames(Player watched) {
+        if (watched instanceof com.brouken.player.mpv.MpvPlayer) {
+            return ((com.brouken.player.mpv.MpvPlayer) watched).droppedFrames();
+        }
+        if (!(watched instanceof ExoPlayer)) return -1;
+        final androidx.media3.exoplayer.DecoderCounters counters = ((ExoPlayer) watched).getVideoDecoderCounters();
+        if (counters == null) return -1;
+        counters.ensureUpdated();
+        return counters.droppedBufferCount;
+    }
+
     private void maybeWarnAboutCapability() {
         if (capabilityAsked || !haveMedia || player == null) {
             return;
@@ -6446,19 +6692,30 @@ public class PlayerActivity extends Activity {
             return;
         }
         final int bitrate = video.bitrate > 0 ? video.bitrate : video.peakBitrate;
-        final Capability.Verdict verdict = Capability.check(video.sampleMimeType,
+        Capability.Verdict verdict = Capability.check(video.sampleMimeType,
                 video.width, video.height, bitrate);
+        if (verdict != Capability.Verdict.FINE && exo() != null
+                && MimeTypes.VIDEO_DOLBY_VISION.equals(video.sampleMimeType)) {
+            final String fallbackMime = MediaCodecUtil.getAlternativeCodecMimeType(video);
+            if (fallbackMime != null) {
+                final Capability.Verdict fallback = Capability.check(fallbackMime,
+                        video.width, video.height, bitrate);
+                if (fallback == Capability.Verdict.FINE || verdict == Capability.Verdict.IMPOSSIBLE) {
+                    verdict = fallback;
+                }
+            }
+        }
         if (verdict == Capability.Verdict.FINE) {
             return;
         }
 
         final boolean onMpv = player instanceof com.brouken.player.mpv.MpvPlayer;
-        // mpv's own decoder often plays what the hardware turns down: ask only if it falls behind
-        if (onMpv && !mpvLagSeen) {
-            watchMpvLag();
+        // Both engines can decode in software even when the device has no hardware decoder.
+        if (!decoderLagSeen) {
+            watchDecoderLag(video.frameRate);
             return;
         }
-        final boolean wasPlaying = player.isPlaying();
+        final boolean wasPlaying = player.getPlayWhenReady();
         if (wasPlaying) {
             player.pause();
         }
@@ -6472,9 +6729,6 @@ public class PlayerActivity extends Activity {
         if (codec != null && !codec.isEmpty()) {
             detail.append(" · ").append(codec);
         }
-        detail.append("\n\n").append(getString(verdict == Capability.Verdict.IMPOSSIBLE
-                ? R.string.capability_impossible : R.string.capability_hard));
-
         @SuppressLint("InflateParams")
         final View body = getLayoutInflater().inflate(R.layout.dialog_capability, null);
         ((TextView) body.findViewById(R.id.capability_detail)).setText(detail.toString());
@@ -6513,6 +6767,7 @@ public class PlayerActivity extends Activity {
                         mPrefs.loadUserPreferences();
                         // ask again on the other engine
                         capabilityAsked = false;
+                        decoderLagSeen = false;
                         rebuildPlayer();
                     });
         }
@@ -7571,7 +7826,7 @@ public class PlayerActivity extends Activity {
             titleView.setText(name);
             // a server that says nothing returns the identifier, which is no name
             if (History.isFileName(name)) {
-                renameAndMerge(uri, name);
+                renameRecentFile(uri, name);
             }
 
             ensureSkipSegments();
@@ -7791,22 +8046,10 @@ public class PlayerActivity extends Activity {
         posterWatchPath = null;
     }
 
-    // the server's file name ties a fresh link to the same film's earlier ones: one Recent card,
-    // and the place it was left
-    private void renameAndMerge(final Uri uri, final String name) {
+    private void renameRecentFile(final Uri uri, final String name) {
         final android.content.SharedPreferences preferences =
                 androidx.preference.PreferenceManager.getDefaultSharedPreferences(this);
         History.rename(preferences, uri, name, History.NAME_FILE);
-        final List<String> older = History.mergeSameName(preferences, uri, name);
-        if (uri.equals(mPrefs.mediaUri) && !older.isEmpty()) {
-            final long before = mPrefs.getPosition();
-            mPrefs.carryPosition(older);
-            // found after the film started at 0: on to the place it was left
-            final long place = mPrefs.getPosition();
-            if (before == 0 && place > 0 && player != null && !pictureSeen) {
-                player.seekTo(place);
-            }
-        }
     }
 
     // the history entry gets the server's file name; the title bar keeps the launcher's
@@ -7823,7 +8066,7 @@ public class PlayerActivity extends Activity {
         new Thread(Background.safely(() -> {
             final String name = com.brouken.player.online.Http.serverFileName(uri.toString());
             if (History.isFileName(name)) {
-                runOnUiThread(() -> renameAndMerge(uri, name));
+                runOnUiThread(() -> renameRecentFile(uri, name));
             }
         })).start();
     }
@@ -7977,29 +8220,14 @@ public class PlayerActivity extends Activity {
                         .replace(".00", "").replace("0×", "×")));
     }
 
-    private boolean waitingForMpvRelease;
-
     public void rebuildPlayer() {
-        if (!haveMedia || waitingForMpvRelease) {
+        if (!haveMedia) {
             return;
         }
         mpvFallbackActive = false;
         rememberMpvOnFrame = false;
         strikeMpvOnFrame = false;
         captureTrackSelection();
-        if (ownsPlayer() && player instanceof com.brouken.player.mpv.MpvPlayer) {
-            final Uri switching = mPrefs.mediaUri;
-            waitingForMpvRelease = true;
-            releasePlayer(true, () -> {
-                waitingForMpvRelease = false;
-                if (alive && !isFinishing() && ownPlayer == null
-                        && java.util.Objects.equals(switching, mPrefs.mediaUri)) {
-                    initializePlayer();
-                }
-            });
-            updateLoading(true);
-            return;
-        }
         releasePlayer();
         initializePlayer();
     }
@@ -8770,7 +8998,7 @@ public class PlayerActivity extends Activity {
     // the player is kept across settings; only these need the file reopened
     private static final String[] REBUILD_ON_RETURN = {
             "playbackEngine", "adaptiveBuffering", "tunneling",
-            "decoderPriority", "mapDV7ToHevc",
+            "decoderPriority", "mapDV7ToHevc", "convertDvToHdr10Plus",
     };
 
     private final java.util.Map<String, String> settingsOnTheWayIn = new java.util.HashMap<>();

@@ -60,6 +60,24 @@ public final class DelayRenderersFactory extends DefaultRenderersFactory {
                 audioDelayMs);
     }
 
+    @Override
+    protected androidx.media3.exoplayer.mediacodec.MediaCodecAdapter.Factory getCodecAdapterFactory() {
+        final var delegate = super.getCodecAdapterFactory();
+        return configuration -> {
+            if (com.brouken.player.dovi.DoviConvertingExtractorsFactory.isHdr10PlusFormat(configuration.format)) {
+                final int profile = com.brouken.player.dovi.DoviDeviceSupport.HEVC_PROFILE_MAIN10_HDR10_PLUS;
+                for (final android.media.MediaCodecInfo.CodecProfileLevel supported
+                        : configuration.codecInfo.getProfileLevels()) {
+                    if (supported.profile == profile) {
+                        configuration.mediaFormat.setInteger(android.media.MediaFormat.KEY_PROFILE, profile);
+                        break;
+                    }
+                }
+            }
+            return delegate.createAdapter(configuration);
+        };
+    }
+
     private static final class SubtitleDelayRenderer extends ForwardingRenderer {
 
         private final AtomicInteger delayMs;

@@ -149,6 +149,22 @@ public final class OnlineController {
         return "card:" + key;
     }
 
+    @Nullable
+    public Identity rememberedForSearch(final Uri uri, final String name, final boolean linked) {
+        try {
+            final JSONObject all = identitiesForReading();
+            final String key = uri.toString();
+            final String path = pathKey(uri);
+            Identity found = linked ? null : Identity.fromJson(all.optJSONObject(cardKey(key)));
+            if (found == null && !linked) found = Identity.fromJson(all.optJSONObject(cardKey(path)));
+            if (found == null) found = Identity.fromJson(all.optJSONObject(key));
+            if (found == null) found = Identity.fromJson(all.optJSONObject(path));
+            return found != null ? found : Identity.fromJson(all.optJSONObject(nameKey(name)));
+        } catch (org.json.JSONException unavailable) {
+            return null;
+        }
+    }
+
     // unlinked, the card falls back to the shared title until it has its own
     @Nullable
     public Identity rememberedForCard(@Nullable final Uri uri) {

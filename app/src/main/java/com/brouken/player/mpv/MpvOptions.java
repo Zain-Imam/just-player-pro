@@ -114,7 +114,7 @@ public final class MpvOptions {
         // headroom for the volume boost setting
         mpv.setOptionString("volume-max", "200");
         mpv.setOptionString("gpu-context", "android");
-        mpv.setOptionString("ao", "audiotrack");
+        mpv.setOptionString("ao", "audiotrack,opensles,aaudio");
 
         mpv.setOptionString("sub-auto", "fuzzy");
         mpv.setOptionString("sub-file-paths", "Subs:subs:Subtitles:subtitles");

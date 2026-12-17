@@ -145,7 +145,7 @@ public final class MpvPlayer extends BasePlayer
     }
 
     // a new file makes answers about the old one stale
-    private int loadGeneration;
+    private volatile int loadGeneration;
     // between FILE_LOADED and its tracks arriving; ready waits for them, as with Media3
     private boolean openingRead;
 
@@ -159,6 +159,11 @@ public final class MpvPlayer extends BasePlayer
     // a live stream's length is what has arrived so far and keeps growing; a film's stays put
     private long firstDurationMs = C.TIME_UNSET;
     private boolean durationGrows;
+    private enum HlsPlaylist { NONE, UNKNOWN, LIVE, VOD }
+    private volatile HlsPlaylist hlsPlaylist = HlsPlaylist.NONE;
+    private boolean checkingLiveEnd;
+    private boolean livePlaylistFinished;
+    private boolean nativeHls;
 
     // mpv resumes once cache-pause-wait seconds are in; a seek keeps the MpvOptions value
     private final com.brouken.player.engine.StallPatience patience =
@@ -228,6 +233,7 @@ public final class MpvPlayer extends BasePlayer
         mpv.addObserver(this);
         // load errors only carry a code; the reason is in the log
         mpv.addLogObserver(this);
+        mpv.requestLogMessages("warn");
     }
 
     private void observe(final String property, final int format) {
@@ -299,6 +305,10 @@ public final class MpvPlayer extends BasePlayer
         }
         error = null;
         fileOpened = false;
+        firstDurationMs = C.TIME_UNSET;
+        durationGrows = false;
+        hlsPlaylist = HlsPlaylist.NONE;
+        nativeHls = false;
         renderedFirstFrame = false;
         setPlaybackState(Player.STATE_BUFFERING);
 
@@ -378,11 +388,15 @@ public final class MpvPlayer extends BasePlayer
                 ? ((com.brouken.player.ytdlp.WebVideo.Choice) item.localConfiguration.tag).companionAudio() : null;
 
         // a website video may give mpv a different address than Media3 (its main playlist)
-        final String uri = item.localConfiguration.tag instanceof com.brouken.player.ytdlp.WebVideo.Choice
+        final boolean web = item.localConfiguration.tag instanceof com.brouken.player.ytdlp.WebVideo.Choice;
+        final String uri = web
                 ? ((com.brouken.player.ytdlp.WebVideo.Choice) item.localConfiguration.tag).mpvUrl()
                 : item.localConfiguration.uri.toString();
         fileOpened = false;
+        handler.removeCallbacks(openFailure);
         streamUri = android.net.Uri.parse(uri);
+        checkingLiveEnd = false;
+        livePlaylistFinished = false;
         handler.removeCallbacks(addNextSubtitle);
         addedSubtitles.clear();
         clearSeek();
@@ -394,29 +408,96 @@ public final class MpvPlayer extends BasePlayer
         final long startMs = pendingStartPositionMs;
         pendingStartPositionMs = C.TIME_UNSET;
         final List<String> fileOptions = new ArrayList<>();
-        if (startMs != C.TIME_UNSET && startMs > 0) {
-            fileOptions.add("start=" + (startMs / 1000.0));
-        }
         // a website's separate audio stream, and YouTube's fast piece size
         if (item.localConfiguration.tag instanceof com.brouken.player.ytdlp.WebVideo.Choice) {
             fileOptions.addAll(((com.brouken.player.ytdlp.WebVideo.Choice) item.localConfiguration.tag)
                     .mpvOptions());
         }
-        loadGeneration++;
+        final int generation = ++loadGeneration;
         openingRead = false;
         cacheSpeed = -1;
         // pause before loadfile, as the file starts playing once opened
         final boolean pause = !playWhenReady;
-        final String[] loadfile = fileOptions.isEmpty() ? new String[]{"loadfile", uri}
-                : new String[]{"loadfile", uri, "replace", "-1",
-                android.text.TextUtils.join(",", fileOptions)};
+        final android.net.Uri address = streamUri;
         onWorker(lib -> {
+            // mpv can treat an untyped HLS response as a list of separate tracks instead of one stream.
+            final HlsPlaylist found = !web && network && needsHlsProbe(address)
+                    ? readHlsPlaylist(address) : HlsPlaylist.NONE;
+            if (released || generation != loadGeneration) return;
+            hlsPlaylist = found;
+            final String name = address.getLastPathSegment();
+            if (found != HlsPlaylist.NONE && (name == null || !name.toLowerCase(java.util.Locale.ROOT).endsWith(".m3u8"))) {
+                fileOptions.add("demuxer=lavf");
+                fileOptions.add("demuxer-lavf-format=hls");
+            }
+            if (found != HlsPlaylist.LIVE && startMs != C.TIME_UNSET && startMs > 0) {
+                fileOptions.add("start=" + (startMs / 1000.0));
+            }
+            final String[] loadfile = fileOptions.isEmpty() ? new String[]{"loadfile", uri}
+                    : new String[]{"loadfile", uri, "replace", "-1", android.text.TextUtils.join(",", fileOptions)};
             lib.setPropertyBoolean(PROP_PAUSE, pause);
             lib.command(loadfile);
         });
 
         pendingSubtitles.clear();
         pendingSubtitles.addAll(item.localConfiguration.subtitleConfigurations);
+    }
+
+    private static boolean needsHlsProbe(android.net.Uri address) {
+        if (!"http".equalsIgnoreCase(address.getScheme()) && !"https".equalsIgnoreCase(address.getScheme())) {
+            return false;
+        }
+        final String name = address.getLastPathSegment();
+        return name == null || !name.matches("(?i).*\\.(mpd|mp4|mkv|mov|webm|m4v|avi|ts|m2ts|mpg|mpeg|vob|flv|mp3|m4a|aac|wav|flac|ogg|opus|ac3|eac3)$");
+    }
+
+    private HlsPlaylist readHlsPlaylist(android.net.Uri uri) {
+        final okhttp3.OkHttpClient client = com.brouken.player.online.Http.client().newBuilder()
+                .followRedirects(false).followSslRedirects(false)
+                .callTimeout(3, java.util.concurrent.TimeUnit.SECONDS).build();
+        HlsPlaylist found = HlsPlaylist.NONE;
+        try {
+            final okhttp3.Request.Builder request = new okhttp3.Request.Builder().url(uri.toString());
+            for (java.util.Map.Entry<String, String> header : streamHeaders.entrySet()) {
+                request.header(header.getKey(), header.getValue());
+            }
+            request.removeHeader("Range");
+            try (okhttp3.Response response = client.newCall(request.build()).execute()) {
+                if (!response.isSuccessful() || response.body() == null) return found;
+                final byte[] bytes = new byte[11];
+                final java.io.InputStream input = response.body().byteStream();
+                int length = 0;
+                while (length < bytes.length) {
+                    final int count = input.read(bytes, length, bytes.length - length);
+                    if (count < 0) break;
+                    length += count;
+                    if (com.brouken.player.ManifestExtractorsFactory.hasHlsHeader(bytes, length)) {
+                        found = HlsPlaylist.UNKNOWN;
+                        break;
+                    }
+                }
+                if (found == HlsPlaylist.UNKNOWN) {
+                    final java.io.ByteArrayOutputStream playlist = new java.io.ByteArrayOutputStream();
+                    playlist.write(bytes, 0, length);
+                    final byte[] buffer = new byte[4096];
+                    while (playlist.size() < 64 * 1024) {
+                        final int count = input.read(buffer);
+                        if (count < 0) {
+                            final String text = new String(playlist.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+                            if (text.contains("#EXT-X-ENDLIST") || text.contains("#EXT-X-PLAYLIST-TYPE:VOD")) {
+                                return HlsPlaylist.VOD;
+                            }
+                            if (text.contains("#EXTINF:")) return HlsPlaylist.LIVE;
+                            break;
+                        }
+                        playlist.write(buffer, 0, count);
+                    }
+                }
+            }
+        } catch (java.io.IOException | IllegalArgumentException unavailable) {
+            return found;
+        }
+        return found;
     }
 
     @Override
@@ -488,6 +569,8 @@ public final class MpvPlayer extends BasePlayer
         pictureListener = null;
         setHandleAudioBecomingNoisy(false);
         if (mpv != null) {
+            final boolean hadPicture = surface != null && renderedFirstFrame;
+            final java.util.concurrent.CountDownLatch detached = new java.util.concurrent.CountDownLatch(1);
             mpv.removeObserver(this);
             if (surfaceHolder != null) {
                 surfaceHolder.removeCallback(surfaceCallback);
@@ -500,9 +583,14 @@ public final class MpvPlayer extends BasePlayer
             // Finish all native calls before destroy can free this handle.
             worker.execute(() -> {
                 try {
+                    detachNativeSurface(closing);
+                } catch (Throwable ignored) {
+                } finally {
+                    detached.countDown();
+                }
+                try {
                     closing.setPropertyBoolean(PROP_PAUSE, true);
                     closing.setPropertyBoolean("mute", true);
-                    detachNativeSurface(closing);
                 } catch (Throwable ignored) {
                 }
                 TEARDOWN.execute(() -> {
@@ -515,6 +603,7 @@ public final class MpvPlayer extends BasePlayer
                     }
                 });
             });
+            if (hadPicture) awaitSurfaceDetach(detached);
         } else if (onClosed != null) {
             new Handler(Looper.getMainLooper()).post(onClosed);
         }
@@ -891,7 +980,7 @@ public final class MpvPlayer extends BasePlayer
                 case PROP_EOF:
                     atEnd = value;
                     if (value) {
-                        setPlaybackState(Player.STATE_ENDED);
+                        finishPlayback();
                     }
                     break;
                 case PROP_CACHE_BUFFERING:
@@ -931,6 +1020,10 @@ public final class MpvPlayer extends BasePlayer
         // taken before posting: a restart from before the latest seek is an older seek's
         final long arrivedAtNs = System.nanoTime();
         onMain(() -> {
+            if (eventId == MPVLib.MpvEvent.MPV_EVENT_START_FILE
+                    || eventId == MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED) {
+                handler.removeCallbacks(openFailure);
+            }
             if (eventId == MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART
                     && seekPending && arrivedAtNs >= seekIssuedAtNs) {
                 if (landedWrong()) {
@@ -956,6 +1049,7 @@ public final class MpvPlayer extends BasePlayer
                 final String audio = companionAudio;
                 onWorker(lib -> {
                     final TrackRead read = openingTracks(lib, audio);
+                    final String fileFormat = lib.getPropertyString("file-format");
                     final Integer width = lib.getPropertyInt(PROP_WIDTH);
                     final Integer height = lib.getPropertyInt(PROP_HEIGHT);
                     onMain(() -> {
@@ -963,6 +1057,7 @@ public final class MpvPlayer extends BasePlayer
                             return;
                         }
                         openingRead = false;
+                        nativeHls = "hls".equals(fileFormat);
                         publishTracks(read);
                         applyVideoSize(width, height);
                         if (playbackState != Player.STATE_ENDED && playbackState != Player.STATE_IDLE) {
@@ -978,13 +1073,6 @@ public final class MpvPlayer extends BasePlayer
                         }
                     });
                 });
-            } else if (eventId == MPVLib.MpvEvent.MPV_EVENT_END_FILE) {
-                // END_FILE before FILE_LOADED: the file failed to open
-                if (!fileOpened) {
-                    reportFailedToOpen();
-                } else if (playbackState != Player.STATE_IDLE) {
-                    setPlaybackState(Player.STATE_ENDED);
-                }
             }
             if (eventId == MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART) {
                 if (!isBuffering && !seekPending && !openingRead) {
@@ -996,6 +1084,22 @@ public final class MpvPlayer extends BasePlayer
                 // HDR is known only from the decoded picture
                 updateTracks();
                 notifyFirstFrame();
+            }
+        });
+    }
+
+    @Override
+    public void eventEndFile(final int reason, final int errorCode) {
+        if (reason != MPVLib.MpvEndFileReason.MPV_END_FILE_REASON_EOF
+                && reason != MPVLib.MpvEndFileReason.MPV_END_FILE_REASON_ERROR) {
+            return;
+        }
+        onMain(() -> {
+            if (!fileOpened) {
+                handler.removeCallbacks(openFailure);
+                handler.postDelayed(openFailure, 1_500L);
+            } else if (playbackState != Player.STATE_IDLE) {
+                finishPlayback();
             }
         });
     }
@@ -1024,6 +1128,10 @@ public final class MpvPlayer extends BasePlayer
             return complaints.toString();
         }
     }
+
+    private final Runnable openFailure = () -> {
+        if (!released && !fileOpened) reportFailedToOpen();
+    };
 
     private void reportFailedToOpen() {
         if (error != null) {
@@ -1324,7 +1432,7 @@ public final class MpvPlayer extends BasePlayer
                     : "av1".equals(info.codec) ? "dav1" : "dvhe";
             return String.format(java.util.Locale.US, "%s.%02d", base, info.dolbyVisionProfile);
         }
-        if (known && info.profile != null && !info.profile.isEmpty()) {
+        if (known && !"sub".equals(info.type) && info.profile != null && !info.profile.isEmpty()) {
             return info.profile;
         }
         return info.codec;
@@ -1439,9 +1547,26 @@ public final class MpvPlayer extends BasePlayer
         }
     };
 
+    private static void awaitSurfaceDetach(java.util.concurrent.CountDownLatch detached) {
+        try {
+            // Give the renderer a chance to stop swapping buffers before Android destroys the surface.
+            detached.await(150, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     private void detachSurface() {
-        if (surface != null && mpv != null) {
-            onWorker(MpvPlayer::detachNativeSurface);
+        if (surface != null && mpv != null && !released) {
+            final java.util.concurrent.CountDownLatch detached = new java.util.concurrent.CountDownLatch(1);
+            onWorker(lib -> {
+                try {
+                    detachNativeSurface(lib);
+                } finally {
+                    detached.countDown();
+                }
+            });
+            if (renderedFirstFrame) awaitSurfaceDetach(detached);
         }
         surface = null;
     }
@@ -2146,7 +2271,33 @@ public final class MpvPlayer extends BasePlayer
     // mpv's timeline has no live flag; in its first seconds a live stream is not yet seen to grow,
     // and nobody has finished a film then
     public boolean isLiveStream() {
-        return maybeLive && (durationGrows || durationMs == C.TIME_UNSET || positionMs < 10_000);
+        return hlsPlaylist == HlsPlaylist.LIVE || hlsPlaylist != HlsPlaylist.VOD && network && fileOpened
+                && (maybeLive || nativeHls || hlsPlaylist == HlsPlaylist.UNKNOWN)
+                && (durationGrows || durationMs == C.TIME_UNSET);
+    }
+
+    public boolean isLivePlaylistFinished() {
+        return livePlaylistFinished;
+    }
+
+    private void finishPlayback() {
+        if (checkingLiveEnd || playbackState == Player.STATE_ENDED) return;
+        final android.net.Uri address = streamUri;
+        if (address == null || !nativeHls && hlsPlaylist != HlsPlaylist.LIVE || !isLiveStream()) {
+            setPlaybackState(Player.STATE_ENDED);
+            return;
+        }
+        final int generation = loadGeneration;
+        checkingLiveEnd = true;
+        onWorker(lib -> {
+            final boolean finished = readHlsPlaylist(address) == HlsPlaylist.VOD;
+            onMain(() -> {
+                if (generation != loadGeneration) return;
+                checkingLiveEnd = false;
+                livePlaylistFinished = finished;
+                if (playbackState != Player.STATE_IDLE) setPlaybackState(Player.STATE_ENDED);
+            });
+        });
     }
 
     @NonNull
