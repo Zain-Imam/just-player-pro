@@ -95,6 +95,7 @@ public class LookOsdSettingsAdapter extends OsdSettingsAdapter {
                 R.array.clock_format_entries, R.array.clock_format_values, prefs, false));
         items.add(list(R.string.set_battery, "batteryMode", "off",
                 R.array.corner_mode_entries, R.array.corner_mode_values, prefs, false));
+        items.add(onOff(R.string.pref_playback_ends_at, "showPlaybackEndsAt", false, prefs));
         items.add(list(R.string.pref_scrub_thumbnails, "seekPreview", "all",
                 R.array.seek_preview_entries, R.array.seek_preview_values, prefs, false));
         items.add(onOff(R.string.pref_overlay, "overlayOnPause", true, prefs));
@@ -104,7 +105,7 @@ public class LookOsdSettingsAdapter extends OsdSettingsAdapter {
                 CARD_DELAYS, " s", prefs));
         this.items = items.toArray(new OsdSettingsItem[0]);
         keys = new String[]{"playerStyle", "accentColor", "titleLogo", "clockMode", "clockFormat",
-                "batteryMode", "seekPreview", "overlayOnPause", "overlayBackgroundOpacity",
+                "batteryMode", "showPlaybackEndsAt", "seekPreview", "overlayOnPause", "overlayBackgroundOpacity",
                 "overlayDelaySeconds"};
         previewing = false;
         previewStyle = null;

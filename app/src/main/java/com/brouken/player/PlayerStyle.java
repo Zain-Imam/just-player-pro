@@ -279,7 +279,6 @@ public final class PlayerStyle {
             } else {
                 text.setTextColor(palette.onSurfaceVariant);
                 if (text.getId() == View.NO_ID) {
-                    // the separator between the two times
                     text.setText(" / ");
                 }
             }
@@ -911,6 +910,15 @@ public final class PlayerStyle {
             canvas.drawCircle(playedRight, y, dp(grown ? 5.5f : 4.5f), paint);
         }
 
+        @Override
+        public void drawFocus(@NonNull final Canvas canvas, @NonNull final Rect bar, final int playedRight) {
+            paint.setColor(Color.WHITE);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(2));
+            canvas.drawCircle(playedRight, bar.exactCenterY(), dp(13), paint);
+            paint.setStyle(Paint.Style.FILL);
+        }
+
         private void segment(final Canvas canvas, final float from, final float to,
                              final float y, final float half, final int colour) {
             if (to <= from) {
@@ -965,6 +973,17 @@ public final class PlayerStyle {
             paint.setColor(active);
             box.set(playedRight - width / 2f, y - height / 2f, playedRight + width / 2f, y + height / 2f);
             canvas.drawRoundRect(box, width / 2f, width / 2f, paint);
+        }
+
+        @Override
+        public void drawFocus(@NonNull final Canvas canvas, @NonNull final Rect bar, final int playedRight) {
+            final float y = bar.exactCenterY();
+            box.set(playedRight - dp(3.5f), y - dp(13), playedRight + dp(3.5f), y + dp(13));
+            paint.setColor(Color.WHITE);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(2));
+            canvas.drawRoundRect(box, dp(3.5f), dp(3.5f), paint);
+            paint.setStyle(Paint.Style.FILL);
         }
 
         private void segment(final Canvas canvas, final float from, final float to, final float y,

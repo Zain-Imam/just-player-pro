@@ -76,8 +76,7 @@ public class OsdSettingsController {
         playerAdapter.setInitialValues(prefs.speedForUri(prefs.mediaUri), prefs.playbackEngine, true, true,
                 prefs.adaptiveBuffering, 0, false, 0,
                 prefs.getAudioDelayForUri(prefs.mediaUri),
-                prefs.getSubtitleDelayForUri(prefs.mediaUri),
-                PlayerOsdSettingsAdapter.NO_BRIGHTNESS);
+                prefs.getSubtitleDelayForUri(prefs.mediaUri));
 
         audioAdapter = new AudioOsdSettingsAdapter(context,
                 delayMs -> playerActivity.updateAudioDelay(delayMs));
@@ -167,9 +166,7 @@ public class OsdSettingsController {
                 playerActivity.sleepAtEndOfFile(),
                 playerActivity.videoTrackCount(),
                 prefs.getAudioDelayForUri(prefs.mediaUri),
-                prefs.getSubtitleDelayForUri(prefs.mediaUri),
-                com.brouken.player.Utils.isTvBox(playerActivity) ? playerActivity.brightnessLevel()
-                        : PlayerOsdSettingsAdapter.NO_BRIGHTNESS
+                prefs.getSubtitleDelayForUri(prefs.mediaUri)
         );
         playerAdapter.notifyDataSetChanged();
 
@@ -381,11 +378,6 @@ public class OsdSettingsController {
             @Override
             public void onSleepChange(int minutes) {
                 playerActivity.setSleepTimer(minutes);
-            }
-
-            @Override
-            public void onBrightnessChange(int level) {
-                playerActivity.setBrightnessLevel(level);
             }
 
             @Override

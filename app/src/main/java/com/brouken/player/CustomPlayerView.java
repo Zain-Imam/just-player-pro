@@ -9,7 +9,9 @@ import android.util.AttributeSet;
 import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
+import android.view.TextureView;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
@@ -77,6 +79,44 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
     private final View exoProgress;
     private final ComponentListener componentListener;
     public final CueModifier cueModifier;
+    @Nullable private TextureView compatibilityTexture;
+
+    @Nullable
+    @Override
+    public View getVideoSurfaceView() {
+        return compatibilityTexture == null ? super.getVideoSurfaceView() : compatibilityTexture;
+    }
+
+    boolean useCompatibilityTexture(final Player player) {
+        if (compatibilityTexture != null) return true;
+        final View surface = super.getVideoSurfaceView();
+        if (!(surface instanceof android.view.SurfaceView)
+                || !(surface.getParent() instanceof ViewGroup)) return false;
+        final ViewGroup parent = (ViewGroup) surface.getParent();
+        final TextureView texture = new TextureView(getContext());
+        texture.setScaleX(surface.getScaleX());
+        texture.setScaleY(surface.getScaleY());
+        texture.setTranslationX(surface.getTranslationX());
+        texture.setTranslationY(surface.getTranslationY());
+        parent.addView(texture, parent.indexOfChild(surface) + 1,
+                new android.widget.FrameLayout.LayoutParams(surface.getLayoutParams()));
+        compatibilityTexture = texture;
+        player.setVideoTextureView(texture);
+        surface.setVisibility(INVISIBLE);
+        return true;
+    }
+
+    void clearCompatibilityTexture(final Player player) {
+        final TextureView texture = compatibilityTexture;
+        if (texture == null) return;
+        compatibilityTexture = null;
+        player.clearVideoTextureView(texture);
+        if (texture.getParent() instanceof ViewGroup) {
+            ((ViewGroup) texture.getParent()).removeView(texture);
+        }
+        final View surface = super.getVideoSurfaceView();
+        if (surface != null) surface.setVisibility(VISIBLE);
+    }
 
     public CustomPlayerView(Context context) {
         this(context, null);
@@ -313,7 +353,7 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
             if (Math.abs(gestureScrollY) > SCROLL_STEP) {
                 if (gestureOrientation == Orientation.UNKNOWN) {
                     canBoostVolume = Utils.isVolumeMax(mAudioManager);
-                    canSetAutoBrightness = brightnessControl.currentBrightnessLevel <= 0;
+                    canSetAutoBrightness = brightnessControl != null && brightnessControl.currentBrightnessLevel <= 0;
                 }
                 gestureOrientation = Orientation.VERTICAL;
 
@@ -321,7 +361,9 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
                 final int steps = Math.max(1, Math.min(4,
                         Math.round(Math.abs(Utils.pxToDp(distanceY)) / 6f)));
                 if (motionEvent.getX() < (float)(getWidth() / 2)) {
-                    brightnessControl.changeBrightness(this, gestureScrollY > 0, canSetAutoBrightness, steps);
+                    if (brightnessControl != null) {
+                        brightnessControl.changeBrightness(this, gestureScrollY > 0, canSetAutoBrightness, steps);
+                    }
                 } else {
                     Utils.adjustVolumeFine(getContext(), mAudioManager, this, gestureScrollY > 0, canBoostVolume, steps);
                 }

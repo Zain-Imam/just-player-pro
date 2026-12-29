@@ -45,7 +45,9 @@ final class PlayerCorner {
     private static final int TICK_MS = 20_000;
 
     private final Activity activity;
+    private final LinearLayout column;
     private final LinearLayout row;
+    private final TextView estimatedEnd;
     private final TextView clock;
     private final ImageView batteryIcon;
     private final TextView batteryText;
@@ -79,10 +81,15 @@ final class PlayerCorner {
     PlayerCorner(@NonNull final Activity activity) {
         this.activity = activity;
         timeFormat = timeFormat(activity, FORMAT_PHONE);
+        column = new LinearLayout(activity);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.setGravity(Gravity.END);
+        column.setVisibility(View.GONE);
         row = new LinearLayout(activity);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setVisibility(View.GONE);
+        column.addView(row, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         // read aloud as one: "81%, 9:41 PM"
         row.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
 
@@ -102,6 +109,14 @@ final class PlayerCorner {
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         time.setMarginStart(Utils.dpToPx(12));
         row.addView(clock, time);
+
+        estimatedEnd = text(activity);
+        estimatedEnd.setId(R.id.playback_ends_at);
+        estimatedEnd.setMaxLines(1);
+        estimatedEnd.setVisibility(View.GONE);
+        estimatedEnd.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        column.addView(estimatedEnd, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
     }
 
     private static TextView text(final Context context) {
@@ -119,7 +134,16 @@ final class PlayerCorner {
     }
 
     View view() {
-        return row;
+        return column;
+    }
+
+    void setEstimatedEnd(@Nullable final String text, @NonNull final TextView style) {
+        if (text == null ? estimatedEnd.length() == 0 : text.contentEquals(estimatedEnd.getText())) return;
+        estimatedEnd.setTextSize(TypedValue.COMPLEX_UNIT_PX, style.getTextSize());
+        estimatedEnd.setTypeface(style.getTypeface());
+        estimatedEnd.setTextColor(style.getCurrentTextColor());
+        estimatedEnd.setText(text);
+        show(false);
     }
 
     void dress(@Nullable final PlayerStyle style) {
@@ -275,25 +299,27 @@ final class PlayerCorner {
         batteryText.setVisibility(showBattery ? View.VISIBLE : View.GONE);
         ((LinearLayout.LayoutParams) clock.getLayoutParams()).setMarginStart(showBattery ? Utils.dpToPx(12) : 0);
         describe();
-        final boolean any = showClock || showBattery;
-        row.animate().cancel();
+        final boolean showEnd = !inPip && controlsShown && estimatedEnd.length() > 0;
+        estimatedEnd.setVisibility(showEnd ? View.VISIBLE : View.GONE);
+        final boolean any = showClock || showBattery || showEnd;
+        column.animate().cancel();
         if (any) {
-            if (row.getVisibility() != View.VISIBLE) {
-                row.setAlpha(fade ? 0f : 1f);
-                row.setVisibility(View.VISIBLE);
+            if (column.getVisibility() != View.VISIBLE) {
+                column.setAlpha(fade ? 0f : 1f);
+                column.setVisibility(View.VISIBLE);
             }
-            row.animate().alpha(1f).setDuration(fade ? FADE_MS : 0).start();
-        } else if (row.getVisibility() == View.VISIBLE) {
-            row.animate().alpha(0f).setDuration(fade ? FADE_MS : 0)
-                    .withEndAction(() -> row.setVisibility(View.GONE)).start();
+            column.animate().alpha(1f).setDuration(fade ? FADE_MS : 0).start();
+        } else if (column.getVisibility() == View.VISIBLE) {
+            column.animate().alpha(0f).setDuration(fade ? FADE_MS : 0)
+                    .withEndAction(() -> column.setVisibility(View.GONE)).start();
         }
         if (controlsShown && onShownWithControls != null) {
-            row.post(onShownWithControls);
+            column.post(onShownWithControls);
         }
     }
 
     int widthWithControls() {
-        return row.getVisibility() == View.VISIBLE ? row.getWidth() : 0;
+        return column.getVisibility() == View.VISIBLE ? column.getWidth() : 0;
     }
 
     private static final class BatteryIcon extends Drawable {
