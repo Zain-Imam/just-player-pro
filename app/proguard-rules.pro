@@ -29,6 +29,7 @@
 # mpv calls back into the binding from its own threads by name.
 -keep class dev.jdtech.mpv.MPVLib { *; }
 -keep interface dev.jdtech.mpv.MPVLib$* { *; }
+-keep interface com.brouken.player.mpv.MpvBackend { *; }
 
 # Settings pages are named in res/xml/settings_headers.xml (app:fragment) and made by name
 -keep class com.brouken.player.SettingsActivity$SettingsFragment { public <init>(); }

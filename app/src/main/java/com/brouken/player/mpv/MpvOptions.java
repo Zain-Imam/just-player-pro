@@ -8,8 +8,6 @@ import androidx.preference.PreferenceManager;
 
 import com.brouken.player.BufferProfile;
 
-import dev.jdtech.mpv.MPVLib;
-
 public final class MpvOptions {
 
     // a file's own stream-lavf-o replaces the whole list, so a website video repeats these
@@ -54,7 +52,7 @@ public final class MpvOptions {
         return this;
     }
 
-    public void applyTo(final MPVLib mpv, final Context context) {
+    String applyTo(final MpvBackend mpv, final Context context, boolean experimental) {
         // commas in values are escaped; the -append name doesn't work for this option
         if (!headers.isEmpty()) {
             final StringBuilder fields = new StringBuilder();
@@ -115,6 +113,7 @@ public final class MpvOptions {
         mpv.setOptionString("volume-max", "200");
         mpv.setOptionString("gpu-context", "android");
         mpv.setOptionString("ao", "audiotrack,opensles,aaudio");
+        final boolean hdrOutput = experimental && MpvHdrPrototype.apply(context, mpv);
 
         mpv.setOptionString("sub-auto", "fuzzy");
         mpv.setOptionString("sub-file-paths", "Subs:subs:Subtitles:subtitles");
@@ -155,15 +154,16 @@ public final class MpvOptions {
         mpv.setOptionString("ytdl", "no");
 
         // FFmpeg keeps the old position after a failed reconnect, so retry more errors
-        mpv.setOptionString("network-timeout", "20");
+        mpv.setOptionString("network-timeout", "35");
         mpv.setOptionString("stream-lavf-o", RECONNECT);
 
         applyBuffering(mpv, context);
+        return hdrOutput ? "gpu-next" : "gpu";
     }
 
     private static final long SMALL_MEMORY_MB = 2500;
 
-    private void applyBuffering(final MPVLib mpv, final Context context) {
+    private void applyBuffering(final MpvBackend mpv, final Context context) {
         final boolean adaptive = PreferenceManager.getDefaultSharedPreferences(context)
                 .getBoolean("adaptiveBuffering", true);
 
