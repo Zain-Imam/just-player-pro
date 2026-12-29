@@ -24,6 +24,7 @@ public final class Languages {
         final String chosen = PreferenceManager.getDefaultSharedPreferences(context)
                 .getString("languageAudio", Prefs.TRACK_DEVICE);
 
+        if (Prefs.TRACK_ORIGINAL.equals(chosen)) return new String[0];
         if (Prefs.TRACK_DEVICE.equals(chosen)) {
             for (final String language : Utils.getDeviceLanguages()) {
                 order.add(language);
@@ -62,6 +63,32 @@ public final class Languages {
         }
 
         return unique(order);
+    }
+
+    public static String preferredSubtitleFilter(final Context context, final boolean online) {
+        final android.content.SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        if (!prefs.getBoolean("showOnlyPreferredSubtitleLanguages", false)) return "";
+        final String order = prefs.getString("languageSubtitlePriority", "");
+        if (!online && !order.trim().isEmpty()) return order;
+        return prefs.getString("subtitleLanguage", "");
+    }
+
+    public static boolean matchesSubtitleFilter(final String filter, final String language) {
+        if (filter.isEmpty() || language == null || language.trim().isEmpty()) return false;
+        final String tag = subtitleTag(language);
+        for (final String preference : filter.trim().split("[,;\\s]+")) {
+            if (preference.isEmpty()) continue;
+            final String wanted = subtitleTag(preference);
+            if (tag.equalsIgnoreCase(wanted)) return true;
+            if (!wanted.contains("-") && !tag.contains("+") && !wanted.contains("+")
+                    && plain(tag).equalsIgnoreCase(plain(wanted))) return true;
+        }
+        return false;
+    }
+
+    private static String subtitleTag(final String language) {
+        return com.brouken.player.online.SubtitleLanguages.trackTag(language.trim().replace('_', '-'))
+                .replace("-orig", "");
     }
 
     // mpv matches the container's tag: usually 3 letters in Matroska, 2 in MP4

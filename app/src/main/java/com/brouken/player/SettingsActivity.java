@@ -282,10 +282,28 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     public static class HeadersList extends PreferenceFragmentCompat {
+        private final android.content.SharedPreferences.OnSharedPreferenceChangeListener preferencesChanged =
+                (preferences, key) -> {
+                    if (isAdded()) summarize();
+                };
 
         @Override
         public void onCreatePreferences(@Nullable final Bundle savedInstanceState, @Nullable final String rootKey) {
             setPreferencesFromResource(R.xml.settings_headers, rootKey);
+        }
+
+        @Override
+        public void onStart() {
+            super.onStart();
+            PreferenceManager.getDefaultSharedPreferences(requireContext())
+                    .registerOnSharedPreferenceChangeListener(preferencesChanged);
+        }
+
+        @Override
+        public void onStop() {
+            PreferenceManager.getDefaultSharedPreferences(requireContext())
+                    .unregisterOnSharedPreferenceChangeListener(preferencesChanged);
+            super.onStop();
         }
 
         @Override
@@ -311,6 +329,7 @@ public class SettingsActivity extends AppCompatActivity {
             final String audio = prefs.getString("languageAudio", Prefs.TRACK_DEVICE);
             set("header_audio", getString(R.string.set_hub_audio,
                     getString(Prefs.TRACK_DEFAULT.equals(audio) ? R.string.pref_language_track_default
+                            : Prefs.TRACK_ORIGINAL.equals(audio) ? R.string.pref_language_track_original
                             : Prefs.TRACK_DEVICE.equals(audio) ? R.string.pref_language_track_device
                             : R.string.pref_language_audio),
                     getString(prefs.getBoolean("volumeBoost", false) ? R.string.set_on : R.string.set_off)));
@@ -1412,6 +1431,7 @@ public class SettingsActivity extends AppCompatActivity {
             if (listPreferenceLanguageAudio != null) {
                 LinkedHashMap<String, String> entries = new LinkedHashMap<>();
                 entries.put(Prefs.TRACK_DEFAULT, getString(R.string.pref_language_track_default));
+                entries.put(Prefs.TRACK_ORIGINAL, getString(R.string.pref_language_track_original));
                 entries.put(Prefs.TRACK_DEVICE, getString(R.string.pref_language_track_device));
                 entries.putAll(getLanguages());
                 listPreferenceLanguageAudio.setEntries(entries.values().toArray(new String[0]));
@@ -1570,8 +1590,87 @@ public class SettingsActivity extends AppCompatActivity {
                     .getBoolean("convertDvToHdr10Plus", false));
         }
 
+        private void showMpvHdrPackage(Preference row, boolean supported, boolean installed) {
+            row.setVisible(com.brouken.player.mpv.MpvHdrEngine.isAvailable());
+            row.setEnabled(supported);
+            row.setSummary(!supported ? getString(R.string.pref_mpv_hdr_package_unsupported)
+                    : installed ? getString(R.string.pref_mpv_hdr_package_installed)
+                    : getString(R.string.pref_mpv_hdr_package_available,
+                            com.brouken.player.mpv.MpvHdrEngine.downloadMegabytes(),
+                            com.brouken.player.mpv.MpvHdrEngine.installedMegabytes()));
+            row.setOnPreferenceClickListener(preference -> {
+                if (installed) {
+                    new android.app.AlertDialog.Builder(requireContext())
+                            .setMessage(R.string.pref_mpv_hdr_package_remove)
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .setPositiveButton(R.string.pref_mpv_hdr_package_delete, (dialog, which) ->
+                                    changeMpvHdrPackage(row, true))
+                            .show();
+                } else {
+                    changeMpvHdrPackage(row, false);
+                }
+                return true;
+            });
+        }
+
+        private void changeMpvHdrPackage(Preference row, boolean remove) {
+            final android.content.Context context = requireContext().getApplicationContext();
+            final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+            row.setEnabled(false);
+            row.setSummary(R.string.pref_mpv_hdr_package_busy);
+            new Thread(() -> {
+                int message;
+                try {
+                    if (remove) {
+                        com.brouken.player.mpv.MpvHdrEngine.remove(context);
+                        message = R.string.pref_mpv_hdr_package_removed;
+                    } else {
+                        com.brouken.player.mpv.MpvHdrEngine.install(context, percent -> main.post(() -> {
+                            if (isAdded()) row.setSummary(percent == 100
+                                    ? getString(R.string.pref_mpv_hdr_package_busy)
+                                    : getString(R.string.pref_mpv_hdr_package_progress, percent));
+                        }));
+                        message = R.string.pref_mpv_hdr_package_added;
+                    }
+                } catch (java.io.IOException error) {
+                    Utils.log("Experimental mpv package: " + error);
+                    message = R.string.pref_mpv_hdr_package_failed;
+                }
+                final int result = message;
+                main.post(() -> {
+                    if (isAdded()) {
+                        applyEngineDependentState(PreferenceManager.getDefaultSharedPreferences(context)
+                                .getString("playbackEngine", "auto"));
+                    }
+                    Toast.makeText(context, result, Toast.LENGTH_SHORT).show();
+                });
+            }, "mpv-hdr-package").start();
+        }
+
         private void applyEngineDependentState(final String engine, final boolean hdrConversion) {
             final boolean media3 = !"mpv".equals(engine);
+            final boolean mpv = !"media3".equals(engine);
+            final Preference experiment = findPreference("mpvHdrPrototype");
+            if (experiment != null) {
+                final boolean supported = com.brouken.player.mpv.MpvHdrPrototype.isSupported(requireContext());
+                final boolean installed = com.brouken.player.mpv.MpvHdrEngine.isInstalled(requireContext());
+                final Preference packageRow = findPreference("mpvHdrPackage");
+                if (packageRow != null) showMpvHdrPackage(packageRow, supported, installed);
+                experiment.setVisible(com.brouken.player.BuildConfig.MPV_HDR_PROTOTYPE || installed);
+                experiment.setEnabled(mpv && supported && experiment.isVisible());
+                experiment.setSummary(mpv ? R.string.pref_mpv_hdr_prototype_summary
+                        : R.string.pref_mpv_hdr_media3_selected);
+                if (!installed && !com.brouken.player.BuildConfig.MPV_HDR_PROTOTYPE
+                        && experiment instanceof androidx.preference.SwitchPreferenceCompat) {
+                    ((androidx.preference.SwitchPreferenceCompat) experiment).setChecked(false);
+                }
+                final Preference brightness = findPreference("mpvHdrPrototypeBrightness");
+                if (brightness != null) brightness.setVisible(experiment.isVisible());
+                final Preference toneMapping = findPreference("mpvHdrPrototypeToneMapping");
+                if (toneMapping != null) toneMapping.setVisible(experiment.isVisible());
+                final Preference profile7 = findPreference("mpvHdrPrototypeProfile7");
+                if (profile7 != null) profile7.setVisible(experiment.isVisible());
+            }
             final boolean hdrSupported = media3 && findPreference("convertDvToHdr10Plus") != null
                     && com.brouken.player.dovi.DoviDeviceSupport.isDisplayHdr10Plus(requireContext())
                     && !com.brouken.player.dovi.DoviDeviceSupport.isDisplayDolbyVision(requireContext());

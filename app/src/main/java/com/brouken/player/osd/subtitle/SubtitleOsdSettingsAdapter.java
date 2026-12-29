@@ -65,6 +65,7 @@ public class SubtitleOsdSettingsAdapter extends OsdSettingsAdapter {
                 createPercentItem(R.string.subbox_text_see_through, com.brouken.player.SubtitleBox.PREF_TEXT_SEE_THROUGH,
                         look.textSeeThrough, com.brouken.player.SubtitleBox.TEXT_SEE_THROUGH_MAX),
                 createEmbeddedStylesItem(embeddedStyles),
+                createPreferredLanguagesItem(),
                 createCaptioningPreferenceItem(),
                 createOnlineSearchItem(),
                 createChangeTitleItem()
@@ -73,6 +74,16 @@ public class SubtitleOsdSettingsAdapter extends OsdSettingsAdapter {
 
     private static Drawable getDrawable(Context context, @DrawableRes int id) {
         return ResourcesCompat.getDrawable(context.getResources(), id, context.getTheme());
+    }
+
+    private OsdSettingsItem createPreferredLanguagesItem() {
+        final String key = "showOnlyPreferredSubtitleLanguages";
+        final android.content.SharedPreferences prefs =
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
+        return new BooleanOsdSettingsItem(context.getString(R.string.pref_subtitle_preferred_only),
+                context.getString(R.string.osd_item_boolean_true),
+                context.getString(R.string.osd_item_boolean_false), prefs.getBoolean(key, false),
+                (position, value) -> prefs.edit().putBoolean(key, value).apply(), this);
     }
 
     // depends on the engine; set before setInitialValues

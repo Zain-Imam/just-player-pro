@@ -110,6 +110,7 @@ public class Prefs {
 
     public static final String TRACK_DEFAULT = "default";
     public static final String TRACK_DEVICE = "device";
+    public static final String TRACK_ORIGINAL = "original";
 
     final Context mContext;
     final SharedPreferences mSharedPreferences;

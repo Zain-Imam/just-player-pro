@@ -25,14 +25,12 @@ final class Intro {
     private static final String PREF_SEEN = "introSeen";
 
     private static final int STYLE_CARD = 0;
-    // the cards with an Open settings button
-    private static final int KEY_CARD = 2;
     private static final int SETTINGS_CARD = 5;
 
     private static final int[] TITLES = {
             R.string.intro_style_title,
             R.string.intro_folders_title,
-            R.string.intro_key_title,
+            R.string.intro_network_title,
             R.string.intro_gestures_title,
             R.string.intro_holds_title,
             R.string.intro_settings_title,
@@ -41,7 +39,7 @@ final class Intro {
     private static final int[] BODIES = {
             0,
             R.string.intro_folders_body,
-            R.string.intro_key_body,
+            R.string.intro_network_body,
             R.string.intro_gestures_body,
             R.string.intro_holds_body,
             R.string.intro_settings_body,
@@ -50,7 +48,7 @@ final class Intro {
     private static final int[] PICTURES = {
             0,
             R.drawable.intro_recent,
-            R.drawable.intro_key,
+            R.drawable.ic_network_cloud,
             R.drawable.intro_gestures,
             R.drawable.intro_holds,
             R.drawable.intro_settings,
@@ -278,7 +276,7 @@ final class Intro {
             styles.setVisibility(choosing ? View.VISIBLE : View.GONE);
             colours.setVisibility(choosing ? View.VISIBLE : View.GONE);
             hint.setVisibility(choosing ? View.VISIBLE : View.GONE);
-            action.setVisibility(at == KEY_CARD || at == SETTINGS_CARD ? View.VISIBLE : View.GONE);
+            action.setVisibility(last ? View.VISIBLE : View.GONE);
             scroll.scrollTo(0, 0);
             if (dialog != null) {
                 final Button next = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
