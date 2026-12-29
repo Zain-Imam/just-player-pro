@@ -20,6 +20,8 @@ import java.util.regex.Pattern;
 public class LayoutVariantsTest {
 
     private static final Pattern ID = Pattern.compile("@\\+id/([A-Za-z0-9_]+)");
+    private static final Pattern INCLUDE = Pattern.compile("<include\\s[^>]*\\blayout=\"@layout/([A-Za-z0-9_]+)\"");
+    private static final Pattern FILM_VIEW = Pattern.compile("findViewById\\(R\\.id\\.(film_[A-Za-z0-9_]+)\\)");
 
     @Test
     public void everyVariantHasTheMainLayoutsViews() throws IOException {
@@ -45,12 +47,44 @@ public class LayoutVariantsTest {
         assertTrue("views missing from a layout variant: " + missing, missing.isEmpty());
     }
 
+    @Test
+    public void filmInfoLayoutsContainEveryBoundView() throws IOException {
+        final File res = new File("src/main/res");
+        final String activity = read(new File("src/main/java/com/brouken/player/FilmInfoActivity.java"));
+        final Set<String> required = new TreeSet<>();
+        final Matcher bindings = FILM_VIEW.matcher(activity);
+        while (bindings.find()) required.add(bindings.group(1));
+        for (String variant : new String[]{"layout", "layout-land"}) {
+            final File layout = new File(res, variant + "/activity_film_info.xml");
+            final Set<String> missing = new TreeSet<>(required);
+            missing.removeAll(ids(layout));
+            assertTrue(variant + " is missing Film Info views: " + missing, missing.isEmpty());
+        }
+    }
+
     private static Set<String> ids(final File file) throws IOException {
+        return ids(file, new TreeSet<>());
+    }
+
+    private static Set<String> ids(final File file, final Set<String> seen) throws IOException {
         final Set<String> ids = new TreeSet<>();
-        final Matcher matcher = ID.matcher(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
+        if (!seen.add(file.getCanonicalPath())) return ids;
+        final String layout = read(file);
+        final Matcher matcher = ID.matcher(layout);
         while (matcher.find()) {
             ids.add(matcher.group(1));
         }
+        final Matcher includes = INCLUDE.matcher(layout);
+        while (includes.find()) {
+            final String child = includes.group(1) + ".xml";
+            final File qualified = new File(file.getParentFile(), child);
+            final File fallback = new File(file.getParentFile().getParentFile(), "layout/" + child);
+            ids.addAll(ids(qualified.isFile() ? qualified : fallback, seen));
+        }
         return ids;
+    }
+
+    private static String read(final File file) throws IOException {
+        return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
     }
 }
