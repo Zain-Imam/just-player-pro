@@ -7,6 +7,8 @@ import android.net.Uri;
 import android.text.InputType;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.LruCache;
+import android.util.Pair;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -32,6 +34,10 @@ public final class NetworkBrowser {
 
     private final Activity activity;
     private final Play play;
+    private final List<Dialog> screens = new ArrayList<>();
+    private final LruCache<Pair<String, List<String>>, List<RemoteFiles.Entry>> folders = new LruCache<>(24);
+    private final LruCache<Pair<String, String>, Dlna.Listing> dlnaFolders = new LruCache<>(24);
+    private Runnable refreshServers;
 
     public NetworkBrowser(Activity activity, Play play) {
         this.activity = activity;
@@ -41,13 +47,7 @@ public final class NetworkBrowser {
     public void show() {
         List<Server> servers = new ArrayList<>();
         java.util.Map<String, Server> byId = new java.util.HashMap<>();
-        for (String id : Server.ids(activity)) {
-            try {
-                Server server = Server.load(activity, id);
-                servers.add(server);
-                byId.put(id, server);
-            } catch (Exception ignored) {}
-        }
+        List<Favourites> favourites = new ArrayList<>();
         Dialog dialog = new Dialog(activity);
         LinearLayout screen = screen(dialog, activity.getString(R.string.network_browser), dialog::dismiss);
         LinearLayout actions = new LinearLayout(activity);
@@ -56,31 +56,25 @@ public final class NetworkBrowser {
         androidx.appcompat.widget.AppCompatButton add = new androidx.appcompat.widget.AppCompatButton(activity);
         add.setText(R.string.network_add);
         add.setAllCaps(false);
-        add.setOnClickListener(view -> {
-            dialog.dismiss();
-            connect(null);
-        });
+        add.setOnClickListener(view -> connect(null));
         androidx.appcompat.widget.AppCompatButton discover = new androidx.appcompat.widget.AppCompatButton(activity);
         discover.setText(R.string.network_dlna_discover);
         discover.setAllCaps(false);
-        discover.setOnClickListener(view -> discoverDlna(dialog));
+        discover.setOnClickListener(view -> discoverDlna());
         actions.addView(discover, new LinearLayout.LayoutParams(0, -2, 1));
-        LinearLayout.LayoutParams addSize = new LinearLayout.LayoutParams(-2, -2);
+        LinearLayout.LayoutParams addSize = new LinearLayout.LayoutParams(0, -2, 1);
         addSize.setMarginStart(dp(8));
         actions.addView(add, addSize);
         screen.addView(actions, new LinearLayout.LayoutParams(-1, -2));
-        List<Favourites> favourites = Favourites.load(activity);
-        favourites.removeIf(item -> item.dlnaItem == null && !byId.containsKey(item.serverId));
-        int favouritesCount = favourites.size();
-        list(screen, () -> favouritesCount + servers.size(), (row, i) -> {
-            if (i < favouritesCount) {
+        BaseAdapter adapter = list(screen, () -> favourites.size() + servers.size(), (row, i) -> {
+            if (i < favourites.size()) {
                 Favourites item = favourites.get(i);
                 Server server = byId.get(item.serverId);
                 View link = label(row, item.entry.name, item.dlnaItem != null ? item.dlnaServer.name : server.label(),
                         item.entry.directory ? R.drawable.ic_folder_24dp : R.drawable.ic_movie_24dp,
                         () -> {
-                            if (item.dlnaItem != null) openDlnaEntry(dialog, item.dlnaServer, item.dlnaItem, this::show);
-                            else openEntry(dialog, server, item.path, item.entry);
+                            if (item.dlnaItem != null) openDlnaEntry(item.dlnaServer, item.dlnaItem);
+                            else openEntry(server, item.path, item.entry);
                         });
                 android.widget.ImageView star = new android.widget.ImageView(activity);
                 star.setImageResource(R.drawable.ic_pin_filled_24dp);
@@ -89,34 +83,43 @@ public final class NetworkBrowser {
                 starSize.setMarginEnd(dp(16));
                 row.addView(star, starSize);
                 link.setOnLongClickListener(view -> {
-                    favouriteMenu(dialog, item, this::show);
+                    favouriteMenu(item);
                     return true;
                 });
                 return;
             }
-            Server server = servers.get(i - favouritesCount);
+            Server server = servers.get(i - favourites.size());
             View item = label(row, server.label(), server.name.isEmpty() ? protocol(server)
                     : protocol(server) + "  " + server.address, R.drawable.ic_network_cloud, () -> {
-                dialog.dismiss();
-                browse(server, new ArrayList<>(), false);
+                browse(server, new ArrayList<>());
             });
             item.setOnLongClickListener(v -> {
-                reorder(dialog, server);
+                reorder(server);
                 return true;
             });
-            icon(row, R.drawable.ic_network_edit, R.string.network_edit, () -> {
-                dialog.dismiss();
-                connect(server);
-            });
-            icon(row, R.drawable.ic_delete_24dp_, R.string.network_remove, () -> {
-                dialog.dismiss();
-                remove(server);
-            });
+            icon(row, R.drawable.ic_network_edit, R.string.network_edit, () -> connect(server));
+            icon(row, R.drawable.ic_delete_24dp_, R.string.network_remove, () -> remove(server));
         });
+        refreshServers = () -> {
+            servers.clear();
+            byId.clear();
+            for (String id : Server.ids(activity)) {
+                try {
+                    Server server = Server.load(activity, id);
+                    servers.add(server);
+                    byId.put(id, server);
+                } catch (Exception ignored) {}
+            }
+            favourites.clear();
+            favourites.addAll(Favourites.load(activity));
+            favourites.removeIf(item -> item.dlnaItem == null && !byId.containsKey(item.serverId));
+            adapter.notifyDataSetChanged();
+        };
+        refreshServers.run();
         showScreen(dialog);
     }
 
-    private void reorder(Dialog browser, Server server) {
+    private void reorder(Server server) {
         List<String> ids = Server.ids(activity);
         int index = ids.indexOf(server.id);
         if (index < 0 || ids.size() < 2) return;
@@ -137,14 +140,14 @@ public final class NetworkBrowser {
         new AlertDialog.Builder(activity).setTitle(server.label())
                 .setItems(choices.toArray(new CharSequence[0]), (dialog, which) -> {
                     Server.move(activity, server.id, positions.get(which));
-                    browser.dismiss();
-                    show();
+                    notifyAction(R.string.network_server_moved);
+                    refreshServers.run();
                 }).show();
     }
 
-    private void discoverDlna(Dialog browser) {
+    private void discoverDlna() {
         AlertDialog wait = new AlertDialog.Builder(activity).setTitle(R.string.network_dlna_discover)
-                .setMessage(R.string.network_loading).setNegativeButton(android.R.string.cancel, null).show();
+                .setMessage(R.string.online_searching).setNegativeButton(android.R.string.cancel, null).show();
         Thread discovery = new Thread(() -> {
             try {
                 List<Dlna.Server> servers = Dlna.discover();
@@ -156,7 +159,6 @@ public final class NetworkBrowser {
                                 .setPositiveButton(android.R.string.ok, null).show();
                         return;
                     }
-                    browser.dismiss();
                     showDlnaServers(servers);
                 });
             } catch (Exception unavailable) {
@@ -169,18 +171,22 @@ public final class NetworkBrowser {
 
     private void showDlnaServers(List<Dlna.Server> servers) {
         Dialog dialog = new Dialog(activity);
-        dialog.setOnCancelListener(d -> show());
-        LinearLayout screen = screen(dialog, activity.getString(R.string.network_dlna),
-                () -> { dialog.dismiss(); show(); });
+        LinearLayout screen = screen(dialog, activity.getString(R.string.network_dlna), dialog::dismiss);
         list(screen, servers::size, (row, i) -> {
             Dlna.Server server = servers.get(i);
             label(row, server.name, server.control.host(), R.drawable.ic_network_cloud,
-                    () -> browseDlna(dialog, server, "0", server.name, () -> showDlnaServers(servers)));
+                    () -> browseDlna(server, "0", server.name));
         });
         showScreen(dialog);
     }
 
-    private void browseDlna(Dialog parent, Dlna.Server server, String id, String title, Runnable back) {
+    private void browseDlna(Dlna.Server server, String id, String title) {
+        final Pair<String, String> key = Pair.create(server.control.toString(), id);
+        final Dlna.Listing cached = dlnaFolders.get(key);
+        if (cached != null) {
+            showDlnaFolder(server, title, cached);
+            return;
+        }
         AlertDialog wait = new AlertDialog.Builder(activity).setTitle(title)
                 .setMessage(R.string.network_loading).setNegativeButton(android.R.string.cancel, null).show();
         Thread browser = new Thread(() -> {
@@ -189,8 +195,8 @@ public final class NetworkBrowser {
                 activity.runOnUiThread(() -> {
                     if (!visible(wait)) return;
                     wait.dismiss();
-                    parent.dismiss();
-                    showDlnaFolder(server, id, title, back, result);
+                    if (!result.partial) dlnaFolders.put(key, result);
+                    showDlnaFolder(server, title, result);
                 });
             } catch (Exception unavailable) {
                 activity.runOnUiThread(() -> dlnaFailed(wait));
@@ -200,11 +206,9 @@ public final class NetworkBrowser {
         browser.start();
     }
 
-    private void showDlnaFolder(Dlna.Server server, String id, String title, Runnable back,
-                                Dlna.Listing result) {
+    private void showDlnaFolder(Dlna.Server server, String title, Dlna.Listing result) {
         Dialog dialog = new Dialog(activity);
-        dialog.setOnCancelListener(d -> back.run());
-        LinearLayout screen = screen(dialog, title, () -> { dialog.dismiss(); back.run(); });
+        LinearLayout screen = screen(dialog, title, dialog::dismiss);
         if (result.partial || result.items.isEmpty()) {
             TextView status = new TextView(activity);
             status.setPadding(dp(20), dp(8), dp(20), dp(8));
@@ -214,21 +218,20 @@ public final class NetworkBrowser {
         list(screen, result.items::size, (row, i) -> {
             Dlna.Item item = result.items.get(i);
             View link = label(row, item.name, null, item.folder ? R.drawable.ic_folder_24dp : R.drawable.ic_movie_24dp,
-                    () -> openDlnaEntry(dialog, server, item, () -> showDlnaFolder(server, id, title, back, result)));
+                    () -> openDlnaEntry(server, item));
             link.setOnLongClickListener(view -> {
-                favouriteMenu(dialog, new Favourites(server, item), null);
+                favouriteMenu(new Favourites(server, item));
                 return true;
             });
         });
         showScreen(dialog);
     }
 
-    private void openDlnaEntry(Dialog dialog, Dlna.Server server, Dlna.Item item, Runnable back) {
+    private void openDlnaEntry(Dlna.Server server, Dlna.Item item) {
         if (item.folder) {
-            browseDlna(dialog, server, item.id, item.name, back);
+            browseDlna(server, item.id, item.name);
         } else {
-            dialog.dismiss();
-            play.open(Uri.parse(item.stream.toString()));
+            playFile(Uri.parse(item.stream.toString()));
         }
     }
 
@@ -309,11 +312,21 @@ public final class NetworkBrowser {
     }
 
     private void showScreen(Dialog dialog) {
+        screens.add(dialog);
+        dialog.setOnDismissListener(d -> screens.remove(dialog));
         dialog.show();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         }
+    }
+
+    private void playFile(Uri uri) {
+        for (int i = screens.size() - 1; i >= 0; i--) {
+            screens.get(i).dismiss();
+        }
+        screens.clear();
+        play.open(uri);
     }
 
     private void header(AlertDialog dialog, String title, Runnable back) {
@@ -405,10 +418,10 @@ public final class NetworkBrowser {
             }
         });
         AlertDialog dialog = new AlertDialog.Builder(activity).setView(scroll)
-                .setNegativeButton(android.R.string.cancel, (d, w) -> show())
+                .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.network_connect, null).create();
         header(dialog, activity.getString(existing == null ? R.string.network_add : R.string.network_edit),
-                () -> { dialog.dismiss(); show(); });
+                dialog::dismiss);
         dialog.show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             boolean dav = types.getSelectedItemPosition() == 0;
@@ -428,41 +441,74 @@ public final class NetworkBrowser {
             }
             Server server = new Server(existing == null ? UUID.randomUUID().toString() : existing.id, uri.toString(),
                     user.getText().toString(), password.getText().toString(), fingerprint, name.getText().toString());
-            dialog.dismiss();
-            browse(server, new ArrayList<>(), true);
+            loadFolder(server, java.util.Collections.emptyList(), R.string.network_connecting, entries -> {
+                server.save(activity);
+                invalidateFolders(server);
+                notifyAction(R.string.network_server_saved);
+                dialog.dismiss();
+                while (screens.size() > 1) {
+                    screens.remove(screens.size() - 1).dismiss();
+                }
+                refreshServers.run();
+            }, () -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick(), null);
         });
     }
 
-    private void browse(Server server, List<String> path, boolean save) {
+    private void browse(Server server, List<String> path) {
+        final Pair<String, List<String>> key = Pair.create(server.id, path);
+        final List<RemoteFiles.Entry> cached = folders.get(key);
+        if (cached != null) {
+            folder(server, path, cached);
+            return;
+        }
+        loadFolder(server, path, R.string.network_loading, entries -> {
+            folders.put(key, entries);
+            folder(server, path, entries);
+        },
+                () -> browse(server, path), () -> connect(server));
+    }
+
+    private void invalidateFolders(Server server) {
+        for (Pair<String, List<String>> key : folders.snapshot().keySet()) {
+            if (server.id.equals(key.first)) folders.remove(key);
+        }
+    }
+
+    private interface FolderLoaded {
+        void accept(List<RemoteFiles.Entry> entries) throws Exception;
+    }
+
+    private void loadFolder(Server server, List<String> path, int message, FolderLoaded loaded,
+                            Runnable retry, Runnable edit) {
         AlertDialog wait = new AlertDialog.Builder(activity).setTitle(server.label())
-                .setMessage(R.string.network_loading).setNegativeButton(android.R.string.cancel, (d, w) -> show()).show();
-        wait.setOnCancelListener(d -> show());
-        new Thread(() -> {
+                .setMessage(message).setNegativeButton(android.R.string.cancel, null).show();
+        Thread worker = new Thread(() -> {
             try (RemoteFiles files = new RemoteFiles(server, path)) {
                 List<RemoteFiles.Entry> entries = files.list();
                 activity.runOnUiThread(() -> {
                     if (!visible(wait)) return;
                     wait.dismiss();
                     try {
-                        if (save) server.save(activity);
-                        folder(server, path, entries);
-                    } catch (Exception e) { failure(server, path, save, e); }
+                        loaded.accept(entries);
+                    } catch (Exception e) { failure(e, retry, edit); }
                 });
             } catch (Exception e) {
                 activity.runOnUiThread(() -> {
                     if (!visible(wait)) return;
                     wait.dismiss();
-                    failure(server, path, save, e);
+                    failure(e, retry, edit);
                 });
             }
-        }, "network-list").start();
+        }, "network-list");
+        wait.setOnDismissListener(d -> worker.interrupt());
+        worker.start();
     }
 
     private boolean visible(AlertDialog dialog) {
         return !activity.isDestroyed() && !activity.isFinishing() && dialog.isShowing();
     }
 
-    private void failure(Server server, List<String> path, boolean save, Exception e) {
+    private void failure(Exception e, Runnable retry, Runnable edit) {
         String reason = e.getLocalizedMessage();
         if (e instanceof javax.net.ssl.SSLHandshakeException) {
             reason = "TLS verification failed. Check the server certificate, hostname and trusted CA.";
@@ -473,36 +519,38 @@ public final class NetworkBrowser {
         } else if (e instanceof com.jcraft.jsch.JSchException && String.valueOf(reason).toLowerCase(java.util.Locale.ROOT).contains("hostkey")) {
             reason = "SSH host key verification failed. Check the SHA256 fingerprint with the server administrator.";
         }
-        new AlertDialog.Builder(activity).setTitle(R.string.network_failed)
-                .setMessage(reason).setPositiveButton(R.string.network_retry, (d, w) -> browse(server, path, save))
-                .setNegativeButton(android.R.string.cancel, (d, w) -> show())
-                .setNeutralButton(R.string.network_edit, (d, w) -> connect(server)).show();
+        AlertDialog.Builder error = new AlertDialog.Builder(activity).setTitle(R.string.network_failed)
+                .setMessage(reason).setPositiveButton(R.string.network_retry, (d, w) -> retry.run())
+                .setNegativeButton(android.R.string.cancel, null);
+        if (edit != null) error.setNeutralButton(R.string.network_edit, (d, w) -> edit.run());
+        error.show();
+    }
+
+    private void notifyAction(int message) {
+        android.widget.Toast.makeText(activity, message, android.widget.Toast.LENGTH_SHORT).show();
     }
 
     private void remove(Server server) {
         new AlertDialog.Builder(activity).setTitle(R.string.network_remove).setMessage(server.label())
                 .setPositiveButton(R.string.delete_confirmation, (d, w) -> {
                     server.remove(activity);
+                    invalidateFolders(server);
                     Favourites.removeServer(activity, server.id);
-                    show();
+                    notifyAction(R.string.network_server_removed);
+                    refreshServers.run();
                 })
-                .setNegativeButton(android.R.string.cancel, (d, w) -> show()).show();
+                .setNegativeButton(android.R.string.cancel, null).show();
     }
 
     private void folder(Server server, List<String> path, List<RemoteFiles.Entry> entries) {
-        Runnable up = () -> {
-            if (path.isEmpty()) show();
-            else browse(server, new ArrayList<>(path.subList(0, path.size() - 1)), false);
-        };
         Dialog dialog = new Dialog(activity);
-        dialog.setOnCancelListener(d -> up.run());
         LinearLayout screen = screen(dialog, path.isEmpty() ? server.label() : path.get(path.size() - 1),
-                () -> { dialog.dismiss(); up.run(); });
-        showFolderEntries(dialog, screen, server, path, entries);
+                dialog::dismiss);
+        showFolderEntries(screen, server, path, new ArrayList<>(entries));
         showScreen(dialog);
     }
 
-    private void showFolderEntries(Dialog dialog, LinearLayout screen, Server server,
+    private void showFolderEntries(LinearLayout screen, Server server,
                                    List<String> path, List<RemoteFiles.Entry> entries) {
         LinearLayout controls = new LinearLayout(activity);
         controls.setGravity(Gravity.CENTER_VERTICAL);
@@ -514,7 +562,9 @@ public final class NetworkBrowser {
         search.setHint(R.string.network_search);
         controls.addView(search, new LinearLayout.LayoutParams(0, -2, 1));
         icon(controls, R.drawable.ic_manage_search_24dp, R.string.network_search_subfolders,
-                () -> searchSubfolders(dialog, server, path, entries, search.getText().toString().trim()));
+                () -> searchSubfolders(server, path, entries, search.getText().toString().trim()));
+        icon(controls, R.drawable.ic_playback_reset_24dp, R.string.network_refresh, () ->
+                reloadFolder(server, path, entries, search));
 
         TextView status = new TextView(activity);
         status.setGravity(Gravity.CENTER);
@@ -522,7 +572,7 @@ public final class NetworkBrowser {
         screen.addView(status);
         List<RemoteFiles.Entry> matches = new ArrayList<>(entries);
         BaseAdapter adapter = list(screen, matches::size, (row, i) ->
-                entryRow(row, dialog, server, path, matches.get(i), false));
+                entryRow(row, server, path, matches.get(i), false));
         updateSearchStatus(status, matches.isEmpty(), R.string.network_empty);
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -541,6 +591,15 @@ public final class NetworkBrowser {
         if (!com.brouken.player.Utils.isTvBox(activity)) screen.setFocusableInTouchMode(true);
     }
 
+    private void reloadFolder(Server server, List<String> path, List<RemoteFiles.Entry> entries, EditText search) {
+        loadFolder(server, path, R.string.network_loading, fresh -> {
+            folders.put(Pair.create(server.id, path), fresh);
+            entries.clear();
+            entries.addAll(fresh);
+            search.setText(search.getText().toString());
+        }, () -> reloadFolder(server, path, entries, search), () -> connect(server));
+    }
+
     private static void updateSearchStatus(TextView status, boolean visible, int message) {
         status.setText(message);
         status.setVisibility(visible ? View.VISIBLE : View.GONE);
@@ -556,7 +615,7 @@ public final class NetworkBrowser {
         }
     }
 
-    private void searchSubfolders(Dialog browser, Server server, List<String> root,
+    private void searchSubfolders(Server server, List<String> root,
                                   List<RemoteFiles.Entry> entries, String query) {
         if (query.isEmpty()) {
             android.widget.Toast.makeText(activity, R.string.network_search_enter,
@@ -613,21 +672,17 @@ public final class NetworkBrowser {
             activity.runOnUiThread(() -> {
                 if (!visible(wait)) return;
                 wait.dismiss();
-                browser.dismiss();
-                searchResults(server, root, entries, matches, limited);
+                searchResults(server, matches, limited);
             });
         }, "network-search");
         wait.setOnDismissListener(d -> search.interrupt());
         search.start();
     }
 
-    private void searchResults(Server server, List<String> root, List<RemoteFiles.Entry> entries,
-                               List<Favourites> matches, boolean partial) {
+    private void searchResults(Server server, List<Favourites> matches, boolean partial) {
         Dialog dialog = new Dialog(activity);
-        Runnable back = () -> folder(server, root, entries);
-        dialog.setOnCancelListener(d -> back.run());
         LinearLayout screen = screen(dialog, activity.getString(R.string.home_section_results),
-                () -> { dialog.dismiss(); back.run(); });
+                dialog::dismiss);
         if (partial || matches.isEmpty()) {
             TextView status = new TextView(activity);
             status.setPadding(dp(20), dp(8), dp(20), dp(8));
@@ -637,44 +692,41 @@ public final class NetworkBrowser {
         }
         list(screen, matches::size, (row, i) -> {
             Favourites match = matches.get(i);
-            entryRow(row, dialog, server, match.path, match.entry, true);
+            entryRow(row, server, match.path, match.entry, true);
         });
         showScreen(dialog);
     }
 
-    private void entryRow(LinearLayout row, Dialog dialog, Server server,
+    private void entryRow(LinearLayout row, Server server,
                           List<String> path, RemoteFiles.Entry entry, boolean showPath) {
         String details = showPath ? android.text.TextUtils.join("/", path)
                 : entry.directory || entry.size < 0 ? null
                 : android.text.format.Formatter.formatFileSize(activity, entry.size);
         View link = label(row, entry.name, details,
                 entry.directory ? R.drawable.ic_folder_24dp : R.drawable.ic_movie_24dp,
-                () -> openEntry(dialog, server, path, entry));
+                () -> openEntry(server, path, entry));
         link.setOnLongClickListener(view -> {
-            favouriteMenu(dialog, new Favourites(server.id, path, entry), null);
+            favouriteMenu(new Favourites(server.id, path, entry));
             return true;
         });
     }
 
-    private void favouriteMenu(Dialog browser, Favourites item, Runnable refresh) {
+    private void favouriteMenu(Favourites item) {
         boolean added = item.contains(activity);
         new AlertDialog.Builder(activity).setTitle(item.entry.name)
                 .setItems(new CharSequence[]{activity.getText(added
                         ? R.string.network_unfavourite : R.string.network_favourite)}, (d, which) -> {
                     item.set(activity, !added);
-                    if (refresh != null) {
-                        browser.dismiss();
-                        refresh.run();
-                    }
+                    notifyAction(added ? R.string.home_unpinned : R.string.home_pinned);
+                    refreshServers.run();
                 }).show();
     }
 
-    private void openEntry(Dialog dialog, Server server, List<String> path, RemoteFiles.Entry entry) {
-        dialog.dismiss();
+    private void openEntry(Server server, List<String> path, RemoteFiles.Entry entry) {
         if (entry.directory) {
             List<String> next = new ArrayList<>(path);
             next.add(entry.name);
-            browse(server, next, false);
+            browse(server, next);
         } else {
             open(server, path, entry);
         }
@@ -683,14 +735,12 @@ public final class NetworkBrowser {
     private void open(Server server, List<String> path, RemoteFiles.Entry entry) {
         final boolean dav = "http".equals(server.root.getScheme()) || "https".equals(server.root.getScheme());
         if (!dav && entry.size > 0) {
-            play.open(NetworkProvider.file(activity, server, path, entry));
+            playFile(NetworkProvider.file(activity, server, path, entry));
             return;
         }
         AlertDialog wait = new AlertDialog.Builder(activity).setTitle(entry.name)
-                .setMessage(R.string.network_opening_file).setNegativeButton(android.R.string.cancel,
-                        (d, w) -> browse(server, path, false)).show();
-        wait.setOnCancelListener(d -> browse(server, path, false));
-        new Thread(() -> {
+                .setMessage(R.string.network_opening_file).setNegativeButton(android.R.string.cancel, null).show();
+        Thread worker = new Thread(() -> {
             List<String> filePath = new ArrayList<>(path);
             filePath.add(entry.name);
             final long length;
@@ -700,7 +750,7 @@ public final class NetworkBrowser {
                 activity.runOnUiThread(() -> {
                     if (visible(wait)) {
                         wait.dismiss();
-                        failure(server, path, false, error);
+                        failure(error, () -> open(server, path, entry), () -> connect(server));
                     }
                 });
                 return;
@@ -710,9 +760,11 @@ public final class NetworkBrowser {
             activity.runOnUiThread(() -> {
                 if (visible(wait)) {
                     wait.dismiss();
-                    play.open(uri);
+                    playFile(uri);
                 }
             });
-        }, "network-file-size").start();
+        }, "network-file-size");
+        wait.setOnDismissListener(d -> worker.interrupt());
+        worker.start();
     }
 }
