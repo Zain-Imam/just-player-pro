@@ -85,8 +85,11 @@ public final class FilmPanel {
         next.setVisibility(upNext == null ? View.GONE : View.VISIBLE);
         column.addView(next);
 
+        final TextView castHeading = text(activity, activity.getString(R.string.film_cast), 14, true);
+        castHeading.setPadding(0, Math.round(14 * density), 0, Math.round(6 * density));
+        castHeading.setVisibility(View.GONE);
+        column.addView(castHeading);
         final TextView cast = text(activity, "", 14, false);
-        cast.setPadding(0, Math.round(14 * density), 0, 0);
         cast.setAlpha(0.85f);
         cast.setVisibility(View.GONE);
         column.addView(cast);
@@ -122,7 +125,6 @@ public final class FilmPanel {
         }
         scroll.requestFocus();
 
-        // the rest arrives when TMDB and MDBList answer; the panel never waits
         final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
         if (identity.isSeries && identity.season != null && identity.episode != null) {
             WORKER.execute(() -> {
@@ -161,7 +163,8 @@ public final class FilmPanel {
                     }
                 }
                 if (people.length() > 0) {
-                    cast.setText(activity.getString(R.string.film_cast) + "\n" + people);
+                    cast.setText(people);
+                    castHeading.setVisibility(View.VISIBLE);
                     cast.setVisibility(View.VISIBLE);
                 }
             });

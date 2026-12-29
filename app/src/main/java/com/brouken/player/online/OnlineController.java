@@ -733,7 +733,6 @@ public final class OnlineController {
         if (autoMatch == null) {
             autoMatch = new AutoMatch(new MatchTmdb.Service(context), new MatchTmdb.DiskCache(context));
         }
-        // the setting can change between films
         autoMatch.useAnime(AniList.wanted(context) ? aniList : null);
         return autoMatch;
     }
@@ -949,18 +948,33 @@ public final class OnlineController {
 
     // the first row reopens the title search
     private void showResults(final Activity activity, final List<Subtitles.Result> results) {
+        showResults(activity, results, false);
+    }
+
+    private void showResults(final Activity activity, final List<Subtitles.Result> results, boolean showAll) {
+        final String filter = showAll ? "" : com.brouken.player.Languages.preferredSubtitleFilter(context, true);
+        final List<Subtitles.Result> preferred = new ArrayList<>();
+        for (final Subtitles.Result result : results) {
+            if (com.brouken.player.Languages.matchesSubtitleFilter(filter, result.language)) preferred.add(result);
+        }
+        final boolean filtered = !preferred.isEmpty() && preferred.size() < results.size();
+        final List<Subtitles.Result> visible = filtered ? preferred : results;
         final List<ListPicker.Row> rows = new ArrayList<>();
         rows.add(new SearchAgainRow(context.getString(R.string.online_search_again),
                 context.getString(R.string.online_search_again_detail)));
-        rows.addAll(results);
+        if (filtered) rows.add(new SearchAgainRow(context.getString(R.string.subtitle_show_all), null));
+        final int resultStart = rows.size();
+        rows.addAll(visible);
 
-        ListPicker.show(activity, results.size() + " subtitles", rows,
+        ListPicker.show(activity, visible.size() + " subtitles", rows,
                 index -> {
                     if (index == 0) {
                         searchSubtitles(activity, true);
-                        return;
+                    } else if (index < resultStart) {
+                        showResults(activity, results, true);
+                    } else {
+                        downloadAndLoad(activity, visible.get(index - resultStart));
                     }
-                    downloadAndLoad(activity, results.get(index - 1));
                 });
     }
 
