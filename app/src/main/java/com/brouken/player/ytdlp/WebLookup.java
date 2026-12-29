@@ -58,7 +58,7 @@ public final class WebLookup {
         return dot < 0 || !MEDIA_ENDINGS.contains(path.substring(dot + 1).toLowerCase(Locale.ROOT));
     }
 
-    public WebLookup(final Context context, final Uri uri, final Done done) {
+    public WebLookup(final Context context, final Uri uri, final boolean refresh, final Done done) {
         this.uri = uri;
         final Context app = context.getApplicationContext();
         final Handler main = new Handler(Looper.getMainLooper());
@@ -66,10 +66,21 @@ public final class WebLookup {
             WebVideo video = null;
             WebVideo.Failure failure = null;
             if (WebVideo.isYouTube(uri) || isVideoSite(uri) || isPage(uri)) {
-                try {
-                    video = WebVideo.resolve(app, uri, process);
-                } catch (WebVideo.Failure e) {
-                    failure = e;
+                for (int attempt = 0; attempt < 2 && !cancelled; attempt++) {
+                    try {
+                        video = WebVideo.resolve(app, uri, refresh, process);
+                        failure = null;
+                        break;
+                    } catch (WebVideo.Failure e) {
+                        failure = e;
+                        if (attempt != 0 || e.kind != WebVideo.Failure.NETWORK || cancelled) break;
+                        try {
+                            Thread.sleep(1_500);
+                        } catch (InterruptedException ignored) {
+                            Thread.currentThread().interrupt();
+                            break;
+                        }
+                    }
                 }
             }
             final WebVideo found = video;

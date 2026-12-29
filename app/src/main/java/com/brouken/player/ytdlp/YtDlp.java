@@ -312,6 +312,9 @@ public final class YtDlp {
         if (running != null) {
             running.set(process);
         }
+        if (Thread.currentThread().isInterrupted()) {
+            process.destroy();
+        }
         final ByteArrayOutputStream err = new ByteArrayOutputStream();
         final Thread errors = new Thread(() -> {
             try (InputStream in = process.getErrorStream()) {
@@ -320,33 +323,42 @@ public final class YtDlp {
             }
         }, "yt-dlp errors");
         errors.start();
+        final java.util.concurrent.atomic.AtomicBoolean timedOut = new java.util.concurrent.atomic.AtomicBoolean();
         final Thread timer = new Thread(() -> {
             try {
                 Thread.sleep(timeoutMs);
+                timedOut.set(true);
                 process.destroy();
             } catch (InterruptedException ignored) {
             }
         }, "yt-dlp timeout");
         timer.start();
-        final byte[] out;
-        try (InputStream in = process.getInputStream()) {
-            out = readAll(in);
-        }
-        int code;
         try {
-            code = process.waitFor();
-            errors.join(2000);
-        } catch (InterruptedException e) {
+            final byte[] out;
+            try (InputStream in = process.getInputStream()) {
+                out = readAll(in);
+            }
+            int code;
+            try {
+                code = process.waitFor();
+                errors.join(2000);
+            } catch (InterruptedException e) {
+                process.destroy();
+                Thread.currentThread().interrupt();
+                code = -1;
+            }
+            if (timedOut.get()) throw new java.net.SocketTimeoutException("Website lookup timed out");
+            return new Result(code, new String(out, "UTF-8"), err.toString("UTF-8"));
+        } catch (IOException e) {
             process.destroy();
-            Thread.currentThread().interrupt();
-            code = -1;
+            if (timedOut.get()) throw new java.net.SocketTimeoutException("Website lookup timed out");
+            throw e;
         } finally {
             timer.interrupt();
             if (running != null) {
                 running.compareAndSet(process, null);
             }
         }
-        return new Result(code, new String(out, "UTF-8"), err.toString("UTF-8"));
     }
 
     static String quickJs(final Context context) {

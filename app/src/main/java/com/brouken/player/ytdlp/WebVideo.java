@@ -114,6 +114,7 @@ public final class WebVideo {
         public static final int NETWORK = 3;
         public static final int OTHER = 4;
         public static final int DRM = 5;
+        public static final int REGION = 6;
 
         public final int kind;
 
@@ -145,9 +146,24 @@ public final class WebVideo {
     private long usableUntil = android.os.SystemClock.elapsedRealtime() + Lookups.KEEP_MS;
 
     private static final long BOT_PAUSE_MS = 5 * 60 * 1000L;
-    private static volatile long botCheckAt;
     @Nullable
-    private static volatile Failure botCheck;
+    private static volatile BotPause botPause;
+
+    static final class BotPause {
+        final String page;
+        final long started;
+        final Failure failure;
+
+        BotPause(final String page, final Failure failure, final long started) {
+            this.page = page;
+            this.failure = failure;
+            this.started = started;
+        }
+
+        boolean applies(final String requestedPage, final boolean refresh, final long now) {
+            return !refresh && page.equals(requestedPage) && now - started < BOT_PAUSE_MS;
+        }
+    }
 
     public boolean fresh() {
         return android.os.SystemClock.elapsedRealtime() < usableUntil;
@@ -211,10 +227,10 @@ public final class WebVideo {
         Lookups.forget(context, page.toString());
     }
 
-    public static WebVideo resolve(final Context context, final Uri page,
+    public static WebVideo resolve(final Context context, final Uri page, final boolean refresh,
                                    final AtomicReference<Process> running) throws Failure {
         // a kept answer whose links still work: the site isn't asked again
-        final String kept = Lookups.read(context, page.toString());
+        final String kept = refresh ? null : Lookups.read(context, page.toString());
         if (kept != null) {
             final WebVideo video = parse(context, page, kept);
             if (video != null && !video.choices.isEmpty() && !video.live) {
@@ -223,23 +239,26 @@ public final class WebVideo {
             }
         }
         // after YouTube's "not a bot" check, asking again at once only keeps the block going
-        final Failure paused = botCheck;
-        if (paused != null && isYouTube(page)
-                && android.os.SystemClock.elapsedRealtime() - botCheckAt < BOT_PAUSE_MS) {
-            throw new Failure(paused.kind, paused.getMessage());
+        final String youtubePage = youTubePlace(page);
+        final String pauseKey = youtubePage == null ? page.toString() : youtubePage;
+        final BotPause paused = botPause;
+        if (paused != null && paused.applies(pauseKey, refresh, android.os.SystemClock.elapsedRealtime())) {
+            throw new Failure(paused.failure.kind, paused.failure.getMessage());
         }
         final List<String> args = new ArrayList<>(Arrays.asList("--ignore-config", "--no-progress",
-                "--playlist-items", "1", "--socket-timeout", "20", "-J"));
+                "--playlist-items", "1", "--socket-timeout", "30", "-J"));
         // a watch link with &list= is its own video; the list is read apart, for the queue
         if (isYouTube(page)) {
             args.add("--no-playlist");
         }
         YtDlp.Result result = run(context, args, page, running);
         WebVideo video = result.exitCode == 0 ? parse(context, page, result.out) : null;
+        final Failure failure = failure(result);
         // YouTube may need its JavaScript solved, which is slower, so only when plain fails; not after a
         // bot check, which JavaScript doesn't answer and asking again only prolongs
         if ((video == null || video.choices.isEmpty()) && isYouTube(page) && YtDlp.hasQuickJs(context)
                 && !result.err.toLowerCase(Locale.ROOT).contains("not a bot")
+                && failure.kind != Failure.REGION && failure.kind != Failure.NETWORK
                 && !Thread.currentThread().isInterrupted()) {
             args.add(0, "quickjs:" + YtDlp.quickJs(context));
             args.add(0, "--js-runtimes");
@@ -254,10 +273,9 @@ public final class WebVideo {
             keep(context, page, result.out, video);
             return ready(context, video);
         }
-        final Failure failure = failure(result);
-        if (isYouTube(page) && result.err.toLowerCase(Locale.ROOT).contains("not a bot")) {
-            botCheckAt = android.os.SystemClock.elapsedRealtime();
-            botCheck = failure;
+        if (isYouTube(page) && failure.kind != Failure.REGION && !Thread.currentThread().isInterrupted()
+                && result.err.toLowerCase(Locale.ROOT).contains("not a bot")) {
+            botPause = new BotPause(pauseKey, failure, android.os.SystemClock.elapsedRealtime());
         }
         // Vimeo's pages want a login now, its player links do not
         final Uri player = vimeoPlayer(page);
@@ -355,11 +373,12 @@ public final class WebVideo {
         try {
             return YtDlp.run(context, all, 120_000, running);
         } catch (IOException e) {
-            throw new Failure(Failure.OTHER, String.valueOf(e.getMessage()));
+            throw new Failure(e instanceof java.net.SocketTimeoutException ? Failure.NETWORK : Failure.OTHER,
+                    String.valueOf(e.getMessage()));
         }
     }
 
-    private static Failure failure(final YtDlp.Result result) {
+    static Failure failure(final YtDlp.Result result) {
         String error = "";
         for (final String line : result.err.split("\n")) {
             if (line.startsWith("ERROR:")) {
@@ -374,11 +393,16 @@ public final class WebVideo {
         if (error.isEmpty()) {
             // yt-dlp answered, but with nothing a player can open
             kind = Failure.UNSUPPORTED;
+        } else if (lower.contains("not available in your country") || lower.contains("not available in your region")
+                || lower.contains("not made this video available in your country")
+                || lower.contains("geo-restricted") || lower.contains("geo restricted")) {
+            kind = Failure.REGION;
         } else if (lower.contains("sign in") || lower.contains("log in") || lower.contains("login")
                 || lower.contains("--cookies") || lower.contains("private") || lower.contains("members")
                 || lower.contains("registered users") || lower.contains("account")) {
             kind = Failure.LOGIN;
-        } else if (lower.contains("unsupported url") || lower.contains("no video formats")
+        } else if (lower.contains("http error 404") || lower.contains("http error 410")
+                || lower.contains("unsupported url") || lower.contains("no video formats")
                 || lower.contains("no video could be found")) {
             kind = Failure.UNSUPPORTED;
         } else if (lower.contains("unable to download") || lower.contains("timed out")
@@ -1228,6 +1252,8 @@ public final class WebVideo {
     public MediaSource.Factory sources(final Context context, final ExtractorsFactory extractors,
                                        final SubtitleParser.Factory subtitles) {
         final DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
+                .setConnectTimeoutMs(20_000)
+                .setReadTimeoutMs(35_000)
                 .setAllowCrossProtocolRedirects(true);
         for (final Map.Entry<String, String> header : headers.entrySet()) {
             if ("User-Agent".equalsIgnoreCase(header.getKey())) {
