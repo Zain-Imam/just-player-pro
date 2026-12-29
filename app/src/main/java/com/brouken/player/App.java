@@ -34,6 +34,7 @@ public final class App extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        com.brouken.player.mpv.MpvHdrEngine.recoverStartup(this);
         AppLanguage.start(this);
         ImageCache.init(this);
         Showcase.start(this);
