@@ -68,6 +68,11 @@
             app:title="@string/set_clock_format"
             app:useSimpleSummaryProvider="true" />
 
+        <SwitchPreferenceCompat
+            app:key="showPlaybackEndsAt"
+            app:defaultValue="false"
+            app:title="@string/pref_playback_ends_at" />
+
         <com.brouken.player.PictureListPreference
             app:key="batteryMode"
             app:choiceDescriptions="@array/battery_mode_descriptions"
@@ -330,7 +335,7 @@
             app:key="languageAudioPriority"
             app:defaultValue=""
             app:dialogMessage="@string/pref_language_priority_hint"
-            app:summary="@string/pref_language_audio_priority_summary"
+            app:summary="@string/pref_language_priority_hint"
             app:title="@string/pref_language_audio_priority" />
 
         <SwitchPreferenceCompat
@@ -410,8 +415,20 @@
             app:key="languageSubtitlePriority"
             app:defaultValue=""
             app:dialogMessage="@string/pref_language_priority_hint"
-            app:summary="@string/pref_language_subtitle_priority_summary"
+            app:summary="@string/pref_language_priority_hint"
             app:title="@string/pref_language_subtitle_priority" />
+
+        <SwitchPreferenceCompat
+            app:key="showOnlyPreferredSubtitleLanguages"
+            app:defaultValue="false"
+            app:title="@string/pref_subtitle_preferred_only"
+            app:summary="@string/pref_subtitle_preferred_only_summary" />
+
+        <SwitchPreferenceCompat
+            app:key="subtitlesOffByDefault"
+            app:defaultValue="false"
+            app:title="@string/pref_subtitles_off_by_default"
+            app:summary="@string/pref_subtitles_off_by_default_summary" />
 
         <SwitchPreferenceCompat
             app:key="subtitleAutoSearch"
@@ -801,6 +818,47 @@
             app:singleLineTitle="false"
             app:title="@string/pref_dv_hdr10_plus"
             app:summary="@string/pref_dv_hdr10_plus_summary" />
+
+        <Preference
+            app:key="mpvHdrPackage"
+            app:isPreferenceVisible="false"
+            app:singleLineTitle="false"
+            app:title="@string/pref_mpv_hdr_package" />
+
+        <SwitchPreferenceCompat
+            app:key="mpvHdrPrototype"
+            app:defaultValue="false"
+            app:isPreferenceVisible="false"
+            app:title="@string/pref_mpv_hdr_prototype"
+            app:summary="@string/pref_mpv_hdr_prototype_summary" />
+
+        <SeekBarPreference
+            android:min="203"
+            android:max="500"
+            app:defaultValue="203"
+            app:key="mpvHdrPrototypeBrightness"
+            app:dependency="mpvHdrPrototype"
+            app:isPreferenceVisible="false"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true"
+            app:title="@string/pref_mpv_hdr_brightness" />
+
+        <SwitchPreferenceCompat
+            app:key="mpvHdrPrototypeToneMapping"
+            app:defaultValue="false"
+            app:dependency="mpvHdrPrototype"
+            app:isPreferenceVisible="false"
+            app:title="@string/pref_mpv_hdr_tone_mapping" />
+
+        <ListPreference
+            app:key="mpvHdrPrototypeProfile7"
+            app:defaultValue="auto"
+            app:dependency="mpvHdrPrototype"
+            app:entries="@array/mpv_hdr_profile7_entries"
+            app:entryValues="@array/mpv_hdr_profile7_values"
+            app:isPreferenceVisible="false"
+            app:title="@string/pref_mpv_hdr_profile7"
+            app:useSimpleSummaryProvider="true" />
 
     </PreferenceScreen>
 

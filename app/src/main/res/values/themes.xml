@@ -73,6 +73,18 @@
         <item name="android:clickable">true</item>
     </style>
 
+    <style name="FilmInfoAction" parent="FilmInfoButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+    </style>
+
     <style name="PanelAnimation" parent="">
         <item name="android:windowEnterAnimation">@anim/panel_in</item>
         <item name="android:windowExitAnimation">@anim/panel_out</item>

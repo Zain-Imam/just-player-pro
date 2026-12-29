@@ -207,8 +207,8 @@
     <string name="intro_style_title">به سلیقه خودتان</string>
     <string name="intro_style_hint">هر زمان در تنظیمات › ظاهر می‌توانید این‌ها را تغییر دهید.</string>
     <string name="intro_settings_title">بقیه چیزها در تنظیمات است</string>
-    <string name="intro_settings_body">چرخ‌دنده بالای صفحه اصلی، تنظیمات را باز می‌کند: زیرنویس و زبان‌ها، صدا، اشاره‌ها، صفحه اصلی، اطلاعات آنلاین و موارد دیگر، در ده گروه. گزینه‌ای که آنچه را می‌بینید تغییر می‌دهد، تصویر کوچکی از آن نشان می‌دهد.\n\nدنبال چیزی هستید؟ جستجو هر تنظیمی را با نامش پیدا می‌کند.</string>
-    <string name="intro_settings_body_tv">چرخ‌دنده بالای صفحه اصلی، تنظیمات را باز می‌کند: زیرنویس و زبان‌ها، صدا، اشاره‌ها، صفحه اصلی، اطلاعات آنلاین و موارد دیگر، در ده گروه. گزینه‌ای که آنچه را می‌بینید تغییر می‌دهد، تصویر کوچکی از آن نشان می‌دهد.</string>
+    <string name="intro_settings_body">• پیش‌فرض‌های صدا، زیرنویس و پخش را انتخاب کنید.\n• کنترل‌ها و ظاهر پخش‌کننده را تغییر دهید.\n• خدمات آنلاین و پشتیبان‌گیری را تنظیم کنید.</string>
+    <string name="intro_settings_body_tv">• پیش‌فرض‌های صدا، زیرنویس و پخش را انتخاب کنید.\n• کنترل‌ها و ظاهر پخش‌کننده را تغییر دهید.\n• خدمات آنلاین و پشتیبان‌گیری را تنظیم کنید.</string>
     <string name="intro_open_settings">باز کردن تنظیمات</string>
     <string name="intro_folders_title">فیلم‌ها و پوشه‌های شما</string>
     <string name="intro_folders_body">بخش «اخیر» در بالا آنچه را پخش کرده‌اید و جایی را که متوقف شده‌اید نگه می‌دارد. با لمس طولانی یک فیلم، آن را سنجاق کنید، از اول پخش کنید، اطلاعاتش را ببینید یا حذفش کنید.\n\nدر پایین، پوشه‌هایی هستند که ویدیو دارند. به یکی ستاره بدهید تا در بالا بماند. نوار بالا همه فایل‌ها را با نام جستجو می‌کند و به چهار روش مرتب می‌کند.</string>
@@ -296,7 +296,7 @@
     <string name="pref_language_audio_priority_summary">پیش از پیش‌فرض امتحان می‌شود</string>
     <string name="pref_language_subtitle_priority">ترتیب زبان‌ها</string>
     <string name="pref_language_subtitle_priority_summary">پیش از زبان جستجو امتحان می‌شود</string>
-    <string name="pref_language_priority_hint">زبان‌ها با ویرگول جدا شوند، بهترین اول — مثلاً: jpn, eng, spa. اولین زبانی که واقعاً در فایل باشد، پخش می‌شود.</string>
+    <string name="pref_language_priority_hint">زبان‌ها با ویرگول جدا شوند، بهترین اول — مثلاً: en (eng), jpn, spa. اولین زبانی که واقعاً در فایل باشد، پخش می‌شود.</string>
     <string name="pref_check_all">آزمایش کلیدها و افزونه‌ها</string>
     <string name="pref_check_all_summary">از هر سرویس می‌پرسد که آیا هنوز پاسخ می‌دهد</string>
     <string name="pref_checking_all">در حال بررسی…</string>
@@ -381,7 +381,6 @@
     <string name="osd_item_boolean_true">روشن</string>
     <string name="osd_item_boolean_false">خاموش</string>
     <string name="osd_sleep_title">زمان‌سنج خواب</string>
-    <string name="osd_brightness_title">روشنایی</string>
     <string name="osd_sleep_off">خاموش</string>
     <string name="osd_sleep_end">پایان فایل</string>
     <string name="osd_sleep_minutes">%1$d دقیقه</string>
@@ -686,4 +685,23 @@
     <string name="playback_offline">اتصال شبکه برقرار نیست</string>
     <string name="playback_connection_failed">دسترسی به ویدیو ممکن نیست</string>
     <string name="playback_connection_help">اتصال اینترنت یا سرور رسانه را بررسی کنید و دوباره ویدیو را باز کنید.</string>
+    <string name="pref_subtitle_preferred_only">فقط زبان‌های ترجیحی زیرنویس را نشان بده</string>
+    <string name="pref_subtitle_preferred_only_summary">از ترتیب زبان‌ها برای جریان‌ها و از زبان جستجو برای نتایج آنلاین استفاده کن. اگر مورد مطابقی نبود، همه را نشان بده.</string>
+    <string name="subtitle_show_all">نمایش همه زیرنویس‌ها</string>
+    <string name="pref_playback_ends_at">نمایش زمان تقریبی پایان</string>
+    <string name="playback_ends_at">پایان در %1$s</string>
+    <string name="network_server_saved">سرور ذخیره شد</string>
+    <string name="network_server_removed">سرور حذف شد</string>
+    <string name="network_server_moved">سرور جابه‌جا شد</string>
+    <string name="intro_network_title">پخش از شبکه</string>
+    <string name="intro_network_body">برای مرور DLNA، WebDAV، SMB، SFTP و FTP سرورهای شبکه را باز کنید. فایل‌ها و پوشه‌ها را به علاقه‌مندی‌ها اضافه کنید.</string>
+    <string name="pref_language_track_original">صدای اصلی (اگر مشخص شده باشد)</string>
+    <string name="engine_fallback_bundled_mpv">برای این ویدیو به mpv داخلی تغییر یافت</string>
+    <string name="network_connecting">در حال اتصال…</string>
+    <string name="network_refresh">تازه‌سازی پوشه</string>
+    <string name="pref_mpv_hdr_media3_selected">در دستگاه‌های پشتیبانی‌شده با حالت خودکار یا mpv در دسترس است.</string>
+    <string name="pref_subtitles_off_by_default">شروع پخش بدون زیرنویس</string>
+    <string name="pref_subtitles_off_by_default_summary">ویدیوهای جدید بدون زیرنویس پخش می‌شوند. انتخاب‌های ذخیره‌شده برای فیلم یا سریال همچنان اعمال می‌شوند.</string>
+    <string name="playback_stream_unresponsive">پخش جریانی پاسخ نمی‌دهد</string>
+    <string name="playback_stream_retry_help">وقتی اتصال بهتر شد، دوباره امتحان کنید.</string>
 </resources>

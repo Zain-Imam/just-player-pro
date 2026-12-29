@@ -226,6 +226,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="18dp"
                     android:text="@string/film_cast"
+                    android:textStyle="bold"
                     android:textColor="?android:attr/textColorSecondary"
                     android:textSize="13sp"
                     android:visibility="gone" />
@@ -235,7 +236,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="-20dp"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="12dp"
                     android:layout_marginEnd="-20dp"
                     android:clipToPadding="false"
                     android:paddingStart="14dp"
@@ -290,23 +291,7 @@
                     android:textSize="14sp"
                     android:visibility="gone" />
 
-                <TextView
-                    android:id="@+id/film_copy_link"
-                    style="@style/FilmInfoButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="14dp"
-                    android:text="@string/film_copy_link"
-                    android:visibility="gone" />
 
-                <TextView
-                    android:id="@+id/film_copy_protected_link"
-                    style="@style/FilmInfoButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/film_copy_protected_link"
-                    android:visibility="gone" />
 
                 <!-- films on this device: what their Recent card shows -->
                 <LinearLayout
@@ -349,21 +334,8 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/film_change"
-                    style="@style/FilmInfoButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="22dp" />
 
-                <TextView
-                    android:id="@+id/film_forget"
-                    style="@style/FilmInfoButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/film_forget"
-                    android:visibility="gone" />
+                <include layout="@layout/film_info_actions" />
 
             </LinearLayout>
         </LinearLayout>

@@ -207,8 +207,8 @@ Na telefonie nic się nie wyświetli, dopóki nie wpiszesz PIN-u. Strona przesta
     <string name="intro_style_title">Twój styl</string>
     <string name="intro_style_hint">Zmienisz to w każdej chwili w Ustawieniach › Wygląd.</string>
     <string name="intro_settings_title">Cała reszta w Ustawieniach</string>
-    <string name="intro_settings_body">Koło zębate u góry ekranu głównego otwiera Ustawienia: napisy i języki, dźwięk, gesty, ekran główny, informacje online i więcej, w dziesięciu grupach. Opcja, która zmienia wygląd, pokazuje jego mały podgląd.\n\nSzukasz czegoś? Wyszukiwarka znajdzie każde ustawienie po nazwie.</string>
-    <string name="intro_settings_body_tv">Koło zębate u góry ekranu głównego otwiera Ustawienia: napisy i języki, dźwięk, gesty, ekran główny, informacje online i więcej, w dziesięciu grupach. Opcja, która zmienia wygląd, pokazuje jego mały podgląd.</string>
+    <string name="intro_settings_body">• Ustaw dźwięk, napisy i odtwarzanie.\n• Zmień przyciski i wygląd odtwarzacza.\n• Skonfiguruj usługi online i kopie zapasowe.</string>
+    <string name="intro_settings_body_tv">• Ustaw dźwięk, napisy i odtwarzanie.\n• Zmień przyciski i wygląd odtwarzacza.\n• Skonfiguruj usługi online i kopie zapasowe.</string>
     <string name="intro_open_settings">Ustawienia</string>
     <string name="intro_folders_title">Twoje filmy i foldery</string>
     <string name="intro_folders_body">Ostatnie na górze pamiętają, co oglądasz i w którym miejscu. Przytrzymaj film, by go przypiąć, zacząć od nowa, zobaczyć jego kartę lub go usunąć.\n\nPoniżej są Twoje foldery z wideo. Oznacz folder gwiazdką, by trzymać go na górze. Pasek powyżej szuka każdego pliku po nazwie i sortuje na cztery sposoby.</string>
@@ -296,7 +296,7 @@ Na telefonie nic się nie wyświetli, dopóki nie wpiszesz PIN-u. Strona przesta
     <string name="pref_language_audio_priority_summary">Próbowane przed domyślnym</string>
     <string name="pref_language_subtitle_priority">Kolejność języków</string>
     <string name="pref_language_subtitle_priority_summary">Próbowane przed językiem wyszukiwania</string>
-    <string name="pref_language_priority_hint">Języki rozdzielone przecinkami, najlepszy pierwszy — na przykład: jpn, eng, spa. Odtwarzany jest pierwszy, który plik faktycznie ma.</string>
+    <string name="pref_language_priority_hint">Języki rozdzielone przecinkami, najlepszy pierwszy — na przykład: en (eng), jpn, spa. Odtwarzany jest pierwszy, który plik faktycznie ma.</string>
     <string name="pref_check_all">Testuj klucze i dodatki</string>
     <string name="pref_check_all_summary">Pyta każdą usługę, czy nadal odpowiada</string>
     <string name="pref_checking_all">Sprawdzanie…</string>
@@ -387,7 +387,6 @@ Adresy URL otwierane przez sieć są zapamiętywane, więc możesz do nich wróc
     <string name="osd_item_boolean_true">Włączone</string>
     <string name="osd_item_boolean_false">Wyłączone</string>
     <string name="osd_sleep_title">Wyłącznik czasowy</string>
-    <string name="osd_brightness_title">Jasność</string>
     <string name="osd_sleep_off">Wyłączone</string>
     <string name="osd_sleep_end">Koniec pliku</string>
     <string name="osd_sleep_minutes">%1$d min</string>
@@ -692,4 +691,23 @@ Dodatek 1 jest ustawiony na oficjalny dodatek OpenSubtitles, który działa od r
     <string name="playback_offline">Brak połączenia sieciowego</string>
     <string name="playback_connection_failed">Nie można uzyskać dostępu do filmu</string>
     <string name="playback_connection_help">Sprawdź połączenie z internetem lub serwer multimediów, a następnie otwórz film ponownie.</string>
+    <string name="pref_subtitle_preferred_only">Pokaż tylko preferowane języki napisów</string>
+    <string name="pref_subtitle_preferred_only_summary">Użyj kolejności języków dla ścieżek i języka wyszukiwania dla wyników online. Jeśli nic nie pasuje, pokaż wszystko.</string>
+    <string name="subtitle_show_all">Pokaż wszystkie napisy</string>
+    <string name="pref_playback_ends_at">Pokaż przewidywaną godzinę zakończenia</string>
+    <string name="playback_ends_at">Koniec o %1$s</string>
+    <string name="network_server_saved">Zapisano serwer</string>
+    <string name="network_server_removed">Usunięto serwer</string>
+    <string name="network_server_moved">Przeniesiono serwer</string>
+    <string name="intro_network_title">Odtwarzaj z sieci</string>
+    <string name="intro_network_body">Otwórz Serwery sieciowe, aby przeglądać DLNA, WebDAV, SMB, SFTP i FTP. Dodawaj pliki i foldery do ulubionych.</string>
+    <string name="pref_language_track_original">Oryginalny dźwięk (jeśli oznaczony)</string>
+    <string name="engine_fallback_bundled_mpv">Przełączono na wbudowane mpv dla tego filmu</string>
+    <string name="network_connecting">Łączenie…</string>
+    <string name="network_refresh">Odśwież folder</string>
+    <string name="pref_mpv_hdr_media3_selected">Dostępne w trybie automatycznym lub mpv na zgodnych urządzeniach.</string>
+    <string name="pref_subtitles_off_by_default">Rozpoczynaj bez napisów</string>
+    <string name="pref_subtitles_off_by_default_summary">Nowe filmy zaczynają się bez napisów. Zapisane wybory dla filmu lub serialu nadal obowiązują.</string>
+    <string name="playback_stream_unresponsive">Strumień przestał odpowiadać</string>
+    <string name="playback_stream_retry_help">Spróbuj ponownie, gdy połączenie się poprawi.</string>
 </resources>

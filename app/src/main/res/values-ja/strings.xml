@@ -207,8 +207,8 @@ PINを入力するまで、スマートフォンには何も表示されませ�
     <string name="intro_style_title">自分好みに</string>
     <string name="intro_style_hint">「設定 › 外観」でいつでも変更できます。</string>
     <string name="intro_settings_title">その他はすべて設定にあります</string>
-    <string name="intro_settings_body">ホーム画面上部の歯車アイコンから設定を開けます。字幕と言語、音声、ジェスチャー、ホーム画面、オンライン情報など、10のグループに分かれています。表示が変わる項目には、小さなプレビューが付いています。\n\n探している設定がありますか？検索すると、どの設定も名前で見つけられます。</string>
-    <string name="intro_settings_body_tv">ホーム画面上部の歯車アイコンから設定を開けます。字幕と言語、音声、ジェスチャー、ホーム画面、オンライン情報など、10のグループに分かれています。表示が変わる項目には、小さなプレビューが付いています。</string>
+    <string name="intro_settings_body">• 音声、字幕、再生の設定を選べます。\n• 操作ボタンと外観を変更できます。\n• オンラインサービスとバックアップを設定できます。</string>
+    <string name="intro_settings_body_tv">• 音声、字幕、再生の設定を選べます。\n• 操作ボタンと外観を変更できます。\n• オンラインサービスとバックアップを設定できます。</string>
     <string name="intro_open_settings">設定を開く</string>
     <string name="intro_folders_title">動画とフォルダ</string>
     <string name="intro_folders_body">上部の「最近の動画」には、再生した動画と停止した位置が残ります。動画を長押しすると、固定、最初から再生、情報の表示、一覧から外すことができます。\n\nその下には、動画が入っているフォルダが表示されます。星を付けたフォルダは一番上に表示されます。上のバーでは、すべてのファイルを名前で検索し、4通りに並べ替えられます。</string>
@@ -296,7 +296,7 @@ PINを入力するまで、スマートフォンには何も表示されませ�
     <string name="pref_language_audio_priority_summary">デフォルトより先に試します</string>
     <string name="pref_language_subtitle_priority">言語の優先順位</string>
     <string name="pref_language_subtitle_priority_summary">検索言語より先に試します</string>
-    <string name="pref_language_priority_hint">言語をカンマで区切り、優先する順に入力します — 例: jpn, eng, spa。ファイルに実際に含まれている最初の言語が再生されます。</string>
+    <string name="pref_language_priority_hint">言語をカンマで区切り、優先する順に入力します — 例: en (eng), jpn, spa。ファイルに実際に含まれている最初の言語が再生されます。</string>
     <string name="pref_check_all">キーとアドオンをテスト</string>
     <string name="pref_check_all_summary">各サービスがまだ応答するか確認します</string>
     <string name="pref_checking_all">確認中…</string>
@@ -378,7 +378,6 @@ PINを入力するまで、スマートフォンには何も表示されませ�
     <string name="osd_item_boolean_true">オン</string>
     <string name="osd_item_boolean_false">オフ</string>
     <string name="osd_sleep_title">スリープタイマー</string>
-    <string name="osd_brightness_title">明るさ</string>
     <string name="osd_sleep_off">オフ</string>
     <string name="osd_sleep_end">ファイルの最後</string>
     <string name="osd_sleep_minutes">%1$d分</string>
@@ -683,4 +682,23 @@ PINを入力するまで、スマートフォンには何も表示されませ�
     <string name="playback_offline">ネットワークに接続されていません</string>
     <string name="playback_connection_failed">動画にアクセスできません</string>
     <string name="playback_connection_help">インターネット接続またはメディアサーバーを確認し、動画を開き直してください。</string>
+    <string name="pref_subtitle_preferred_only">優先する字幕言語のみ表示</string>
+    <string name="pref_subtitle_preferred_only_summary">トラックには言語の優先順、オンライン結果には検索言語を使用します。一致する字幕がなければすべて表示します。</string>
+    <string name="subtitle_show_all">すべての字幕を表示</string>
+    <string name="pref_playback_ends_at">終了予定時刻を表示</string>
+    <string name="playback_ends_at">%1$s に終了予定</string>
+    <string name="network_server_saved">サーバーを保存しました</string>
+    <string name="network_server_removed">サーバーを削除しました</string>
+    <string name="network_server_moved">サーバーを移動しました</string>
+    <string name="intro_network_title">ネットワークから再生</string>
+    <string name="intro_network_body">ネットワークサーバーを開いて DLNA、WebDAV、SMB、SFTP、FTP を参照できます。ファイルやフォルダーをお気に入りに登録できます。</string>
+    <string name="pref_language_track_original">オリジナル音声（タグ付きの場合）</string>
+    <string name="engine_fallback_bundled_mpv">この動画は同梱の mpv に切り替えました</string>
+    <string name="network_connecting">接続中…</string>
+    <string name="network_refresh">フォルダを更新</string>
+    <string name="pref_mpv_hdr_media3_selected">対応デバイスでは自動または mpv で利用できます。</string>
+    <string name="pref_subtitles_off_by_default">字幕をオフにして再生</string>
+    <string name="pref_subtitles_off_by_default_summary">新しい動画は字幕なしで再生します。映画やシリーズごとに保存した設定は引き続き適用されます。</string>
+    <string name="playback_stream_unresponsive">ストリームからの応答が途切れました</string>
+    <string name="playback_stream_retry_help">接続状態が改善してからもう一度お試しください。</string>
 </resources>

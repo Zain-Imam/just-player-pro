@@ -207,8 +207,8 @@
     <string name="intro_style_title">打造专属风格</string>
     <string name="intro_style_hint">您随时可以在“设置 › 外观”中更改这些选项。</string>
     <string name="intro_settings_title">其他一切都在“设置”中</string>
-    <string name="intro_settings_body">主页顶部的齿轮图标可打开“设置”：字幕和语言、声音、手势、主页、在线信息等，共分十组。会改变显示效果的选项会附带一张小预览图。\n\n想找某项设置？搜索可以按名称找到任何设置。</string>
-    <string name="intro_settings_body_tv">主页顶部的齿轮图标可打开“设置”：字幕和语言、声音、手势、主页、在线信息等，共分十组。会改变显示效果的选项会附带一张小预览图。</string>
+    <string name="intro_settings_body">• 设置音频、字幕和播放选项。\n• 自定义播放控件和外观。\n• 设置在线服务和备份。</string>
+    <string name="intro_settings_body_tv">• 设置音频、字幕和播放选项。\n• 自定义播放控件和外观。\n• 设置在线服务和备份。</string>
     <string name="intro_open_settings">打开设置</string>
     <string name="intro_folders_title">您的影片和文件夹</string>
     <string name="intro_folders_body">顶部的“最近播放”会记住您看过的内容和停下的位置。长按影片可置顶、从头播放、查看信息或移除。\n\n下方是存有视频的文件夹。给文件夹加星标可让它保持在顶部。上方的搜索栏可按名称搜索所有文件，并提供四种排序方式。</string>
@@ -296,7 +296,7 @@
     <string name="pref_language_audio_priority_summary">在默认设置之前尝试</string>
     <string name="pref_language_subtitle_priority">语言顺序</string>
     <string name="pref_language_subtitle_priority_summary">在搜索语言之前尝试</string>
-    <string name="pref_language_priority_hint">用逗号分隔各语言，最想要的放在最前面——例如：jpn, eng, spa。会播放文件中实际包含的第一种语言。</string>
+    <string name="pref_language_priority_hint">用逗号分隔各语言，最想要的放在最前面——例如：en (eng), jpn, spa。会播放文件中实际包含的第一种语言。</string>
     <string name="pref_check_all">测试密钥和插件</string>
     <string name="pref_check_all_summary">询问每项服务是否仍有响应</string>
     <string name="pref_checking_all">正在检查…</string>
@@ -378,7 +378,6 @@
     <string name="osd_item_boolean_true">开启</string>
     <string name="osd_item_boolean_false">关闭</string>
     <string name="osd_sleep_title">睡眠定时器</string>
-    <string name="osd_brightness_title">亮度</string>
     <string name="osd_sleep_off">关闭</string>
     <string name="osd_sleep_end">文件结束时</string>
     <string name="osd_sleep_minutes">%1$d 分钟</string>
@@ -683,4 +682,23 @@
     <string name="playback_offline">无网络连接</string>
     <string name="playback_connection_failed">无法访问视频</string>
     <string name="playback_connection_help">请检查互联网连接或媒体服务器，然后重新打开视频。</string>
+    <string name="pref_subtitle_preferred_only">仅显示首选字幕语言</string>
+    <string name="pref_subtitle_preferred_only_summary">字幕轨道按语言顺序筛选，在线结果按搜索语言筛选。没有匹配时显示全部。</string>
+    <string name="subtitle_show_all">显示所有字幕</string>
+    <string name="pref_playback_ends_at">显示预计结束时间</string>
+    <string name="playback_ends_at">预计 %1$s 结束</string>
+    <string name="network_server_saved">已保存服务器</string>
+    <string name="network_server_removed">已移除服务器</string>
+    <string name="network_server_moved">已移动服务器</string>
+    <string name="intro_network_title">从网络播放</string>
+    <string name="intro_network_body">打开网络服务器，浏览 DLNA、WebDAV、SMB、SFTP 和 FTP。收藏文件和文件夹以便快速访问。</string>
+    <string name="pref_language_track_original">原声（有标记时）</string>
+    <string name="engine_fallback_bundled_mpv">此视频已切换到内置 mpv</string>
+    <string name="network_connecting">正在连接…</string>
+    <string name="network_refresh">刷新文件夹</string>
+    <string name="pref_mpv_hdr_media3_selected">在支持的设备上可使用自动模式或 mpv。</string>
+    <string name="pref_subtitles_off_by_default">开始播放时关闭字幕</string>
+    <string name="pref_subtitles_off_by_default_summary">新视频开始播放时不显示字幕。为电影或剧集保存的选择仍然有效。</string>
+    <string name="playback_stream_unresponsive">视频流停止响应</string>
+    <string name="playback_stream_retry_help">连接改善后请重试。</string>
 </resources>

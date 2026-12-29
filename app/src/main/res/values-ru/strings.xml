@@ -207,8 +207,8 @@
     <string name="intro_style_title">На ваш вкус</string>
     <string name="intro_style_hint">Это можно изменить в любой момент: Настройки › Оформление.</string>
     <string name="intro_settings_title">Всё остальное — в настройках</string>
-    <string name="intro_settings_body">Шестерёнка вверху главного экрана открывает настройки: субтитры и языки, звук, жесты, главный экран, онлайн-данные и многое другое — всего десять групп. Если выбор меняет то, что вы видите, рядом показана маленькая картинка.\n\nИщете что-то? Поиск находит любую настройку по названию.</string>
-    <string name="intro_settings_body_tv">Шестерёнка вверху главного экрана открывает настройки: субтитры и языки, звук, жесты, главный экран, онлайн-данные и многое другое — всего десять групп. Если выбор меняет то, что вы видите, рядом показана маленькая картинка.</string>
+    <string name="intro_settings_body">• Настройте звук, субтитры и воспроизведение.\n• Измените кнопки и внешний вид проигрывателя.\n• Настройте онлайн-сервисы и резервное копирование.</string>
+    <string name="intro_settings_body_tv">• Настройте звук, субтитры и воспроизведение.\n• Измените кнопки и внешний вид проигрывателя.\n• Настройте онлайн-сервисы и резервное копирование.</string>
     <string name="intro_open_settings">К настройкам</string>
     <string name="intro_folders_title">Ваши фильмы и папки</string>
     <string name="intro_folders_body">«Недавние» вверху помнят, что вы смотрели и где остановились. Удерживайте фильм, чтобы закрепить его, начать заново, открыть сведения или убрать.\n\nНиже — ваши папки с видео. Отметьте папку звёздочкой, чтобы она была вверху. Строка выше ищет любой файл по названию и сортирует четырьмя способами.</string>
@@ -296,7 +296,7 @@
     <string name="pref_language_audio_priority_summary">Перед дорожкой по умолчанию</string>
     <string name="pref_language_subtitle_priority">Порядок языков</string>
     <string name="pref_language_subtitle_priority_summary">Проверяются до языка поиска</string>
-    <string name="pref_language_priority_hint">Языки через запятую, лучший первым — например: jpn, eng, spa. Будет выбран первый язык, который реально есть в файле.</string>
+    <string name="pref_language_priority_hint">Языки через запятую, лучший первым — например: en (eng), jpn, spa. Будет выбран первый язык, который реально есть в файле.</string>
     <string name="pref_check_all">Проверить ключи и аддоны</string>
     <string name="pref_check_all_summary">Спрашивает каждый сервис, отвечает ли он ещё</string>
     <string name="pref_checking_all">Проверка…</string>
@@ -387,7 +387,6 @@ URL, открытые по сети, запоминаются, чтобы к н�
     <string name="osd_item_boolean_true">Вкл.</string>
     <string name="osd_item_boolean_false">Выкл.</string>
     <string name="osd_sleep_title">Таймер сна</string>
-    <string name="osd_brightness_title">Яркость</string>
     <string name="osd_sleep_off">Выкл.</string>
     <string name="osd_sleep_end">Конец файла</string>
     <string name="osd_sleep_minutes">%1$d мин</string>
@@ -692,4 +691,23 @@ URL, открытые по сети, запоминаются, чтобы к н�
     <string name="playback_offline">Нет подключения к сети</string>
     <string name="playback_connection_failed">Не удалось открыть видео</string>
     <string name="playback_connection_help">Проверьте подключение к интернету или медиасервер и снова откройте видео.</string>
+    <string name="pref_subtitle_preferred_only">Показывать только предпочитаемые языки субтитров</string>
+    <string name="pref_subtitle_preferred_only_summary">Для дорожек учитывается порядок языков, для результатов в интернете — язык поиска. Если совпадений нет, отображаются все.</string>
+    <string name="subtitle_show_all">Показать все субтитры</string>
+    <string name="pref_playback_ends_at">Показывать расчётное время окончания</string>
+    <string name="playback_ends_at">Окончание в %1$s</string>
+    <string name="network_server_saved">Сервер сохранён</string>
+    <string name="network_server_removed">Сервер удалён</string>
+    <string name="network_server_moved">Сервер перемещён</string>
+    <string name="intro_network_title">Воспроизведение по сети</string>
+    <string name="intro_network_body">Откройте сетевые серверы для доступа к DLNA, WebDAV, SMB, SFTP и FTP. Добавляйте файлы и папки в избранное.</string>
+    <string name="pref_language_track_original">Оригинальный звук (если отмечен)</string>
+    <string name="engine_fallback_bundled_mpv">Для этого видео включён встроенный mpv</string>
+    <string name="network_connecting">Подключение…</string>
+    <string name="network_refresh">Обновить папку</string>
+    <string name="pref_mpv_hdr_media3_selected">Доступно в режиме «Авто» или mpv на поддерживаемых устройствах.</string>
+    <string name="pref_subtitles_off_by_default">Начинать без субтитров</string>
+    <string name="pref_subtitles_off_by_default_summary">Новые видео запускаются без субтитров. Сохранённый выбор для фильма или сериала по-прежнему применяется.</string>
+    <string name="playback_stream_unresponsive">Поток перестал отвечать</string>
+    <string name="playback_stream_retry_help">Повторите попытку, когда соединение улучшится.</string>
 </resources>

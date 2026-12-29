@@ -207,8 +207,8 @@ Nada aparece no celular até o PIN ser digitado. A página para quando você toc
     <string name="intro_style_title">Do seu jeito</string>
     <string name="intro_style_hint">Mude quando quiser em Configurações › Aparência.</string>
     <string name="intro_settings_title">O resto está em Configurações</string>
-    <string name="intro_settings_body">A engrenagem no topo da tela inicial abre as Configurações: legendas e idiomas, som, gestos, a tela inicial, informações online e mais, em dez grupos. Uma opção que muda o que você vê mostra uma pequena imagem dela.\n\nProcurando algo? A busca encontra qualquer configuração pelo nome.</string>
-    <string name="intro_settings_body_tv">A engrenagem no topo da tela inicial abre as Configurações: legendas e idiomas, som, gestos, a tela inicial, informações online e mais, em dez grupos. Uma opção que muda o que você vê mostra uma pequena imagem dela.</string>
+    <string name="intro_settings_body">• Escolha os padrões de áudio, legendas e reprodução.\n• Personalize os controles e a aparência.\n• Configure serviços online e backups.</string>
+    <string name="intro_settings_body_tv">• Escolha os padrões de áudio, legendas e reprodução.\n• Personalize os controles e a aparência.\n• Configure serviços online e backups.</string>
     <string name="intro_open_settings">Configurações</string>
     <string name="intro_folders_title">Seus filmes e pastas</string>
     <string name="intro_folders_body">Recentes, no topo, guarda o que você assistiu e onde parou. Toque e segure um filme para fixá-lo, recomeçar, ver a ficha ou removê-lo.\n\nAbaixo ficam suas pastas com vídeos. Marque uma com a estrela para mantê-la no topo. A barra acima busca qualquer arquivo pelo nome e ordena de quatro formas.</string>
@@ -296,7 +296,7 @@ Nada aparece no celular até o PIN ser digitado. A página para quando você toc
     <string name="pref_language_audio_priority_summary">Tentados antes do padrão</string>
     <string name="pref_language_subtitle_priority">Ordem de idiomas</string>
     <string name="pref_language_subtitle_priority_summary">Tentados antes do idioma da busca</string>
-    <string name="pref_language_priority_hint">Idiomas separados por vírgulas, o melhor primeiro — por exemplo: jpn, eng, spa. O primeiro que o arquivo tiver é o que toca.</string>
+    <string name="pref_language_priority_hint">Idiomas separados por vírgulas, o melhor primeiro — por exemplo: en (eng), jpn, spa. O primeiro que o arquivo tiver é o que toca.</string>
     <string name="pref_check_all">Testar chaves e complementos</string>
     <string name="pref_check_all_summary">Pergunta a cada serviço se ainda responde</string>
     <string name="pref_checking_all">Verificando…</string>
@@ -381,7 +381,6 @@ As URLs que você abre pela rede ficam guardadas para você voltar a elas sem di
     <string name="osd_item_boolean_true">Ativado</string>
     <string name="osd_item_boolean_false">Desativado</string>
     <string name="osd_sleep_title">Temporizador de desligamento</string>
-    <string name="osd_brightness_title">Brilho</string>
     <string name="osd_sleep_off">Desativado</string>
     <string name="osd_sleep_end">Fim do arquivo</string>
     <string name="osd_sleep_minutes">%1$d min</string>
@@ -686,4 +685,23 @@ O complemento 1 vem com o oficial do OpenSubtitles, que funciona como está. Os 
     <string name="playback_offline">Sem conexão de rede</string>
     <string name="playback_connection_failed">Não foi possível acessar o vídeo</string>
     <string name="playback_connection_help">Verifique sua conexão com a Internet ou o servidor de mídia e abra o vídeo novamente.</string>
+    <string name="pref_subtitle_preferred_only">Mostrar apenas idiomas de legenda preferidos</string>
+    <string name="pref_subtitle_preferred_only_summary">Use a ordem dos idiomas para faixas e o idioma de busca para resultados online. Se não houver correspondências, mostre tudo.</string>
+    <string name="subtitle_show_all">Mostrar todas as legendas</string>
+    <string name="pref_playback_ends_at">Mostrar hora estimada de término</string>
+    <string name="playback_ends_at">Termina às %1$s</string>
+    <string name="network_server_saved">Servidor salvo</string>
+    <string name="network_server_removed">Servidor removido</string>
+    <string name="network_server_moved">Servidor movido</string>
+    <string name="intro_network_title">Reproduza da sua rede</string>
+    <string name="intro_network_body">Abra Servidores de rede para navegar por DLNA, WebDAV, SMB, SFTP e FTP. Marque arquivos e pastas como favoritos.</string>
+    <string name="pref_language_track_original">Áudio original (quando marcado)</string>
+    <string name="engine_fallback_bundled_mpv">Alternado para o mpv integrado neste vídeo</string>
+    <string name="network_connecting">Conectando…</string>
+    <string name="network_refresh">Atualizar pasta</string>
+    <string name="pref_mpv_hdr_media3_selected">Disponível em Automático ou mpv em dispositivos compatíveis.</string>
+    <string name="pref_subtitles_off_by_default">Iniciar sem legendas</string>
+    <string name="pref_subtitles_off_by_default_summary">Vídeos novos iniciam sem legendas. As escolhas salvas para filmes ou séries continuam valendo.</string>
+    <string name="playback_stream_unresponsive">A transmissão parou de responder</string>
+    <string name="playback_stream_retry_help">Tente novamente quando a conexão melhorar.</string>
 </resources>

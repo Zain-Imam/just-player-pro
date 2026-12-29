@@ -207,8 +207,8 @@ PIN डाले जाने तक फ़ोन पर कुछ नहीं 
     <string name="intro_style_title">इसे अपने हिसाब से बनाएं</string>
     <string name="intro_style_hint">इन्हें कभी भी सेटिंग › दिखावट में बदलें।</string>
     <string name="intro_settings_title">बाकी सब सेटिंग में है</string>
-    <string name="intro_settings_body">होम स्क्रीन के ऊपर वाला गियर सेटिंग खोलता है: सबटाइटल और भाषाएं, आवाज़, जेस्चर, होम स्क्रीन, ऑनलाइन जानकारी और भी बहुत कुछ, दस ग्रुप में। जो विकल्प आपको दिखने वाली चीज़ बदलता है, वह उसकी छोटी-सी तस्वीर दिखाता है।\n\nकुछ ढूंढ रहे हैं? खोज किसी भी सेटिंग को नाम से ढूंढ लेती है।</string>
-    <string name="intro_settings_body_tv">होम स्क्रीन के ऊपर वाला गियर सेटिंग खोलता है: सबटाइटल और भाषाएं, आवाज़, जेस्चर, होम स्क्रीन, ऑनलाइन जानकारी और भी बहुत कुछ, दस ग्रुप में। जो विकल्प आपको दिखने वाली चीज़ बदलता है, वह उसकी छोटी-सी तस्वीर दिखाता है।</string>
+    <string name="intro_settings_body">• ऑडियो, उपशीर्षक और प्लेबैक की प्राथमिकताएँ चुनें।\n• नियंत्रण और प्लेयर का रूप बदलें।\n• ऑनलाइन सेवाएँ और बैकअप सेट करें।</string>
+    <string name="intro_settings_body_tv">• ऑडियो, उपशीर्षक और प्लेबैक की प्राथमिकताएँ चुनें।\n• नियंत्रण और प्लेयर का रूप बदलें।\n• ऑनलाइन सेवाएँ और बैकअप सेट करें।</string>
     <string name="intro_open_settings">सेटिंग खोलें</string>
     <string name="intro_folders_title">आपकी फ़िल्में और फ़ोल्डर</string>
     <string name="intro_folders_body">सबसे ऊपर ‘हालिया’ में वह रहता है जो आपने चलाया और जहां रोका। किसी फ़िल्म को दबाकर रखें और उसे पिन करें, शुरू से चलाएं, उसकी जानकारी देखें या हटाएं।\n\nनीचे आपके वे फ़ोल्डर हैं जिनमें वीडियो हैं। किसी फ़ोल्डर को सबसे ऊपर रखने के लिए उस पर स्टार लगाएं। ऊपर वाली बार हर फ़ाइल को नाम से खोजती है और चार तरह से क्रम में लगाती है।</string>
@@ -296,7 +296,7 @@ PIN डाले जाने तक फ़ोन पर कुछ नहीं 
     <string name="pref_language_audio_priority_summary">डिफ़ॉल्ट से पहले आज़माई जाती हैं</string>
     <string name="pref_language_subtitle_priority">भाषाओं का क्रम</string>
     <string name="pref_language_subtitle_priority_summary">खोज की भाषा से पहले आज़माई जाती हैं</string>
-    <string name="pref_language_priority_hint">कॉमा से अलग की गई भाषाएं, सबसे पसंदीदा पहले — जैसे: jpn, eng, spa। फ़ाइल में मौजूद पहली भाषा ही चलती है।</string>
+    <string name="pref_language_priority_hint">कॉमा से अलग की गई भाषाएं, सबसे पसंदीदा पहले — जैसे: en (eng), jpn, spa। फ़ाइल में मौजूद पहली भाषा ही चलती है।</string>
     <string name="pref_check_all">कुंजियां और ऐड-ऑन जांचें</string>
     <string name="pref_check_all_summary">हर सेवा से पूछता है कि क्या वह अब भी जवाब देती है</string>
     <string name="pref_checking_all">जांचा जा रहा है…</string>
@@ -381,7 +381,6 @@ PIN डाले जाने तक फ़ोन पर कुछ नहीं 
     <string name="osd_item_boolean_true">चालू</string>
     <string name="osd_item_boolean_false">बंद</string>
     <string name="osd_sleep_title">स्लीप टाइमर</string>
-    <string name="osd_brightness_title">चमक</string>
     <string name="osd_sleep_off">बंद</string>
     <string name="osd_sleep_end">फ़ाइल खत्म होने पर</string>
     <string name="osd_sleep_minutes">%1$d मिनट</string>
@@ -686,4 +685,23 @@ PIN डाले जाने तक फ़ोन पर कुछ नहीं 
     <string name="playback_offline">नेटवर्क कनेक्शन नहीं है</string>
     <string name="playback_connection_failed">वीडियो तक पहुँच नहीं मिली</string>
     <string name="playback_connection_help">अपना इंटरनेट कनेक्शन या मीडिया सर्वर जाँचें, फिर वीडियो दोबारा खोलें।</string>
+    <string name="pref_subtitle_preferred_only">केवल पसंदीदा उपशीर्षक भाषाएँ दिखाएँ</string>
+    <string name="pref_subtitle_preferred_only_summary">ट्रैक के लिए भाषा क्रम और ऑनलाइन नतीजों के लिए खोज की भाषा का उपयोग करें। कोई मेल न मिलने पर सभी दिखाएँ।</string>
+    <string name="subtitle_show_all">सभी उपशीर्षक दिखाएँ</string>
+    <string name="pref_playback_ends_at">समाप्ति का अनुमानित समय दिखाएँ</string>
+    <string name="playback_ends_at">%1$s पर समाप्त होगा</string>
+    <string name="network_server_saved">सर्वर सहेजा गया</string>
+    <string name="network_server_removed">सर्वर हटाया गया</string>
+    <string name="network_server_moved">सर्वर का क्रम बदला गया</string>
+    <string name="intro_network_title">अपने नेटवर्क से चलाएँ</string>
+    <string name="intro_network_body">DLNA, WebDAV, SMB, SFTP और FTP के लिए नेटवर्क सर्वर खोलें। तुरंत पहुँच के लिए फ़ाइलों और फ़ोल्डरों को पसंदीदा बनाएँ।</string>
+    <string name="pref_language_track_original">मूल ऑडियो (यदि चिह्नित हो)</string>
+    <string name="engine_fallback_bundled_mpv">इस वीडियो के लिए बिल्ट-इन mpv पर स्विच किया गया</string>
+    <string name="network_connecting">कनेक्ट हो रहा है…</string>
+    <string name="network_refresh">फ़ोल्डर रीफ़्रेश करें</string>
+    <string name="pref_mpv_hdr_media3_selected">संगत डिवाइसों पर ऑटो या mpv के साथ उपलब्ध है।</string>
+    <string name="pref_subtitles_off_by_default">उपशीर्षक के बिना शुरू करें</string>
+    <string name="pref_subtitles_off_by_default_summary">नए वीडियो उपशीर्षक के बिना शुरू होंगे। फ़िल्म या सीरीज़ के लिए सहेजे गए विकल्प लागू रहेंगे।</string>
+    <string name="playback_stream_unresponsive">स्ट्रीम ने जवाब देना बंद कर दिया</string>
+    <string name="playback_stream_retry_help">कनेक्शन बेहतर होने पर फिर कोशिश करें।</string>
 </resources>

@@ -207,8 +207,8 @@ Rien ne s\'affiche sur le téléphone avant la saisie du PIN. La page s\'arrête
     <string name="intro_style_title">À votre goût</string>
     <string name="intro_style_hint">Modifiable à tout moment dans Paramètres › Apparence.</string>
     <string name="intro_settings_title">Le reste, dans les Paramètres</string>
-    <string name="intro_settings_body">La roue dentée en haut de l\'accueil ouvre les Paramètres : sous-titres et langues, son, gestes, accueil, infos en ligne et plus, en dix groupes. Un choix qui change l\'affichage en montre une petite image.\n\nVous cherchez quelque chose ? La recherche trouve n\'importe quel réglage par son nom.</string>
-    <string name="intro_settings_body_tv">La roue dentée en haut de l\'accueil ouvre les Paramètres : sous-titres et langues, son, gestes, accueil, infos en ligne et plus, en dix groupes. Un choix qui change l\'affichage en montre une petite image.</string>
+    <string name="intro_settings_body">• Choisissez l’audio, les sous-titres et la lecture par défaut.\n• Personnalisez les commandes et l’apparence.\n• Configurez les services en ligne et les sauvegardes.</string>
+    <string name="intro_settings_body_tv">• Choisissez l’audio, les sous-titres et la lecture par défaut.\n• Personnalisez les commandes et l’apparence.\n• Configurez les services en ligne et les sauvegardes.</string>
     <string name="intro_open_settings">Paramètres</string>
     <string name="intro_folders_title">Vos films et dossiers</string>
     <string name="intro_folders_body">Récents, en haut, garde ce que vous avez lu et où vous vous êtes arrêté. Maintenez un film pour l\'épingler, le reprendre au début, voir sa fiche ou le retirer.\n\nEn dessous se trouvent vos dossiers contenant des vidéos. Marquez-en un d\'une étoile pour le garder en haut. La barre au-dessus cherche tout fichier par son nom et trie de quatre façons.</string>
@@ -296,7 +296,7 @@ Rien ne s\'affiche sur le téléphone avant la saisie du PIN. La page s\'arrête
     <string name="pref_language_audio_priority_summary">Avant la langue par défaut</string>
     <string name="pref_language_subtitle_priority">Ordre des langues</string>
     <string name="pref_language_subtitle_priority_summary">Essayées avant la langue recherchée</string>
-    <string name="pref_language_priority_hint">Langues séparées par des virgules, la meilleure d\'abord — par exemple : jpn, eng, spa. La première présente dans le fichier est celle qui est lue.</string>
+    <string name="pref_language_priority_hint">Langues séparées par des virgules, la meilleure d\'abord — par exemple : en (eng), jpn, spa. La première présente dans le fichier est celle qui est lue.</string>
     <string name="pref_check_all">Tester les clés et addons</string>
     <string name="pref_check_all_summary">Demande à chaque service s\'il répond encore</string>
     <string name="pref_checking_all">Vérification…</string>
@@ -381,7 +381,6 @@ Les URL ouvertes via le réseau sont mémorisées pour que vous puissiez y reven
     <string name="osd_item_boolean_true">Activé</string>
     <string name="osd_item_boolean_false">Désactivé</string>
     <string name="osd_sleep_title">Minuteur de veille</string>
-    <string name="osd_brightness_title">Luminosité</string>
     <string name="osd_sleep_off">Désactivé</string>
     <string name="osd_sleep_end">Fin du fichier</string>
     <string name="osd_sleep_minutes">%1$d min</string>
@@ -686,4 +685,23 @@ L\'addon 1 est réglé sur l\'addon officiel OpenSubtitles, qui fonctionne tel q
     <string name="playback_offline">Aucune connexion réseau</string>
     <string name="playback_connection_failed">Vidéo inaccessible</string>
     <string name="playback_connection_help">Vérifiez la connexion Internet ou le serveur multimédia, puis rouvrez la vidéo.</string>
+    <string name="pref_subtitle_preferred_only">Afficher uniquement les langues de sous-titres préférées</string>
+    <string name="pref_subtitle_preferred_only_summary">Utilise l’ordre des langues pour les pistes et la langue de recherche pour les résultats en ligne. Sans correspondance, tout afficher.</string>
+    <string name="subtitle_show_all">Afficher tous les sous-titres</string>
+    <string name="pref_playback_ends_at">Afficher l’heure de fin estimée</string>
+    <string name="playback_ends_at">Se termine à %1$s</string>
+    <string name="network_server_saved">Serveur enregistré</string>
+    <string name="network_server_removed">Serveur supprimé</string>
+    <string name="network_server_moved">Serveur déplacé</string>
+    <string name="intro_network_title">Lire depuis votre réseau</string>
+    <string name="intro_network_body">Ouvrez Serveurs réseau pour parcourir DLNA, WebDAV, SMB, SFTP et FTP. Ajoutez des fichiers et dossiers aux favoris.</string>
+    <string name="pref_language_track_original">Audio original (si indiqué)</string>
+    <string name="engine_fallback_bundled_mpv">mpv intégré utilisé pour cette vidéo</string>
+    <string name="network_connecting">Connexion en cours…</string>
+    <string name="network_refresh">Actualiser le dossier</string>
+    <string name="pref_mpv_hdr_media3_selected">Disponible en mode Auto ou mpv sur les appareils compatibles.</string>
+    <string name="pref_subtitles_off_by_default">Démarrer sans sous-titres</string>
+    <string name="pref_subtitles_off_by_default_summary">Les nouvelles vidéos démarrent sans sous-titres. Les choix enregistrés pour un film ou une série restent appliqués.</string>
+    <string name="playback_stream_unresponsive">Le flux ne répond plus</string>
+    <string name="playback_stream_retry_help">Réessayez quand la connexion sera meilleure.</string>
 </resources>

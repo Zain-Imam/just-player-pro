@@ -207,8 +207,8 @@ No se muestra nada en el teléfono hasta que se introduce el PIN. La página se 
     <string name="intro_style_title">Hazlo tuyo</string>
     <string name="intro_style_hint">Cámbialo cuando quieras en Ajustes › Apariencia.</string>
     <string name="intro_settings_title">Todo lo demás está en Ajustes</string>
-    <string name="intro_settings_body">El engranaje de arriba en la pantalla de inicio abre los Ajustes: subtítulos e idiomas, sonido, gestos, la pantalla de inicio, información en línea y más, en diez grupos. Las opciones que cambian lo que ves muestran una pequeña imagen.\n\n¿Buscas algo? La búsqueda encuentra cualquier ajuste por su nombre.</string>
-    <string name="intro_settings_body_tv">El engranaje de arriba en la pantalla de inicio abre los Ajustes: subtítulos e idiomas, sonido, gestos, la pantalla de inicio, información en línea y más, en diez grupos. Las opciones que cambian lo que ves muestran una pequeña imagen.</string>
+    <string name="intro_settings_body">• Elige el audio, los subtítulos y las opciones de reproducción.\n• Personaliza los controles y la apariencia.\n• Configura servicios en línea y copias de seguridad.</string>
+    <string name="intro_settings_body_tv">• Elige el audio, los subtítulos y las opciones de reproducción.\n• Personaliza los controles y la apariencia.\n• Configura servicios en línea y copias de seguridad.</string>
     <string name="intro_open_settings">Abrir ajustes</string>
     <string name="intro_folders_title">Tus películas y carpetas</string>
     <string name="intro_folders_body">Recientes, arriba, guarda lo que has visto y dónde lo dejaste. Mantén pulsada una película para fijarla, empezarla de nuevo, ver su ficha o quitarla.\n\nDebajo están tus carpetas con vídeos. Marca una con la estrella para tenerla arriba. La barra de arriba busca cualquier archivo por nombre y ordena de cuatro formas.</string>
@@ -296,7 +296,7 @@ No se muestra nada en el teléfono hasta que se introduce el PIN. La página se 
     <string name="pref_language_audio_priority_summary">Antes del audio por defecto</string>
     <string name="pref_language_subtitle_priority">Orden de idiomas</string>
     <string name="pref_language_subtitle_priority_summary">Se prueban antes que el idioma de búsqueda</string>
-    <string name="pref_language_priority_hint">Idiomas separados por comas, el mejor primero — por ejemplo: jpn, eng, spa. Se reproduce el primero que tenga el archivo.</string>
+    <string name="pref_language_priority_hint">Idiomas separados por comas, el mejor primero — por ejemplo: en (eng), jpn, spa. Se reproduce el primero que tenga el archivo.</string>
     <string name="pref_check_all">Probar claves y complementos</string>
     <string name="pref_check_all_summary">Pregunta a cada servicio si sigue respondiendo</string>
     <string name="pref_checking_all">Comprobando…</string>
@@ -381,7 +381,6 @@ Las URL que abres por red se recuerdan para que puedas volver a ellas sin escrib
     <string name="osd_item_boolean_true">Activado</string>
     <string name="osd_item_boolean_false">Desactivado</string>
     <string name="osd_sleep_title">Temporizador de apagado</string>
-    <string name="osd_brightness_title">Brillo</string>
     <string name="osd_sleep_off">Desactivado</string>
     <string name="osd_sleep_end">Fin del archivo</string>
     <string name="osd_sleep_minutes">%1$d min</string>
@@ -686,4 +685,23 @@ El complemento 1 viene con el oficial de OpenSubtitles, que funciona tal cual. L
     <string name="playback_offline">Sin conexión de red</string>
     <string name="playback_connection_failed">No se pudo acceder al vídeo</string>
     <string name="playback_connection_help">Comprueba la conexión a Internet o el servidor multimedia y vuelve a abrir el vídeo.</string>
+    <string name="pref_subtitle_preferred_only">Mostrar solo los idiomas de subtítulos preferidos</string>
+    <string name="pref_subtitle_preferred_only_summary">Usa el orden de idiomas para las pistas y el idioma de búsqueda para los resultados en línea. Si no hay coincidencias, muestra todos.</string>
+    <string name="subtitle_show_all">Mostrar todos los subtítulos</string>
+    <string name="pref_playback_ends_at">Mostrar hora estimada de finalización</string>
+    <string name="playback_ends_at">Termina a las %1$s</string>
+    <string name="network_server_saved">Servidor guardado</string>
+    <string name="network_server_removed">Servidor eliminado</string>
+    <string name="network_server_moved">Servidor movido</string>
+    <string name="intro_network_title">Reproduce desde tu red</string>
+    <string name="intro_network_body">Abre Servidores de red para explorar DLNA, WebDAV, SMB, SFTP y FTP. Marca archivos y carpetas como favoritos.</string>
+    <string name="pref_language_track_original">Original (si está marcado)</string>
+    <string name="engine_fallback_bundled_mpv">Se cambió al mpv integrado para este vídeo</string>
+    <string name="network_connecting">Conectando…</string>
+    <string name="network_refresh">Actualizar carpeta</string>
+    <string name="pref_mpv_hdr_media3_selected">Disponible con Automático o mpv en dispositivos compatibles.</string>
+    <string name="pref_subtitles_off_by_default">Iniciar sin subtítulos</string>
+    <string name="pref_subtitles_off_by_default_summary">Los vídeos nuevos se inician sin subtítulos. Se mantienen las opciones guardadas para cada película o serie.</string>
+    <string name="playback_stream_unresponsive">La transmisión ha dejado de responder</string>
+    <string name="playback_stream_retry_help">Vuelve a intentarlo cuando mejore la conexión.</string>
 </resources>

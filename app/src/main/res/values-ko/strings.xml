@@ -207,8 +207,8 @@ PIN을 입력하기 전에는 휴대전화에 아무것도 표시되지 않습�
     <string name="intro_style_title">나만의 스타일로</string>
     <string name="intro_style_hint">언제든지 설정 › 화면 모양에서 변경하세요.</string>
     <string name="intro_settings_title">나머지는 모두 설정에 있습니다</string>
-    <string name="intro_settings_body">홈 화면 상단의 톱니바퀴 아이콘을 누르면 설정이 열립니다. 자막 및 언어, 소리, 제스처, 홈 화면, 온라인 정보 등이 10개 그룹으로 나뉘어 있습니다. 화면이 바뀌는 옵션에는 작은 미리보기가 표시됩니다.\n\n찾는 항목이 있나요? 검색하면 모든 설정을 이름으로 찾을 수 있습니다.</string>
-    <string name="intro_settings_body_tv">홈 화면 상단의 톱니바퀴 아이콘을 누르면 설정이 열립니다. 자막 및 언어, 소리, 제스처, 홈 화면, 온라인 정보 등이 10개 그룹으로 나뉘어 있습니다. 화면이 바뀌는 옵션에는 작은 미리보기가 표시됩니다.</string>
+    <string name="intro_settings_body">• 오디오, 자막, 재생 기본값을 선택합니다.\n• 조작 버튼과 플레이어 모양을 바꿉니다.\n• 온라인 서비스와 백업을 설정합니다.</string>
+    <string name="intro_settings_body_tv">• 오디오, 자막, 재생 기본값을 선택합니다.\n• 조작 버튼과 플레이어 모양을 바꿉니다.\n• 온라인 서비스와 백업을 설정합니다.</string>
     <string name="intro_open_settings">설정 열기</string>
     <string name="intro_folders_title">내 동영상과 폴더</string>
     <string name="intro_folders_body">상단의 최근 재생에는 재생한 동영상과 멈춘 위치가 저장됩니다. 동영상을 길게 누르면 고정, 처음부터 재생, 정보 보기, 목록에서 제거를 할 수 있습니다.\n\n아래에는 동영상이 있는 폴더가 표시됩니다. 별표를 한 폴더는 맨 위에 유지됩니다. 위쪽 바에서는 모든 파일을 이름으로 검색하고 4가지 방식으로 정렬할 수 있습니다.</string>
@@ -296,7 +296,7 @@ PIN을 입력하기 전에는 휴대전화에 아무것도 표시되지 않습�
     <string name="pref_language_audio_priority_summary">기본값보다 먼저 시도</string>
     <string name="pref_language_subtitle_priority">언어 순서</string>
     <string name="pref_language_subtitle_priority_summary">검색 언어보다 먼저 시도</string>
-    <string name="pref_language_priority_hint">언어를 쉼표로 구분하여 우선순위대로 입력하세요 — 예: jpn, eng, spa. 파일에 실제로 있는 첫 번째 언어가 재생됩니다.</string>
+    <string name="pref_language_priority_hint">언어를 쉼표로 구분하여 우선순위대로 입력하세요 — 예: en (eng), jpn, spa. 파일에 실제로 있는 첫 번째 언어가 재생됩니다.</string>
     <string name="pref_check_all">키 및 애드온 테스트</string>
     <string name="pref_check_all_summary">모든 서비스가 아직 응답하는지 확인합니다</string>
     <string name="pref_checking_all">확인 중…</string>
@@ -378,7 +378,6 @@ PIN을 입력하기 전에는 휴대전화에 아무것도 표시되지 않습�
     <string name="osd_item_boolean_true">켜짐</string>
     <string name="osd_item_boolean_false">꺼짐</string>
     <string name="osd_sleep_title">취침 타이머</string>
-    <string name="osd_brightness_title">밝기</string>
     <string name="osd_sleep_off">끄기</string>
     <string name="osd_sleep_end">파일이 끝날 때</string>
     <string name="osd_sleep_minutes">%1$d분</string>
@@ -683,4 +682,23 @@ PIN을 입력하기 전에는 휴대전화에 아무것도 표시되지 않습�
     <string name="playback_offline">네트워크에 연결되어 있지 않음</string>
     <string name="playback_connection_failed">동영상에 연결할 수 없음</string>
     <string name="playback_connection_help">인터넷 연결 또는 미디어 서버를 확인한 다음 동영상을 다시 여세요.</string>
+    <string name="pref_subtitle_preferred_only">선호하는 자막 언어만 표시</string>
+    <string name="pref_subtitle_preferred_only_summary">트랙에는 언어 순서를, 온라인 결과에는 검색 언어를 적용합니다. 일치하는 항목이 없으면 모두 표시합니다.</string>
+    <string name="subtitle_show_all">모든 자막 표시</string>
+    <string name="pref_playback_ends_at">예상 종료 시각 표시</string>
+    <string name="playback_ends_at">%1$s에 종료 예정</string>
+    <string name="network_server_saved">서버를 저장했습니다</string>
+    <string name="network_server_removed">서버를 삭제했습니다</string>
+    <string name="network_server_moved">서버를 이동했습니다</string>
+    <string name="intro_network_title">네트워크에서 재생</string>
+    <string name="intro_network_body">네트워크 서버에서 DLNA, WebDAV, SMB, SFTP, FTP를 찾아보세요. 파일과 폴더를 즐겨찾기에 추가할 수 있습니다.</string>
+    <string name="pref_language_track_original">원본 오디오 (표시된 경우)</string>
+    <string name="engine_fallback_bundled_mpv">이 동영상을 내장 mpv로 전환했습니다</string>
+    <string name="network_connecting">연결 중…</string>
+    <string name="network_refresh">폴더 새로고침</string>
+    <string name="pref_mpv_hdr_media3_selected">지원되는 기기에서 자동 또는 mpv로 사용할 수 있습니다.</string>
+    <string name="pref_subtitles_off_by_default">자막 없이 재생 시작</string>
+    <string name="pref_subtitles_off_by_default_summary">새 동영상은 자막 없이 시작합니다. 영화나 시리즈에 저장한 선택은 그대로 적용됩니다.</string>
+    <string name="playback_stream_unresponsive">스트림이 응답하지 않습니다</string>
+    <string name="playback_stream_retry_help">연결 상태가 나아지면 다시 시도하세요.</string>
 </resources>

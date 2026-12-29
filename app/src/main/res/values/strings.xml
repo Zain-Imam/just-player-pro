@@ -225,8 +225,8 @@ Nothing is shown on the phone until the PIN is entered. The page stops when you 
     <string name="intro_style_title">Make it yours</string>
     <string name="intro_style_hint">Change these any time in Settings › Appearance.</string>
     <string name="intro_settings_title">Everything else is in Settings</string>
-    <string name="intro_settings_body">The gear at the top of the home screen opens Settings: subtitles and languages, sound, gestures, the home screen, online info and more, in ten groups. A choice that changes what you see shows a small picture of it.\n\nLooking for something? Search finds any setting by name.</string>
-    <string name="intro_settings_body_tv">The gear at the top of the home screen opens Settings: subtitles and languages, sound, gestures, the home screen, online info and more, in ten groups. A choice that changes what you see shows a small picture of it.</string>
+    <string name="intro_settings_body">• Choose audio, subtitle and playback defaults.\n• Change controls and how the player looks.\n• Set up online services and backups.</string>
+    <string name="intro_settings_body_tv">• Choose audio, subtitle and playback defaults.\n• Change controls and how the player looks.\n• Set up online services and backups.</string>
     <string name="intro_open_settings">Open settings</string>
     <string name="intro_folders_title">Your films and folders</string>
     <string name="intro_folders_body">Recent at the top keeps what you played and where you stopped. Hold a film to pin it, start it over, see its info or remove it.\n\nBelow are your folders that hold video. Star one to keep it at the top. The bar above searches every file by name and sorts four ways.</string>
@@ -314,7 +314,7 @@ Nothing is shown on the phone until the PIN is entered. The page stops when you 
     <string name="pref_language_audio_priority_summary">Tried before the default</string>
     <string name="pref_language_subtitle_priority">Language order</string>
     <string name="pref_language_subtitle_priority_summary">Tried before the search language</string>
-    <string name="pref_language_priority_hint">Languages separated by commas, best first — for example: jpn, eng, spa. The first one the file actually has is the one that plays.</string>
+    <string name="pref_language_priority_hint">Separate codes with commas, preferred first. English is en or eng. Example: en, jpn.</string>
     <string name="pref_check_all">Test keys and addons</string>
     <string name="pref_check_all_summary">Asks every service whether it still answers</string>
     <string name="pref_checking_all">Checking…</string>
@@ -406,7 +406,6 @@ URLs you open over the network are remembered so you can return to them without 
     <string name="osd_item_boolean_true">On</string>
     <string name="osd_item_boolean_false">Off</string>
     <string name="osd_sleep_title">Sleep timer</string>
-    <string name="osd_brightness_title">Brightness</string>
     <string name="osd_sleep_off">Off</string>
     <string name="osd_sleep_end">End of file</string>
     <string name="osd_sleep_minutes">%1$d min</string>
@@ -704,6 +703,9 @@ Addon 1 comes set to the official OpenSubtitles addon, which works as-is. The ot
     <string name="network_fingerprint">SSH host key fingerprint (SHA256)</string>
     <string name="network_connect">Connect</string>
     <string name="network_loading">Opening folder…</string>
+    <string name="network_connecting">Connecting…</string>
+    <string name="network_refresh">Refresh folder</string>
+    <string name="pref_mpv_hdr_media3_selected">Available with Auto or mpv on supported devices.</string>
     <string name="network_failed">Could not open server</string>
     <string name="network_retry">Retry</string>
     <string name="network_remove">Forget server</string>
@@ -713,4 +715,46 @@ Addon 1 comes set to the official OpenSubtitles addon, which works as-is. The ot
     <string name="pref_subtitle_badge" translatable="false">Show subtitle indicator</string>
     <string name="pref_poster_progress">Show poster progress</string>
     <string name="network_opening_file">Opening file…</string>
+    <string name="pref_subtitle_preferred_only">Show only preferred subtitle languages</string>
+    <string name="pref_subtitles_off_by_default">Start with subtitles off</string>
+    <string name="pref_subtitles_off_by_default_summary">Start new videos without subtitles. Choices you saved for a film or show still apply.</string>
+    <string name="pref_subtitle_preferred_only_summary">Use Language order for tracks and Search language for online results. Show all when nothing matches.</string>
+    <string name="subtitle_show_all">Show all subtitles</string>
+    <string name="pref_mpv_hdr_prototype" translatable="false">mpv HDR (experimental)</string>
+    <string name="engine_fallback_bundled_mpv">Switched to bundled mpv for this video</string>
+    <string name="pref_mpv_hdr_package" translatable="false">Install or remove mpv HDR (experimental)</string>
+    <string name="pref_mpv_hdr_package_unsupported" translatable="false">Requires an HDR display and Vulkan 1.2 support.</string>
+    <string name="pref_mpv_hdr_package_installed" translatable="false">Installed. Select to remove and return to bundled mpv.</string>
+    <string name="pref_mpv_hdr_package_available" translatable="false">%1$d MB download. About %2$d MB of additional device storage after installation.</string>
+    <string name="pref_mpv_hdr_package_remove" translatable="false">Remove the experimental engine and use bundled mpv for new playback?</string>
+    <string name="pref_mpv_hdr_package_delete" translatable="false">Remove</string>
+    <string name="pref_mpv_hdr_package_busy" translatable="false">Updating the experimental engine…</string>
+    <string name="pref_mpv_hdr_package_progress" translatable="false">Downloading experimental mpv… %1$d%%</string>
+    <string name="pref_mpv_hdr_package_added" translatable="false">Experimental engine installed</string>
+    <string name="pref_mpv_hdr_package_removed" translatable="false">Experimental engine removed</string>
+    <string name="pref_mpv_hdr_package_failed" translatable="false">Could not update the experimental engine</string>
+    <string name="pref_mpv_hdr_prototype_summary" translatable="false">Use the Vulkan renderer on a compatible HDR display. Reopen the video after changing this.</string>
+    <string name="pref_mpv_hdr_brightness" translatable="false">HDR subtitle brightness (nits)</string>
+    <string name="pref_mpv_hdr_tone_mapping" translatable="false">Use display brightness for tone mapping (experimental)</string>
+    <string name="pref_mpv_hdr_profile7" translatable="false">mpv Dolby Vision Profile 7 (experimental)</string>
+    <string-array name="mpv_hdr_profile7_entries">
+        <item>Automatic</item>
+        <item>HDR10 base layer</item>
+        <item>Convert to Profile 8.1</item>
+    </string-array>
+    <string-array name="mpv_hdr_profile7_values" translatable="false">
+        <item>auto</item>
+        <item>hdr10</item>
+        <item>p81</item>
+    </string-array>
+    <string name="pref_playback_ends_at">Show estimated end time</string>
+    <string name="playback_ends_at">Ends at %1$s</string>
+    <string name="network_server_saved">Server saved</string>
+    <string name="network_server_removed">Server removed</string>
+    <string name="network_server_moved">Server moved</string>
+    <string name="intro_network_title">Play from your network</string>
+    <string name="intro_network_body">Open Network servers to browse DLNA, WebDAV, SMB, SFTP and FTP. Star files and folders for quick access.</string>
+    <string name="pref_language_track_original">Original (when marked)</string>
+    <string name="playback_stream_unresponsive">The stream stopped responding</string>
+    <string name="playback_stream_retry_help">Try again when the connection improves.</string>
 </resources>

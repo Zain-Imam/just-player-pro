@@ -35,23 +35,23 @@
           android:gravity="center_vertical"
           android:layoutDirection="ltr">
 
-        <!-- clickable on its own so the ripple does not light up play/pause -->
-        <LinearLayout android:id="@+id/time_text"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:layoutDirection="ltr">
+          <!-- clickable on its own so the ripple does not light up play/pause -->
+          <LinearLayout android:id="@+id/time_text"
+              android:layout_width="wrap_content"
+              android:layout_height="match_parent"
+              android:gravity="center_vertical"
+              android:layoutDirection="ltr">
 
-          <TextView android:id="@+id/exo_position"
-              style="@style/ExoStyledControls.TimeText.Position"/>
+            <TextView android:id="@+id/exo_position"
+                style="@style/ExoStyledControls.TimeText.Position"/>
 
-          <TextView
-              style="@style/ExoStyledControls.TimeText.Separator"/>
+            <TextView
+                style="@style/ExoStyledControls.TimeText.Separator"/>
 
-          <TextView android:id="@+id/exo_duration"
-              style="@style/ExoStyledControls.TimeText.Duration"/>
+            <TextView android:id="@+id/exo_duration"
+                style="@style/ExoStyledControls.TimeText.Duration"/>
 
-        </LinearLayout>
+          </LinearLayout>
 
       </LinearLayout>
 

@@ -207,8 +207,8 @@ PIN girilene kadar telefonda hiçbir şey gösterilmez. Sayfa, aşağıdaki dü�
     <string name="intro_style_title">Kişiselleştirin</string>
     <string name="intro_style_hint">İstediğiniz zaman Ayarlar › Görünüm bölümünden değiştirin.</string>
     <string name="intro_settings_title">Gerisi Ayarlar bölümünde</string>
-    <string name="intro_settings_body">Ana ekranın üstündeki dişli simgesi Ayarlar\'ı açar: altyazılar ve diller, ses, hareketler, ana ekran, çevrimiçi bilgi ve daha fazlası, on grupta. Görüneni değiştiren bir seçenek, küçük bir resmini gösterir.\n\nBir şey mi arıyorsunuz? Arama, her ayarı adıyla bulur.</string>
-    <string name="intro_settings_body_tv">Ana ekranın üstündeki dişli simgesi Ayarlar\'ı açar: altyazılar ve diller, ses, hareketler, ana ekran, çevrimiçi bilgi ve daha fazlası, on grupta. Görüneni değiştiren bir seçenek, küçük bir resmini gösterir.</string>
+    <string name="intro_settings_body">• Ses, altyazı ve oynatma varsayılanlarını seçin.\n• Kontrolleri ve oynatıcı görünümünü değiştirin.\n• Çevrimiçi hizmetleri ve yedeklemeyi ayarlayın.</string>
+    <string name="intro_settings_body_tv">• Ses, altyazı ve oynatma varsayılanlarını seçin.\n• Kontrolleri ve oynatıcı görünümünü değiştirin.\n• Çevrimiçi hizmetleri ve yedeklemeyi ayarlayın.</string>
     <string name="intro_open_settings">Ayarları aç</string>
     <string name="intro_folders_title">Filmler ve klasörler</string>
     <string name="intro_folders_body">Üstteki Geçmiş, oynattıklarınızı ve kaldığınız yeri tutar. Bir filmi sabitlemek, baştan başlatmak, bilgisini görmek veya kaldırmak için basılı tutun.\n\nAltta video içeren klasörleriniz var. Birini üstte tutmak için yıldızlayın. Üstteki çubuk her dosyayı adıyla arar ve dört şekilde sıralar.</string>
@@ -296,7 +296,7 @@ PIN girilene kadar telefonda hiçbir şey gösterilmez. Sayfa, aşağıdaki dü�
     <string name="pref_language_audio_priority_summary">Varsayılandan önce denenir</string>
     <string name="pref_language_subtitle_priority">Dil sırası</string>
     <string name="pref_language_subtitle_priority_summary">Arama dilinden önce denenir</string>
-    <string name="pref_language_priority_hint">Virgülle ayrılmış diller, en iyisi önce — örneğin: jpn, eng, spa. Dosyada bulunan ilk dil oynatılır.</string>
+    <string name="pref_language_priority_hint">Virgülle ayrılmış diller, en iyisi önce — örneğin: en (eng), jpn, spa. Dosyada bulunan ilk dil oynatılır.</string>
     <string name="pref_check_all">Anahtar ve eklentileri sına</string>
     <string name="pref_check_all_summary">Her hizmete hâlâ yanıt verip vermediğini sorar</string>
     <string name="pref_checking_all">Sınanıyor…</string>
@@ -381,7 +381,6 @@ Ağ üzerinden açtığınız URL\'ler, yeniden yazmadan dönebilmeniz için hat
     <string name="osd_item_boolean_true">Açık</string>
     <string name="osd_item_boolean_false">Kapalı</string>
     <string name="osd_sleep_title">Uyku zamanlayıcısı</string>
-    <string name="osd_brightness_title">Parlaklık</string>
     <string name="osd_sleep_off">Kapalı</string>
     <string name="osd_sleep_end">Dosya sonu</string>
     <string name="osd_sleep_minutes">%1$d dk</string>
@@ -686,4 +685,23 @@ Eklenti 1, olduğu gibi çalışan resmi OpenSubtitles eklentisine ayarlı gelir
     <string name="playback_offline">Ağ bağlantısı yok</string>
     <string name="playback_connection_failed">Videoya ulaşılamadı</string>
     <string name="playback_connection_help">İnternet bağlantınızı veya medya sunucusunu kontrol edip videoyu yeniden açın.</string>
+    <string name="pref_subtitle_preferred_only">Yalnızca tercih edilen altyazı dillerini göster</string>
+    <string name="pref_subtitle_preferred_only_summary">Parçalar için dil sırası, çevrimiçi sonuçlar için arama dili kullanılır. Eşleşme yoksa tümü gösterilir.</string>
+    <string name="subtitle_show_all">Tüm altyazıları göster</string>
+    <string name="pref_playback_ends_at">Tahmini bitiş saatini göster</string>
+    <string name="playback_ends_at">Bitiş saati %1$s</string>
+    <string name="network_server_saved">Sunucu kaydedildi</string>
+    <string name="network_server_removed">Sunucu kaldırıldı</string>
+    <string name="network_server_moved">Sunucu taşındı</string>
+    <string name="intro_network_title">Ağınızdan oynatın</string>
+    <string name="intro_network_body">DLNA, WebDAV, SMB, SFTP ve FTP için Ağ sunucuları bölümünü açın. Dosya ve klasörleri favorilere ekleyin.</string>
+    <string name="pref_language_track_original">Orijinal ses (işaretlenmişse)</string>
+    <string name="engine_fallback_bundled_mpv">Bu video için yerleşik mpv motoruna geçildi</string>
+    <string name="network_connecting">Bağlanıyor…</string>
+    <string name="network_refresh">Klasörü yenile</string>
+    <string name="pref_mpv_hdr_media3_selected">Desteklenen cihazlarda Otomatik veya mpv ile kullanılabilir.</string>
+    <string name="pref_subtitles_off_by_default">Altyazılar kapalı başlat</string>
+    <string name="pref_subtitles_off_by_default_summary">Yeni videolar altyazısız başlar. Film veya dizi için kaydedilen seçimler geçerli kalır.</string>
+    <string name="playback_stream_unresponsive">Yayın yanıt vermeyi durdurdu</string>
+    <string name="playback_stream_retry_help">Bağlantı düzeldiğinde tekrar deneyin.</string>
 </resources>

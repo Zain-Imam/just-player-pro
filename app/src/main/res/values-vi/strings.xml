@@ -207,8 +207,8 @@ và nhập mã PIN này khi được hỏi:
     <string name="intro_style_title">Theo ý bạn</string>
     <string name="intro_style_hint">Đổi bất cứ lúc nào trong Cài đặt › Giao diện.</string>
     <string name="intro_settings_title">Mọi thứ khác nằm trong Cài đặt</string>
-    <string name="intro_settings_body">Bánh răng ở đầu màn hình chính mở Cài đặt: phụ đề và ngôn ngữ, âm thanh, cử chỉ, màn hình chính, thông tin trực tuyến và hơn thế nữa, chia thành mười nhóm. Lựa chọn nào làm thay đổi những gì bạn thấy sẽ có một hình nhỏ minh họa.\n\nCần tìm gì? Ô tìm kiếm tìm được mọi cài đặt theo tên.</string>
-    <string name="intro_settings_body_tv">Bánh răng ở đầu màn hình chính mở Cài đặt: phụ đề và ngôn ngữ, âm thanh, cử chỉ, màn hình chính, thông tin trực tuyến và hơn thế nữa, chia thành mười nhóm. Lựa chọn nào làm thay đổi những gì bạn thấy sẽ có một hình nhỏ minh họa.</string>
+    <string name="intro_settings_body">• Chọn mặc định cho âm thanh, phụ đề và phát.\n• Tùy chỉnh nút điều khiển và giao diện.\n• Thiết lập dịch vụ trực tuyến và sao lưu.</string>
+    <string name="intro_settings_body_tv">• Chọn mặc định cho âm thanh, phụ đề và phát.\n• Tùy chỉnh nút điều khiển và giao diện.\n• Thiết lập dịch vụ trực tuyến và sao lưu.</string>
     <string name="intro_open_settings">Mở cài đặt</string>
     <string name="intro_folders_title">Phim và thư mục của bạn</string>
     <string name="intro_folders_body">Mục Gần đây ở trên cùng giữ những gì bạn đã phát và chỗ bạn dừng. Nhấn giữ một phim để ghim, phát lại từ đầu, xem thông tin hoặc xóa.\n\nBên dưới là các thư mục có video. Gắn sao một thư mục để giữ nó ở trên cùng. Thanh phía trên tìm mọi tệp theo tên và sắp xếp theo bốn cách.</string>
@@ -296,7 +296,7 @@ và nhập mã PIN này khi được hỏi:
     <string name="pref_language_audio_priority_summary">Được thử trước mặc định</string>
     <string name="pref_language_subtitle_priority">Thứ tự ngôn ngữ</string>
     <string name="pref_language_subtitle_priority_summary">Được thử trước ngôn ngữ tìm kiếm</string>
-    <string name="pref_language_priority_hint">Các ngôn ngữ cách nhau bằng dấu phẩy, ưu tiên nhất đứng đầu — ví dụ: jpn, eng, spa. Ngôn ngữ đầu tiên mà tệp thực sự có sẽ được phát.</string>
+    <string name="pref_language_priority_hint">Các ngôn ngữ cách nhau bằng dấu phẩy, ưu tiên nhất đứng đầu — ví dụ: en (eng), jpn, spa. Ngôn ngữ đầu tiên mà tệp thực sự có sẽ được phát.</string>
     <string name="pref_check_all">Kiểm tra khóa và tiện ích</string>
     <string name="pref_check_all_summary">Hỏi từng dịch vụ xem còn phản hồi không</string>
     <string name="pref_checking_all">Đang kiểm tra…</string>
@@ -378,7 +378,6 @@ Các URL bạn mở qua mạng sẽ được ghi nhớ để bạn quay lại m�
     <string name="osd_item_boolean_true">Bật</string>
     <string name="osd_item_boolean_false">Tắt</string>
     <string name="osd_sleep_title">Hẹn giờ ngủ</string>
-    <string name="osd_brightness_title">Độ sáng</string>
     <string name="osd_sleep_off">Tắt</string>
     <string name="osd_sleep_end">Khi hết tệp</string>
     <string name="osd_sleep_minutes">%1$d phút</string>
@@ -683,4 +682,23 @@ Tiện ích 1 được đặt sẵn là tiện ích OpenSubtitles chính thức,
     <string name="playback_offline">Không có kết nối mạng</string>
     <string name="playback_connection_failed">Không thể truy cập video</string>
     <string name="playback_connection_help">Hãy kiểm tra kết nối Internet hoặc máy chủ phương tiện, rồi mở lại video.</string>
+    <string name="pref_subtitle_preferred_only">Chỉ hiện ngôn ngữ phụ đề ưu tiên</string>
+    <string name="pref_subtitle_preferred_only_summary">Dùng thứ tự ngôn ngữ cho các bản phụ đề và ngôn ngữ tìm kiếm cho kết quả trực tuyến. Hiện tất cả nếu không có kết quả phù hợp.</string>
+    <string name="subtitle_show_all">Hiện tất cả phụ đề</string>
+    <string name="pref_playback_ends_at">Hiện giờ kết thúc dự kiến</string>
+    <string name="playback_ends_at">Kết thúc lúc %1$s</string>
+    <string name="network_server_saved">Đã lưu máy chủ</string>
+    <string name="network_server_removed">Đã xóa máy chủ</string>
+    <string name="network_server_moved">Đã di chuyển máy chủ</string>
+    <string name="intro_network_title">Phát từ mạng của bạn</string>
+    <string name="intro_network_body">Mở Máy chủ mạng để duyệt DLNA, WebDAV, SMB, SFTP và FTP. Đánh dấu tệp và thư mục yêu thích.</string>
+    <string name="pref_language_track_original">Âm thanh gốc (nếu được đánh dấu)</string>
+    <string name="engine_fallback_bundled_mpv">Đã chuyển sang mpv tích hợp cho video này</string>
+    <string name="network_connecting">Đang kết nối…</string>
+    <string name="network_refresh">Làm mới thư mục</string>
+    <string name="pref_mpv_hdr_media3_selected">Dùng được với chế độ Tự động hoặc mpv trên thiết bị được hỗ trợ.</string>
+    <string name="pref_subtitles_off_by_default">Bắt đầu không có phụ đề</string>
+    <string name="pref_subtitles_off_by_default_summary">Video mới bắt đầu mà không có phụ đề. Lựa chọn đã lưu cho phim hoặc phim bộ vẫn được áp dụng.</string>
+    <string name="playback_stream_unresponsive">Luồng phát đã ngừng phản hồi</string>
+    <string name="playback_stream_retry_help">Hãy thử lại khi kết nối tốt hơn.</string>
 </resources>

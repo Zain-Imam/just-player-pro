@@ -207,8 +207,8 @@ Tidak ada yang ditampilkan di ponsel sampai PIN dimasukkan. Halaman berhenti saa
     <string name="intro_style_title">Sesuaikan</string>
     <string name="intro_style_hint">Ubah kapan saja di Setelan › Tampilan.</string>
     <string name="intro_settings_title">Semua yang lain ada di Setelan</string>
-    <string name="intro_settings_body">Ikon roda gigi di atas layar utama membuka Setelan: subtitel dan bahasa, suara, gestur, layar utama, info online, dan lainnya, dalam sepuluh grup. Pilihan yang mengubah tampilan menunjukkan gambar kecilnya.\n\nMencari sesuatu? Pencarian menemukan setelan apa pun berdasarkan nama.</string>
-    <string name="intro_settings_body_tv">Ikon roda gigi di atas layar utama membuka Setelan: subtitel dan bahasa, suara, gestur, layar utama, info online, dan lainnya, dalam sepuluh grup. Pilihan yang mengubah tampilan menunjukkan gambar kecilnya.</string>
+    <string name="intro_settings_body">• Pilih pengaturan audio, subtitel, dan pemutaran.\n• Ubah kontrol dan tampilan pemutar.\n• Siapkan layanan daring dan cadangan.</string>
+    <string name="intro_settings_body_tv">• Pilih pengaturan audio, subtitel, dan pemutaran.\n• Ubah kontrol dan tampilan pemutar.\n• Siapkan layanan daring dan cadangan.</string>
     <string name="intro_open_settings">Buka setelan</string>
     <string name="intro_folders_title">Film dan folder Anda</string>
     <string name="intro_folders_body">Terbaru di bagian atas menyimpan apa yang Anda putar dan di mana Anda berhenti. Tahan film untuk menyematkan, memulai ulang, melihat info, atau menghapusnya.\n\nDi bawahnya ada folder Anda yang berisi video. Beri bintang agar tetap di atas. Bilah di atas mencari setiap file berdasarkan nama dan mengurutkan dengan empat cara.</string>
@@ -296,7 +296,7 @@ Tidak ada yang ditampilkan di ponsel sampai PIN dimasukkan. Halaman berhenti saa
     <string name="pref_language_audio_priority_summary">Dicoba sebelum default</string>
     <string name="pref_language_subtitle_priority">Urutan bahasa</string>
     <string name="pref_language_subtitle_priority_summary">Dicoba sebelum bahasa pencarian</string>
-    <string name="pref_language_priority_hint">Bahasa dipisahkan koma, yang terbaik dulu — misalnya: jpn, eng, spa. Bahasa pertama yang benar-benar ada di file itulah yang diputar.</string>
+    <string name="pref_language_priority_hint">Bahasa dipisahkan koma, yang terbaik dulu — misalnya: en (eng), jpn, spa. Bahasa pertama yang benar-benar ada di file itulah yang diputar.</string>
     <string name="pref_check_all">Uji kunci dan add-on</string>
     <string name="pref_check_all_summary">Menanyakan setiap layanan apakah masih menjawab</string>
     <string name="pref_checking_all">Memeriksa…</string>
@@ -378,7 +378,6 @@ URL yang Anda buka lewat jaringan diingat agar bisa dibuka lagi tanpa mengetik u
     <string name="osd_item_boolean_true">Aktif</string>
     <string name="osd_item_boolean_false">Nonaktif</string>
     <string name="osd_sleep_title">Timer tidur</string>
-    <string name="osd_brightness_title">Kecerahan</string>
     <string name="osd_sleep_off">Nonaktif</string>
     <string name="osd_sleep_end">Akhir file</string>
     <string name="osd_sleep_minutes">%1$d mnt</string>
@@ -683,4 +682,23 @@ Add-on 1 sudah disetel ke add-on resmi OpenSubtitles, yang langsung berfungsi. S
     <string name="playback_offline">Tidak ada koneksi jaringan</string>
     <string name="playback_connection_failed">Video tidak dapat dijangkau</string>
     <string name="playback_connection_help">Periksa koneksi internet atau server media, lalu buka kembali videonya.</string>
+    <string name="pref_subtitle_preferred_only">Tampilkan hanya bahasa subtitel pilihan</string>
+    <string name="pref_subtitle_preferred_only_summary">Gunakan urutan bahasa untuk trek dan bahasa pencarian untuk hasil daring. Jika tidak ada yang cocok, tampilkan semua.</string>
+    <string name="subtitle_show_all">Tampilkan semua subtitel</string>
+    <string name="pref_playback_ends_at">Tampilkan perkiraan waktu selesai</string>
+    <string name="playback_ends_at">Selesai pukul %1$s</string>
+    <string name="network_server_saved">Server disimpan</string>
+    <string name="network_server_removed">Server dihapus</string>
+    <string name="network_server_moved">Server dipindahkan</string>
+    <string name="intro_network_title">Putar dari jaringan Anda</string>
+    <string name="intro_network_body">Buka Server jaringan untuk menelusuri DLNA, WebDAV, SMB, SFTP, dan FTP. Simpan berkas dan folder sebagai favorit.</string>
+    <string name="pref_language_track_original">Audio asli (jika ditandai)</string>
+    <string name="engine_fallback_bundled_mpv">Beralih ke mpv bawaan untuk video ini</string>
+    <string name="network_connecting">Menghubungkan…</string>
+    <string name="network_refresh">Segarkan folder</string>
+    <string name="pref_mpv_hdr_media3_selected">Tersedia dalam mode Otomatis atau mpv di perangkat yang didukung.</string>
+    <string name="pref_subtitles_off_by_default">Mulai tanpa subtitle</string>
+    <string name="pref_subtitles_off_by_default_summary">Video baru dimulai tanpa subtitle. Pilihan yang disimpan untuk film atau serial tetap berlaku.</string>
+    <string name="playback_stream_unresponsive">Siaran berhenti merespons</string>
+    <string name="playback_stream_retry_help">Coba lagi saat koneksi membaik.</string>
 </resources>

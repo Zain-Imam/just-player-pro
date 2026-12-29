@@ -207,8 +207,8 @@
     <string name="intro_style_title">اجعله على ذوقك</string>
     <string name="intro_style_hint">يمكنك تغيير هذه في أي وقت من الإعدادات › المظهر.</string>
     <string name="intro_settings_title">كل شيء آخر في الإعدادات</string>
-    <string name="intro_settings_body">يفتح رمز الترس أعلى الشاشة الرئيسية الإعدادات: الترجمة واللغات، والصوت، والإيماءات، والشاشة الرئيسية، والمعلومات من الإنترنت وغيرها، في عشر مجموعات. والخيار الذي يغيّر ما تراه يعرض صورة صغيرة له.\n\nتبحث عن شيء؟ يجد البحث أي إعداد باسمه.</string>
-    <string name="intro_settings_body_tv">يفتح رمز الترس أعلى الشاشة الرئيسية الإعدادات: الترجمة واللغات، والصوت، والإيماءات، والشاشة الرئيسية، والمعلومات من الإنترنت وغيرها، في عشر مجموعات. والخيار الذي يغيّر ما تراه يعرض صورة صغيرة له.</string>
+    <string name="intro_settings_body">• اختر تفضيلات الصوت والترجمة والتشغيل.\n• غيّر عناصر التحكم ومظهر المشغل.\n• اضبط الخدمات عبر الإنترنت والنسخ الاحتياطي.</string>
+    <string name="intro_settings_body_tv">• اختر تفضيلات الصوت والترجمة والتشغيل.\n• غيّر عناصر التحكم ومظهر المشغل.\n• اضبط الخدمات عبر الإنترنت والنسخ الاحتياطي.</string>
     <string name="intro_open_settings">فتح الإعدادات</string>
     <string name="intro_folders_title">أفلامك ومجلداتك</string>
     <string name="intro_folders_body">يحفظ قسم «الأخيرة» في الأعلى ما شغّلته وأين توقفت. اضغط مطولًا على فيلم لتثبيته أو إعادة تشغيله من البداية أو عرض معلوماته أو إزالته.\n\nوفي الأسفل مجلداتك التي تحتوي على فيديوهات. ضع نجمة على أحدها لإبقائه في الأعلى. ويبحث الشريط أعلاه في كل الملفات بالاسم ويرتّبها بأربع طرق.</string>
@@ -296,7 +296,7 @@
     <string name="pref_language_audio_priority_summary">تُجرَّب قبل اللغة الافتراضية</string>
     <string name="pref_language_subtitle_priority">ترتيب اللغات</string>
     <string name="pref_language_subtitle_priority_summary">تُجرَّب قبل لغة البحث</string>
-    <string name="pref_language_priority_hint">لغات مفصولة بفواصل، الأفضل أولًا — مثلًا: jpn, eng, spa. أول لغة موجودة فعلًا في الملف هي التي تُشغَّل.</string>
+    <string name="pref_language_priority_hint">لغات مفصولة بفواصل، الأفضل أولًا — مثلًا: en (eng), jpn, spa. أول لغة موجودة فعلًا في الملف هي التي تُشغَّل.</string>
     <string name="pref_check_all">اختبار المفاتيح والإضافات</string>
     <string name="pref_check_all_summary">يسأل كل خدمة إن كانت لا تزال تستجيب</string>
     <string name="pref_checking_all">جارٍ الفحص…</string>
@@ -393,7 +393,6 @@
     <string name="osd_item_boolean_true">تشغيل</string>
     <string name="osd_item_boolean_false">إيقاف</string>
     <string name="osd_sleep_title">مؤقت النوم</string>
-    <string name="osd_brightness_title">السطوع</string>
     <string name="osd_sleep_off">إيقاف</string>
     <string name="osd_sleep_end">نهاية الملف</string>
     <string name="osd_sleep_minutes">%1$d دقيقة</string>
@@ -698,4 +697,23 @@
     <string name="playback_offline">لا يوجد اتصال بالشبكة</string>
     <string name="playback_connection_failed">تعذر الوصول إلى الفيديو</string>
     <string name="playback_connection_help">تحقق من اتصال الإنترنت أو خادم الوسائط، ثم افتح الفيديو مرة أخرى.</string>
+    <string name="pref_subtitle_preferred_only">عرض لغات الترجمة المفضلة فقط</string>
+    <string name="pref_subtitle_preferred_only_summary">استخدم ترتيب اللغات للمسارات ولغة البحث للنتائج عبر الإنترنت. اعرض الكل إذا لم توجد نتائج مطابقة.</string>
+    <string name="subtitle_show_all">عرض كل الترجمات</string>
+    <string name="pref_playback_ends_at">عرض وقت الانتهاء المتوقع</string>
+    <string name="playback_ends_at">ينتهي عند %1$s</string>
+    <string name="network_server_saved">تم حفظ الخادم</string>
+    <string name="network_server_removed">تمت إزالة الخادم</string>
+    <string name="network_server_moved">تم نقل الخادم</string>
+    <string name="intro_network_title">التشغيل من الشبكة</string>
+    <string name="intro_network_body">افتح خوادم الشبكة لتصفح DLNA وWebDAV وSMB وSFTP وFTP. أضف الملفات والمجلدات إلى المفضلة للوصول السريع.</string>
+    <string name="pref_language_track_original">الصوت الأصلي (إن كان محددًا)</string>
+    <string name="engine_fallback_bundled_mpv">تم التبديل إلى mpv المدمج لهذا الفيديو</string>
+    <string name="network_connecting">جارٍ الاتصال…</string>
+    <string name="network_refresh">تحديث المجلد</string>
+    <string name="pref_mpv_hdr_media3_selected">متاح مع الوضع التلقائي أو mpv على الأجهزة المدعومة.</string>
+    <string name="pref_subtitles_off_by_default">بدء التشغيل دون ترجمة</string>
+    <string name="pref_subtitles_off_by_default_summary">ابدأ تشغيل الفيديوهات الجديدة دون ترجمة. تظل اختياراتك المحفوظة للفيلم أو المسلسل سارية.</string>
+    <string name="playback_stream_unresponsive">توقف البث عن الاستجابة</string>
+    <string name="playback_stream_retry_help">أعد المحاولة عندما يتحسن الاتصال.</string>
 </resources>

@@ -207,8 +207,8 @@
     <string name="intro_style_title">打造專屬風格</string>
     <string name="intro_style_hint">你隨時可以在「設定 › 外觀」中變更這些選項。</string>
     <string name="intro_settings_title">其他一切都在「設定」中</string>
-    <string name="intro_settings_body">主頁頂端的齒輪圖示可開啟「設定」：字幕和語言、聲音、手勢、主頁、線上資訊等，共分十組。會改變畫面外觀的選項會附上一張小預覽圖。\n\n在找某項設定嗎？搜尋功能可依名稱找到任何設定。</string>
-    <string name="intro_settings_body_tv">主頁頂端的齒輪圖示可開啟「設定」：字幕和語言、聲音、手勢、主頁、線上資訊等，共分十組。會改變畫面外觀的選項會附上一張小預覽圖。</string>
+    <string name="intro_settings_body">• 設定音訊、字幕與播放選項。\n• 自訂播放控制與外觀。\n• 設定線上服務與備份。</string>
+    <string name="intro_settings_body_tv">• 設定音訊、字幕與播放選項。\n• 自訂播放控制與外觀。\n• 設定線上服務與備份。</string>
     <string name="intro_open_settings">開啟設定</string>
     <string name="intro_folders_title">你的影片和資料夾</string>
     <string name="intro_folders_body">頂端的「最近播放」會記住你看過的內容和停下的位置。按住影片即可釘選、從頭播放、查看資訊或移除。\n\n下方是存有影片的資料夾。為資料夾加上星號，就能讓它保持在頂端。上方的搜尋列可依名稱搜尋所有檔案，並提供四種排序方式。</string>
@@ -296,7 +296,7 @@
     <string name="pref_language_audio_priority_summary">在預設值之前嘗試</string>
     <string name="pref_language_subtitle_priority">語言順序</string>
     <string name="pref_language_subtitle_priority_summary">在搜尋語言之前嘗試</string>
-    <string name="pref_language_priority_hint">用逗號分隔各語言，最想要的放最前面——例如：jpn, eng, spa。會播放檔案中實際具有的第一種語言。</string>
+    <string name="pref_language_priority_hint">用逗號分隔各語言，最想要的放最前面——例如：en (eng), jpn, spa。會播放檔案中實際具有的第一種語言。</string>
     <string name="pref_check_all">測試金鑰和附加元件</string>
     <string name="pref_check_all_summary">詢問每項服務是否仍有回應</string>
     <string name="pref_checking_all">正在檢查…</string>
@@ -378,7 +378,6 @@
     <string name="osd_item_boolean_true">開啟</string>
     <string name="osd_item_boolean_false">關閉</string>
     <string name="osd_sleep_title">睡眠定時器</string>
-    <string name="osd_brightness_title">亮度</string>
     <string name="osd_sleep_off">關閉</string>
     <string name="osd_sleep_end">檔案結束時</string>
     <string name="osd_sleep_minutes">%1$d 分鐘</string>
@@ -683,4 +682,23 @@
     <string name="playback_offline">沒有網路連線</string>
     <string name="playback_connection_failed">無法存取影片</string>
     <string name="playback_connection_help">請檢查網際網路連線或媒體伺服器，然後重新開啟影片。</string>
+    <string name="pref_subtitle_preferred_only">只顯示偏好的字幕語言</string>
+    <string name="pref_subtitle_preferred_only_summary">字幕軌依語言順序篩選，線上結果依搜尋語言篩選。沒有符合的結果時顯示全部。</string>
+    <string name="subtitle_show_all">顯示所有字幕</string>
+    <string name="pref_playback_ends_at">顯示預計結束時間</string>
+    <string name="playback_ends_at">預計 %1$s 結束</string>
+    <string name="network_server_saved">已儲存伺服器</string>
+    <string name="network_server_removed">已移除伺服器</string>
+    <string name="network_server_moved">已移動伺服器</string>
+    <string name="intro_network_title">從網路播放</string>
+    <string name="intro_network_body">開啟網路伺服器，瀏覽 DLNA、WebDAV、SMB、SFTP 和 FTP。將檔案及資料夾加入最愛。</string>
+    <string name="pref_language_track_original">原音（有標記時）</string>
+    <string name="engine_fallback_bundled_mpv">此影片已切換至內建 mpv</string>
+    <string name="network_connecting">正在連線…</string>
+    <string name="network_refresh">重新整理資料夾</string>
+    <string name="pref_mpv_hdr_media3_selected">在支援的裝置上可使用自動模式或 mpv。</string>
+    <string name="pref_subtitles_off_by_default">開始播放時關閉字幕</string>
+    <string name="pref_subtitles_off_by_default_summary">新影片開始播放時不顯示字幕。為電影或影集儲存的選擇仍然有效。</string>
+    <string name="playback_stream_unresponsive">串流停止回應</string>
+    <string name="playback_stream_retry_help">請在連線狀況改善後重試。</string>
 </resources>
