@@ -35,7 +35,7 @@ https://github.com/user-attachments/assets/8c4cc597-23fa-4702-bf5a-f140599cddb4
 <tr>
 <td width="33%"><img src="docs/screenshots/11-theme-and-colours.jpg" alt="The home screen in the dark and the light theme, the theme colour picker, and the home screen in green"></td>
 <td width="33%"><img src="docs/screenshots/12-film-info-and-ratings.jpg" alt="A film's page with its scores and cast, the info card with the same scores, and the screen that orders the rating sites"></td>
-<td width="33%"><img src="docs/screenshots/13-subtitle-style.jpg" alt="Subtitles in yellow over a film, with the subtitle panel open on its text colour"></td>
+<td width="33%"><img src="docs/screenshots/13-subtitle-style.jpg" alt="Subtitle colour controls beside the subtitle language filter and the option to start with subtitles off"></td>
 </tr>
 <tr>
 <td width="33%"><img src="docs/screenshots/16-websites.jpg" alt="A YouTube video playing with its Quality list open, and the Integrations page with YouTube and other sites ready"></td>
@@ -65,10 +65,10 @@ player you already use.
 ### Playing a film
 
 <img src="docs/screenshots/04-playback.jpg" alt="A film playing on a phone, with the details line under its title">
-<img src="docs/screenshots/05-quick-settings.jpg" alt="The quick settings panel beside the picture">
+<img src="docs/screenshots/05-quick-settings.jpg" alt="Quick settings beside the picture, with separate controls for Show info card and Film details">
 <img src="docs/screenshots/19-film-details.jpg" alt="Film details beside a playing film: poster, date, genres, scores from five sites and the story">
 <img src="docs/screenshots/20-look.jpg" alt="The Look panel stepping to the Glass style with the player redrawn behind it, and the info card shown live while its background is changed">
-<img src="docs/screenshots/22-title-logo.jpg" alt="Sintel's title logo in the player, with the clock and battery shown in the second view">
+<img src="docs/screenshots/22-title-logo.jpg" alt="Customise the player top bar with the title logo, clock, battery and estimated end time">
 <img src="docs/screenshots/14-controls.jpg" alt="Moving a button in Buttons and their order, the result, and a setting found by search">
 <img src="docs/screenshots/18-screen-off.jpg" alt="The player's controls in the notification shade, with the film's picture, name and year">
 
@@ -295,8 +295,8 @@ paused and opens the search already filled in.
 ## Network servers
 
 Open **Network servers** from Home on a phone or TV. Choose **WebDAV**, **SMB**, **SFTP** or **FTP**,
-enter the address and any credentials, and give the connection a name if you like. Saved servers
-can be edited or removed from the same screen.
+enter the address and any credentials, and give the connection a name if you like. Edit, remove or
+reorder saved servers from the same screen.
 
 Use **Discover DLNA servers** to find media servers on your local network. Search within a network
 folder or its subfolders, and star a file or folder to keep it near the top of **Network servers**.
@@ -366,7 +366,7 @@ languages. Either engine then plays it like any other stream.
 
 <div align="center">
   <img src="docs/screenshots/06-info-and-subtitles.jpg" alt="An info card with the film's scores over a paused film, and subtitles found across several sources">
-  <img src="docs/screenshots/13-subtitle-style.jpg" alt="Subtitles in yellow over a film, with the subtitle panel open on its text colour">
+  <img src="docs/screenshots/13-subtitle-style.jpg" alt="Subtitle colour controls beside the subtitle language filter and the option to start with subtitles off">
 </div>
 
 * **Online search and download** from OpenSubtitles, SubDL and Wyzie, in any of over 100 languages.
@@ -382,6 +382,9 @@ languages. Either engine then plays it like any other stream.
   next episode. A subtitle you chose wins over the ones the launching app sends.
 * **Customise subtitles.** Adjust text opacity and outline thickness, or turn on a background box
   with its own colour and opacity. Media3 supports rounded corners. mpv uses square corners.
+* **Start the way you prefer.** Filter embedded tracks and online results to your preferred
+  languages, with **Show all subtitles** available in the picker. Under Settings → Subtitles,
+  **Start with subtitles off** leaves new videos without a selected subtitle. Saved choices still apply.
 * **Out of the way of the controls.** Subtitles move up while the controls show and back down when
   they hide. One switch in Settings turns that off.
 * **Open one you already have** — a row in the subtitle picker opens the file picker, so a subtitle
@@ -452,7 +455,7 @@ are exact.
 ## Everything to hand
 
 <div align="center">
-  <img src="docs/screenshots/05-quick-settings.jpg" alt="The quick settings panel beside the picture">
+  <img src="docs/screenshots/05-quick-settings.jpg" alt="Quick settings beside the picture, with separate controls for Show info card and Film details">
   <img src="docs/screenshots/19-film-details.jpg" alt="Film details beside a playing film: poster, date, genres, scores from five sites and the story">
   <img src="docs/screenshots/20-look.jpg" alt="The Look panel stepping to the Glass style with the player redrawn behind it, and the info card shown live while its background is changed">
 </div>
@@ -480,8 +483,12 @@ what is on screen at that moment.
   the tracks the player settled on rather than from the file, ending with the engine — which on Auto is the only way to know which one a file landed on —
   and, for a stream, how fast it is arriving. The speed is counted from the bytes that actually
   come in rather than from a bandwidth estimate, and a file on the device is given none.
-* **Video track picker** — a stream served as a ladder of bitrates, or a file carrying more than one
-  video track, gets a list with Auto at the top.
+* **Video quality** — the **HD** control opens the quality list on supported streams, including HLS.
+  **Auto** lets the player adjust quality as the connection changes.
+* **Estimated end time** — turn on **Show estimated end time** in Look and info card to see when
+  a video is expected to finish, using the current playback speed.
+* **Share from the player** — tap the title to open Android's share menu, or select it with the TV
+  remote.
 * **Ten scaling modes, each with its own icon** — Default, Crop, Stretch, then 16:9, 4:3, 16:10,
   2:1, 2.35:1, 2.39:1 and 5:4, stepped through from the frame button with free zoom on a long press.
   Default is the film's own shape; a ratio you force belongs to that film and does not follow you to
@@ -676,14 +683,17 @@ phones in either orientation, on tablets, and on televisions.
 
 ## Settings that belong to one engine
 
-Most things work identically on both. These settings belong to Media3, and the settings screen
-disables them and says so when mpv is selected:
+These Media3 settings are available with Auto or Media3 and take effect during Media3 playback:
 
 * Tunneled playback
 * Display frame-rate matching
 * Skip silence
 * Dolby Vision profile 7 → HEVC mapping
 * Experimental Dolby Vision → HDR10+ conversion
+
+**mpv HDR (experimental)** is an optional download in Settings → Advanced for devices with a
+compatible HDR display and Vulkan 1.2. With Auto or mpv, it adds Dolby Vision Profile 7 and tone-mapping controls.
+If it fails to open a video, JPP can retry that video with bundled mpv.
 
 Custom subtitle *fonts* are also Media3-only; mpv uses its own font handling. The system equalizer
 hook is Media3-only too, because mpv opens its own audio output and exposes no session to attach to.
